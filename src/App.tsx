@@ -7,6 +7,7 @@ import { CategorySyncHubSection } from './components/CategorySyncHubSection';
 import { ProjectExperiencePage } from './components/ProjectExperiencePage';
 import { ChemClubDonationModule } from './modules/chem-donation';
 import { AIAdvisorSection } from './components/AIAdvisorSection';
+import { FloatingAssistantWidget } from './components/FloatingAssistantWidget';
 import { JoinClubModal, MemberRegistration } from './components/JoinClubModal';
 import { BwanHexLogo } from './components/BwanHexLogo';
 import {
@@ -296,7 +297,7 @@ export default function App() {
               <PageBannerHeader
                 kicker={
                   lang === 'vi'
-                    ? 'CƠ CẤU NHÀ NƯỚC & PHÂN BAN GEN 6'
+                    ? 'CƠ CẤU TỔ CHỨC & PHÂN BAN GEN 6'
                     : 'GEN 6 ORG CHART & DIVISIONS'
                 }
                 titlePrefix={
@@ -307,8 +308,8 @@ export default function App() {
                 titleHighlight="BWAN CLUB GEN 6"
                 subtitle={
                   lang === 'vi'
-                    ? 'Khám phá sơ đồ “Cơ cấu nhà nước” Ban Quản Lý BWAN CLUB Gen 6 (Đồng chủ nhiệm: Trần Minh Trí & Nguyễn Minh Anh) cùng 4 ban chính thức: Ban Hậu Cần (Tiểu ban Nhân sự & Tiểu ban Tài chính), Ban Nội Dung, Ban Kỹ Thuật (Tiểu ban Truyền thông, Tiểu ban Media & Tiểu ban Design) và Ban Đối Ngoại.'
-                    : 'Explore the official BWAN CLUB Gen 6 governance structure led by Co-Presidents Tran Minh Tri & Nguyen Minh Anh across Logistics, Content, Technical, and External Relations divisions.'
+                    ? 'Khám phá sơ đồ Cơ cấu Tổ chức Ban Quản Lý BWAN CLUB Gen 6 (Đồng chủ nhiệm: Trần Minh Trí & Nguyễn Minh Anh) cùng 4 ban chính thức: Ban Hậu Cần (Tiểu ban Nhân sự & Tiểu ban Tài chính), Ban Nội Dung, Ban Kỹ Thuật (Tiểu ban Truyền thông, Tiểu ban Media & Tiểu ban Design) và Ban Đối Ngoại.'
+                    : 'Explore the official BWAN CLUB Gen 6 organizational structure led by Co-Presidents Tran Minh Tri & Nguyen Minh Anh across Logistics, Content, Technical, and External Relations divisions.'
                 }
                 lang={lang}
                 onNavigate={handleNavigate}
@@ -471,10 +472,10 @@ export default function App() {
 
         {/* Bottom Ambient Glow Wrapper (Google One Style Closing Banner + Uniformly Proportioned Footer) */}
         <div className="gemini-bottom-glow">
-          {/* Closing Club Invitation Banner — Google One Large Uniform Proportions */}
-          <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 text-center">
+          {/* Closing Club Invitation Banner — Compact & Balanced Proportions */}
+          <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 text-center">
             <div className="max-w-4xl mx-auto">
-              <div className="inline-flex items-center justify-center gap-3.5 mb-6">
+              <div className="inline-flex items-center justify-center gap-3.5 mb-4">
                 <BwanHexLogo className="w-12 h-12 sm:w-14 sm:h-14" />
                 <span className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-none inline-flex items-center">
                   <span className="text-[#1F1F2E] dark:text-white">BWAN</span>
@@ -483,7 +484,7 @@ export default function App() {
                   </span>
                 </span>
               </div>
-              <h2 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-extrabold text-[#1F1F2E] dark:text-white tracking-tight leading-[1.16] text-balance">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[48px] font-extrabold text-[#1F1F2E] dark:text-white tracking-tight leading-[1.16] text-balance">
                 {lang === 'vi' ? (
                   <>
                     Sẵn sàng khởi tạo{' '}
@@ -502,12 +503,12 @@ export default function App() {
                   </>
                 )}
               </h2>
-              <p className="mt-5 text-base sm:text-lg lg:text-xl text-[#4A4A68] dark:text-[#CBD5E1] max-w-2xl mx-auto leading-relaxed">
+              <p className="mt-4 text-base sm:text-lg text-[#4A4A68] dark:text-[#CBD5E1] max-w-2xl mx-auto leading-relaxed">
                 {lang === 'vi'
-                  ? 'Gia nhập cộng đồng yêu Hóa Học BWAN CLUB Gen 6 (Đoàn Trường THPT chuyên Lê Quý Đôn Đà Nẵng) để cùng thực hiện chuỗi Lab Tour, Workshop và BWAN CAMP 2027.'
-                  : 'Join BWAN CLUB Gen 6 at Le Quy Don High School for the Gifted Da Nang for Lab Tours, Workshops, and BWAN CAMP 2027.'}
+                  ? 'Gia nhập cộng đồng yêu Hóa học BWAN CLUB Gen 6 (Đoàn Trường THPT Chuyên Lê Quý Đôn Đà Nẵng) để cùng thực hiện chuỗi Lab Tour, Workshop và BWAN CAMP 2027.'
+                  : 'Join BWAN CLUB Gen 6 at Le Quy Don High School for the Gifted, Da Nang for Lab Tours, Workshops, and BWAN CAMP 2027.'}
               </p>
-              <div className="mt-9">
+              <div className="mt-6">
                 <motion.button
                   type="button"
                   whileHover={{ scale: 1.03, y: -2 }}
@@ -517,7 +518,7 @@ export default function App() {
                       lang === 'vi' ? 'Ban Kỹ Thuật' : 'Technical Division'
                     )
                   }
-                  className="inline-flex items-center justify-center gap-3 px-9 py-4 sm:px-11 sm:py-4.5 rounded-full google-one-chem-btn font-bold text-base sm:text-lg cursor-pointer whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-3 px-9 py-4 sm:px-10 sm:py-4 rounded-full google-one-chem-btn font-bold text-base sm:text-lg cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>
                     {lang === 'vi'
@@ -531,11 +532,11 @@ export default function App() {
           </section>
 
           {/* Human-Crafted Editorial Footer: Prominent Balanced Logo & Brand Lockup */}
-          <footer className="py-14 sm:py-18 px-4 sm:px-6 lg:px-8 bg-transparent">
+          <footer className="py-10 sm:py-12 px-4 sm:px-6 lg:px-8 bg-transparent">
             <div className="max-w-7xl mx-auto">
               {/* TIER 1: OFFICIAL BWAN CLUB IDENTITY & CLEAN TYPOGRAPHIC NAVIGATION */}
-              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10 pb-10 border-b border-[#E5E2DC]/80 dark:border-white/10">
-                <div className="max-w-2xl space-y-3.5">
+              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 pb-8 border-b border-[#E5E2DC]/80 dark:border-white/10">
+                <div className="max-w-2xl space-y-3">
                   {/* Top Row: Balanced Club Logo + BWAN CLUB Wordmark */}
                   <div className="flex flex-wrap items-center gap-3.5">
                     <BwanHexLogo className="w-12 h-12 sm:w-14 sm:h-14 shrink-0" />
@@ -556,7 +557,7 @@ export default function App() {
                   <div className="space-y-1.5">
                     <p className="text-base sm:text-[17px] font-semibold text-[#1F1F2E] dark:text-[#F1F5F9] leading-relaxed">
                       {lang === 'vi'
-                        ? 'Câu lạc bộ Hóa học trực thuộc Đoàn Trường THPT chuyên Lê Quý Đôn Đà Nẵng — Tinh thần “LEARN NOT STUDY”.'
+                        ? 'Câu lạc bộ Hóa học trực thuộc Đoàn Trường THPT Chuyên Lê Quý Đôn Đà Nẵng — Tinh thần “LEARN NOT STUDY”.'
                         : 'Official Chemistry Club of Le Quy Don High School for the Gifted, Da Nang — Driven by the “LEARN NOT STUDY” spirit.'}
                     </p>
                     <p className="text-sm text-[#5F6368] dark:text-[#94A3B8] leading-relaxed">
@@ -648,7 +649,7 @@ export default function App() {
                   </strong>{' '}
                   ·{' '}
                   {lang === 'vi'
-                    ? 'Trường THPT chuyên Lê Quý Đôn Đà Nẵng.'
+                    ? 'Trường THPT Chuyên Lê Quý Đôn Đà Nẵng.'
                     : 'Le Quy Don High School for the Gifted, Da Nang.'}
                 </p>
 
@@ -662,7 +663,7 @@ export default function App() {
                     Mai Trần Anh Khoa
                   </span>
                   <span className="text-[#6C63FF] dark:text-[#A39DFF] font-medium">
-                    (Founder)
+                    ({lang === 'vi' ? 'Phát triển chính' : 'Lead Developer'})
                   </span>
                   <span
                     aria-hidden="true"
@@ -674,7 +675,7 @@ export default function App() {
                     Phan Nhật Nam
                   </span>
                   <span className="text-[#6C63FF] dark:text-[#A39DFF] font-medium">
-                    (Co-Founder)
+                    ({lang === 'vi' ? 'Đồng phát triển' : 'Developer'})
                   </span>
                   <span
                     aria-hidden="true"
@@ -686,7 +687,7 @@ export default function App() {
                     Trần Minh Trí
                   </span>
                   <span className="text-[#6C63FF] dark:text-[#A39DFF] font-medium">
-                    (CMO)
+                    ({lang === 'vi' ? 'Truyền thông' : 'Marketing'})
                   </span>
                 </div>
               </div>
@@ -694,6 +695,9 @@ export default function App() {
           </footer>
         </div>
       </main>
+
+      {/* Global Floating BWAN CLUB Assistant Widget (Accessible Across All Routes) */}
+      <FloatingAssistantWidget lang={lang} />
 
       {/* Closed Recruitment Notification Modal */}
       <JoinClubModal

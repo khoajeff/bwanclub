@@ -31,11 +31,15 @@ test('BWAN_CLUB_BACKGROUND, VISION, CORE VALUES, and GENERATIONS match official 
   assert.equal(BWAN_CLUB_BACKGROUND.slogan, 'LEARN NOT STUDY');
   assert.ok(
     BWAN_CLUB_BACKGROUND.schoolAffiliation.includes(
-      'THPT chuyên Lê Quý Đôn Đà Nẵng'
+      'THPT Chuyên Lê Quý Đôn Đà Nẵng'
     )
   );
+  assert.equal(BWAN_CLUB_BACKGROUND.timelineYears[0], '2021');
+  assert.equal(BWAN_CLUB_BACKGROUND.timelineYears.length, 6);
   assert.equal(BWAN_VISION_FLOWS.length, 2);
   assert.equal(BWAN_CORE_VALUES.length, 4);
+  assert.equal(BWAN_CORE_VALUES[2].title, 'Hoạt động ngoại khóa');
+  assert.equal(BWAN_CORE_VALUES[3].title, 'Lan tỏa');
   assert.equal(BWAN_GENERATIONS_HISTORY.length, 5);
   assert.equal(BWAN_GENERATIONS_HISTORY[0].leaders[0], 'Đỗ Vĩnh Phúc');
   assert.equal(BWAN_GENERATIONS_HISTORY[0].roleTitle, 'Co-Founder BWAN CLUB');
@@ -89,7 +93,7 @@ test('parseAndSyncClubProject validates empty input and parses JSON or text cate
   assert.ok(empty.error);
 
   const jsonInput = JSON.stringify({
-    title: 'Triển lãm Nhiếp ảnh Vi tinh thể Hóa Học',
+    title: 'Triển lãm Nhiếp ảnh Vi tinh thể Hóa học',
     category: 'su-kien',
     code: 'BWAN-EVT-05',
     highlightMetric: '30 tác phẩm kính hiển vi',
@@ -102,7 +106,7 @@ test('parseAndSyncClubProject validates empty input and parses JSON or text cate
   assert.equal(parsed.valid, true);
   assert.equal(
     parsed.item?.title,
-    'Triển lãm Nhiếp ảnh Vi tinh thể Hóa Học'
+    'Triển lãm Nhiếp ảnh Vi tinh thể Hóa học'
   );
   assert.equal(parsed.item?.category, 'su-kien');
 });

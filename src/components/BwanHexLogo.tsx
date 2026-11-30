@@ -16,7 +16,7 @@ export const BwanHexLogo: React.FC<BwanHexLogoProps> = ({ className = 'w-12 h-12
       xmlns="http://www.w3.org/2000/svg"
       className={`${className} shrink-0`}
       role="img"
-      aria-label="Logo CLB Hóa Học BWAN"
+      aria-label="Logo CLB Hóa học BWAN"
     >
       <defs>
         <linearGradient id="bwanHexGradMain" x1="12" y1="8" x2="88" y2="92" gradientUnits="userSpaceOnUse">

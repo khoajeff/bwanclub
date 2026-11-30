@@ -174,7 +174,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'Chuyển sang giao diện Sáng'
                   : 'Chuyển sang giao diện Tối'
               }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F4F2EE] dark:bg-[#191632] text-[#1F1F2E] dark:text-white hover:text-[#6C63FF] dark:hover:text-[#A39DFF] border border-transparent hover:border-[#6C63FF]/30 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EFEFF8] dark:bg-[#191632] hover:bg-[#E7E5FF] dark:hover:bg-[#231F44] text-[#181826] dark:text-white hover:text-[#4F46E5] dark:hover:text-[#A39DFF] border border-[#C7C5E8] dark:border-[#6C63FF]/35 hover:border-[#6C63FF] shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <motion.span
                 key={isDark ? 'sun' : 'moon'}
@@ -183,12 +183,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 transition={{ duration: 0.2 }}
               >
                 {isDark ? (
-                  <Sun className="w-4 h-4 text-[#F59E0B]" />
+                  <Sun className="w-4 h-4 text-[#F59E0B] stroke-[2.25]" />
                 ) : (
-                  <Moon className="w-4 h-4 text-[#6C63FF]" />
+                  <Moon className="w-4 h-4 text-[#4F46E5] stroke-[2.25]" />
                 )}
               </motion.span>
-              <span className="text-xs font-semibold">{labels.themeLabel}</span>
+              <span className="text-xs font-bold tracking-tight">
+                {labels.themeLabel}
+              </span>
             </motion.button>
 
             {/* Language Selector (VI / EN) */}
@@ -203,10 +205,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'Chuyển đổi ngôn ngữ Tiếng Việt hoặc Tiếng Anh'
                   : 'Switch language between Vietnamese and English'
               }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F4F2EE] dark:bg-[#191632] text-[#1F1F2E] dark:text-white hover:text-[#6C63FF] dark:hover:text-[#A39DFF] border border-transparent hover:border-[#6C63FF]/30 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EFEFF8] dark:bg-[#191632] hover:bg-[#E7E5FF] dark:hover:bg-[#231F44] text-[#181826] dark:text-white hover:text-[#4F46E5] dark:hover:text-[#A39DFF] border border-[#C7C5E8] dark:border-[#6C63FF]/35 hover:border-[#6C63FF] shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Globe className="w-3.5 h-3.5 text-[#6C63FF] dark:text-[#A39DFF]" />
-              <span className="text-xs font-semibold">{labels.langLabel}</span>
+              <Globe className="w-3.5 h-3.5 text-[#4F46E5] dark:text-[#A39DFF] stroke-[2.25]" />
+              <span className="text-xs font-bold tracking-tight">
+                {labels.langLabel}
+              </span>
             </motion.button>
           </div>
         </nav>
@@ -283,12 +287,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onToggleTheme}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#F4F2EE] dark:bg-[#191632] text-xs font-semibold text-[#1F1F2E] dark:text-white cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#EFEFF8] dark:bg-[#191632] border border-[#C7C5E8] dark:border-[#6C63FF]/35 text-xs font-bold text-[#181826] dark:text-white cursor-pointer"
               >
                 {isDark ? (
-                  <Sun className="w-4 h-4 text-[#F59E0B]" />
+                  <Sun className="w-4 h-4 text-[#F59E0B] stroke-[2.25]" />
                 ) : (
-                  <Moon className="w-4 h-4 text-[#6C63FF]" />
+                  <Moon className="w-4 h-4 text-[#4F46E5] stroke-[2.25]" />
                 )}
                 <span>{labels.themeLabel}</span>
               </button>
@@ -296,9 +300,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onToggleLang}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#F4F2EE] dark:bg-[#191632] text-xs font-semibold text-[#1F1F2E] dark:text-white cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#EFEFF8] dark:bg-[#191632] border border-[#C7C5E8] dark:border-[#6C63FF]/35 text-xs font-bold text-[#181826] dark:text-white cursor-pointer"
               >
-                <Globe className="w-4 h-4 text-[#6C63FF]" />
+                <Globe className="w-4 h-4 text-[#4F46E5] dark:text-[#A39DFF] stroke-[2.25]" />
                 <span>{labels.langLabel}</span>
               </button>
             </div>

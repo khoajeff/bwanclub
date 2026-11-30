@@ -86,7 +86,7 @@ export default function ClubPatronagePage() {
               id="embed-modal-title"
               className="mt-1 font-editorial text-2xl font-semibold text-[#F4F4F9]"
             >
-              Tải Code & Đồng Bộ Hóa Vào Website CLB Hóa Học
+              Tải Code & Đồng Bộ Hóa Vào Website CLB Hóa học
             </h3>
             <p className="mt-1 text-xs text-[#9E9CB8]">
               Module được đóng gói hoàn toàn độc lập tại{' '}

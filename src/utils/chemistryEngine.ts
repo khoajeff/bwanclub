@@ -105,7 +105,7 @@ export interface Gen6RoadmapMonth {
 export const BWAN_CLUB_BACKGROUND = {
   clubName: 'BWAN CLUB',
   schoolAffiliation:
-    'CLB Hóa học trực thuộc Đoàn Trường THPT chuyên Lê Quý Đôn Đà Nẵng',
+    'CLB Hóa học trực thuộc Đoàn Trường THPT Chuyên Lê Quý Đôn Đà Nẵng',
   schoolAffiliationEn:
     'Official Chemistry Club under the Youth Union of Le Quy Don High School for the Gifted, Da Nang',
   foundedYear: 2021,
@@ -118,7 +118,7 @@ export const BWAN_CLUB_BACKGROUND = {
     'Founded in 2021, BWAN CLUB represents the “LEARN NOT STUDY” generation — approaching Chemistry and Science through hands-on experimentation, fundamental thinking, and boundless creativity.',
   milestoneBanner: 'BWAN đã trải qua 5 năm hoạt động thành công',
   milestoneBannerEn: 'BWAN has celebrated 5 successful years of operation (2021 – 2026)',
-  timelineYears: ['2022', '2023', '2024', '2025', '2026'],
+  timelineYears: ['2021', '2022', '2023', '2024', '2025', '2026'],
 };
 
 export const BWAN_VISION_FLOWS: BwanVisionFlow[] = [
@@ -181,8 +181,8 @@ export const BWAN_CORE_VALUES: BwanCoreValue[] = [
     id: 'core-val-3',
     code: 'GIÁ TRỊ 03',
     codeEn: 'VALUE 03',
-    title: '“Hoạt động ngoại khóa”',
-    titleEn: '“Extracurricular Experience”',
+    title: 'Hoạt động ngoại khóa',
+    titleEn: 'Extracurricular Experience',
     description:
       'Tạo sân chơi trải nghiệm sôi nổi qua chuỗi Lab Tour nội bộ, Workshop thực nghiệm, Club Fair và trại hè BWAN CAMP.',
     descriptionEn:
@@ -193,10 +193,10 @@ export const BWAN_CORE_VALUES: BwanCoreValue[] = [
     id: 'core-val-4',
     code: 'GIÁ TRỊ 04',
     codeEn: 'VALUE 04',
-    title: '“Lan tỏa”',
-    titleEn: '“Spreading Inspiration”',
+    title: 'Lan tỏa',
+    titleEn: 'Spreading Inspiration',
     description:
-      'Chia sẻ nguồn cảm hứng “LEARN NOT STUDY” và giá trị tích cực của thế hệ chuyên Lê Quý Đôn Đà Nẵng đến cộng đồng.',
+      'Chia sẻ nguồn cảm hứng “LEARN NOT STUDY” và giá trị tích cực của thế hệ Chuyên Lê Quý Đôn Đà Nẵng đến cộng đồng.',
     descriptionEn:
       'Share the “LEARN NOT STUDY” spirit and positive values of Le Quy Don High School for the Gifted with the wider community.',
     elementBadge: 'Au · 79',
@@ -217,7 +217,7 @@ export const BWAN_GENERATIONS_HISTORY: BwanGenerationLeader[] = [
     elementTag: 'H · 01 (Nguyên tố Khởi nguyên)',
     elementTagEn: 'H · 01 (Element of Origin)',
     summary:
-      'Người đồng sáng lập đặt nền móng cho BWAN CLUB vào năm 2021 tại Trường THPT chuyên Lê Quý Đôn Đà Nẵng, mở đầu tinh thần “LEARN NOT STUDY”.',
+      'Người đồng sáng lập đặt nền móng cho BWAN CLUB vào năm 2021 tại Trường THPT Chuyên Lê Quý Đôn Đà Nẵng, mở đầu tinh thần “LEARN NOT STUDY”.',
     summaryEn:
       'Co-founder who laid the foundation for BWAN CLUB in 2021 at Le Quy Don High School for the Gifted, Da Nang, pioneering the “LEARN NOT STUDY” spirit.',
   },
@@ -395,7 +395,7 @@ export const BWAN_GEN6_ORG_BRANCHES: Gen6OrgBranch[] = [
     elementBadge: 'Au · 79',
     accentHex: '#D97706',
     description:
-      'Đại diện kết nối đối tác, liên kết các câu lạc bộ trong và ngoài trường THPT chuyên Lê Quý Đôn, điều phối truyền thông đối ngoại và tài trợ.',
+      'Đại diện kết nối đối tác, liên kết các câu lạc bộ trong và ngoài Trường THPT Chuyên Lê Quý Đôn Đà Nẵng, điều phối truyền thông đối ngoại và tài trợ.',
     descriptionEn:
       'Represents BWAN CLUB in partnerships, inter-school club alliances, external communications, and sponsorship coordination.',
     subUnits: [
@@ -887,7 +887,7 @@ export const INITIAL_CLUB_PROJECTS: ClubProjectItem[] = [
     chemicalTheme: 'Luminol · Tinh thể CuSO₄ · Phản ứng Nhiệt nhôm',
     chemicalThemeEn: 'Luminol · CuSO₄ Crystals · Thermite Reaction',
     summary:
-      'Chuỗi thực nghiệm phòng thí nghiệm đặc trưng của BWAN CLUB tại THPT chuyên Lê Quý Đôn Đà Nẵng: Lab Tour nội bộ lần I (29/11/2026), lần III (04/2027) và Workshop Gen 6 (05/2027).',
+      'Chuỗi thực nghiệm phòng thí nghiệm đặc trưng của BWAN CLUB tại THPT Chuyên Lê Quý Đôn Đà Nẵng: Lab Tour nội bộ lần I (29/11/2026), lần III (04/2027) và Workshop Gen 6 (05/2027).',
     summaryEn:
       'Signature hands-on laboratory series at Le Quy Don High School for the Gifted: Internal Lab Tour I (Nov 29, 2026), Lab Tour III (Apr 2027), and Gen 6 Workshop (May 2027).',
     status: 'ACTIVE',
@@ -921,7 +921,7 @@ export const INITIAL_CLUB_PROJECTS: ClubProjectItem[] = [
     id: 'proj-tiep-suc-va-bwan-camp',
     slug: 'tiep-suc-mua-thi-truong-he-hoa-hoc-bwan-camp-2027',
     code: 'BWAN-CAMP-04',
-    title: 'Dự Án “Tiếp Sức Mùa Thi”, Trường Hè Hóa Học & BWAN CAMP 2027',
+    title: 'Dự Án “Tiếp Sức Mùa Thi”, Trường Hè Hóa học & BWAN CAMP 2027',
     titleEn: '“Exam Season Support”, Chemistry Summer School & BWAN CAMP 2027',
     category: 'su-kien',
     categoryLabel: 'Chiến Dịch Lớn & Cộng Đồng',
@@ -965,7 +965,7 @@ export const INITIAL_CLUB_EVENTS: ClubEventItem[] = [
     dateLabelEn: 'Nov 1 & Nov 29, 2026',
     title: 'First Meeting Gen 6 & Lab Tour Nội Bộ Lần I — THPT Chuyên Lê Quý Đôn',
     titleEn: 'Gen 6 First Meeting & Internal Lab Tour I — Le Quy Don High School',
-    location: 'Phòng Lab Hóa Học · THPT Chuyên Lê Quý Đôn Đà Nẵng',
+    location: 'Phòng Lab Hóa học · THPT Chuyên Lê Quý Đôn Đà Nẵng',
     locationEn: 'Chemistry Lab · Le Quy Don High School for the Gifted, Da Nang',
     category: 'Hoạt động Trọng tâm HK I',
     categoryEn: 'Semester I Flagship Activity',
@@ -997,7 +997,7 @@ export const INITIAL_CLUB_EVENTS: ClubEventItem[] = [
     id: 'evt-workshop-clubfair-camp',
     dateLabel: '05/2027 – 22/08/2027',
     dateLabelEn: 'May 2027 – Aug 22, 2027',
-    title: 'WORKSHOP BWAN GEN 6, Club Fair, Trường Hè Hóa Học & BWAN CAMP 2027',
+    title: 'WORKSHOP BWAN GEN 6, Club Fair, Trường Hè Hóa học & BWAN CAMP 2027',
     titleEn: 'BWAN GEN 6 WORKSHOP, Club Fair, Summer School & BWAN CAMP 2027',
     location: 'THPT Chuyên Lê Quý Đôn Đà Nẵng & Khu Trại Hè BWAN CAMP',
     locationEn: 'Le Quy Don High School & BWAN CAMP Grounds',
@@ -1141,7 +1141,7 @@ export const CLUB_DEPARTMENTS: ClubDepartment[] = [
     leadSummary: 'Trưởng ban Đối ngoại: Trần Minh Trí',
     leadSummaryEn: 'Head of External Relations: Tran Minh Tri',
     roleDescription:
-      'Đại diện kết nối đối tác, mở rộng mạng lưới liên kết với các câu lạc bộ trong và ngoài trường THPT chuyên Lê Quý Đôn Đà Nẵng, điều phối công tác đối ngoại và tài trợ.',
+      'Đại diện kết nối đối tác, mở rộng mạng lưới liên kết với các câu lạc bộ trong và ngoài Trường THPT Chuyên Lê Quý Đôn Đà Nẵng, điều phối công tác đối ngoại và tài trợ.',
     roleDescriptionEn:
       'Builds external partnerships, expands inter-school student club networks across Da Nang, and coordinates public relations and sponsorships.',
     keyActivities: [
@@ -1249,9 +1249,9 @@ export function generateBwanClubAdvisorReply(
     lower.includes('history')
   ) {
     if (isEnglishQuery && lang === 'en') {
-      return `**BWAN CLUB** was founded in **2021** under the Youth Union of Le Quy Don High School for the Gifted, Da Nang with the motto **“LEARN NOT STUDY”**:\n\n• **Gen 1 (2021–2022)**: Co-Founder **Đỗ Vĩnh Phúc**\n• **Gen 2 (2022–2023)**: Executive Board **Yến Nhi & Thục Trinh**\n• **Gen 3 (2023–2024)**: Executive Board **Hoàng Quyên & Như Khuê**\n• **Gen 4 (2024–2025)**: Executive Board **Công Vinh**\n• **Gen 5 (2025–2026)**: Executive Board **Văn Thoại & Minh Khuê**\n• **Gen 6 (2026–2027)**: Co-Presidents **Trần Minh Trí & Nguyễn Minh Anh**\n\n*(Website designed & developed by **Mai Trần Anh Khoa — Founder**, **Phan Nhật Nam — Co-Founder** & **Trần Minh Trí — CMO**)*.`;
+      return `**BWAN CLUB** was founded in **2021** under the Youth Union of Le Quy Don High School for the Gifted, Da Nang with the motto **“LEARN NOT STUDY”**:\n\n• **Gen 1 (2021–2022)**: Co-Founder **Đỗ Vĩnh Phúc**\n• **Gen 2 (2022–2023)**: Executive Board **Yến Nhi & Thục Trinh**\n• **Gen 3 (2023–2024)**: Executive Board **Hoàng Quyên & Như Khuê**\n• **Gen 4 (2024–2025)**: Executive Board **Công Vinh**\n• **Gen 5 (2025–2026)**: Executive Board **Văn Thoại & Minh Khuê**\n• **Gen 6 (2026–2027)**: Co-Presidents **Trần Minh Trí & Nguyễn Minh Anh**\n\n*(Website designed & developed by **Mai Trần Anh Khoa — Lead Developer**, **Phan Nhật Nam — Developer** & **Trần Minh Trí — Marketing**)*.`;
     }
-    return `**BWAN CLUB** được thành lập năm **2021** trực thuộc Đoàn Trường THPT chuyên Lê Quý Đôn Đà Nẵng với khẩu hiệu **“LEARN NOT STUDY”** qua 6 thế hệ:\n\n• **Gen 1 (2021–2022)**: Co-Founder CLB **Đỗ Vĩnh Phúc**\n• **Gen 2 (2022–2023)**: Ban Chủ Nhiệm **Yến Nhi & Thục Trinh**\n• **Gen 3 (2023–2024)**: Ban Chủ Nhiệm **Hoàng Quyên & Như Khuê**\n• **Gen 4 (2024–2025)**: Ban Chủ Nhiệm **Công Vinh**\n• **Gen 5 (2025–2026)**: Ban Chủ Nhiệm **Văn Thoại & Minh Khuê**\n• **Gen 6 (2026–2027)**: Đồng Chủ Nhiệm **Trần Minh Trí & Nguyễn Minh Anh**\n\n*(Website chính thức được thiết kế & phát triển bởi **Mai Trần Anh Khoa — Founder**, **Phan Nhật Nam — Co-Founder** & **Trần Minh Trí — CMO**)*.`;
+    return `**BWAN CLUB** được thành lập năm **2021** trực thuộc Đoàn Trường THPT Chuyên Lê Quý Đôn Đà Nẵng với khẩu hiệu **“LEARN NOT STUDY”** qua 6 thế hệ:\n\n• **Gen 1 (2021–2022)**: Co-Founder CLB **Đỗ Vĩnh Phúc**\n• **Gen 2 (2022–2023)**: Ban Chủ Nhiệm **Yến Nhi & Thục Trinh**\n• **Gen 3 (2023–2024)**: Ban Chủ Nhiệm **Hoàng Quyên & Như Khuê**\n• **Gen 4 (2024–2025)**: Ban Chủ Nhiệm **Công Vinh**\n• **Gen 5 (2025–2026)**: Ban Chủ Nhiệm **Văn Thoại & Minh Khuê**\n• **Gen 6 (2026–2027)**: Đồng Chủ Nhiệm **Trần Minh Trí & Nguyễn Minh Anh**\n\n*(Website chính thức được thiết kế & phát triển bởi **Mai Trần Anh Khoa — Phát triển chính**, **Phan Nhật Nam — Đồng phát triển** & **Trần Minh Trí — Truyền thông**)*.`;
   }
 
   if (
@@ -1280,9 +1280,9 @@ export function generateBwanClubAdvisorReply(
     lower.includes('recruit')
   ) {
     if (isEnglishQuery && lang === 'en') {
-      return `Applications for **BWAN CLUB Gen 6 (2026 – 2027)** have officially closed for this season. Recruitment will reopen next academic year for **Gen 7**!\n\nIn the meantime, you can freely explore our interactive projects in the **Projects (/du-an)** tab or message our Gen 6 board members directly using the panel on the right.`;
+      return `Applications for **BWAN CLUB Gen 6 (2026 – 2027)** have officially closed for this season. Recruitment will reopen next academic year for **Gen 7**!\n\nIn the meantime, you can freely explore our interactive projects in the **Projects (/du-an)** tab or message our Gen 6 board members directly on the Overview page.`;
     }
-    return `Hiện tại **đã hết kỳ mở đơn ứng tuyển thành viên BWAN CLUB nhiệm kỳ Gen 6 (2026 – 2027)**. Câu lạc bộ sẽ mở lại đơn tuyển thành viên vào **kỳ mở đơn năm sau (Gen 7)**.\n\nTrong lúc chờ đợi, bạn có thể tự do trải nghiệm các dự án tương tác tại mục **Dự án (/du-an)** hoặc nhắn tin trực tiếp với thành viên Ban Quản Lý ở khung bên cạnh nhé!`;
+    return `Hiện tại **đã hết kỳ mở đơn ứng tuyển thành viên BWAN CLUB nhiệm kỳ Gen 6 (2026 – 2027)**. Câu lạc bộ sẽ mở lại đơn tuyển thành viên vào **kỳ mở đơn năm sau (Gen 7)**.\n\nTrong lúc chờ đợi, bạn có thể tự do trải nghiệm các dự án tương tác tại mục **Dự án (/du-an)** hoặc nhắn tin trực tiếp với thành viên Ban Quản Lý ở trang Tổng quan nhé!`;
   }
 
   if (
@@ -1298,7 +1298,7 @@ export function generateBwanClubAdvisorReply(
     if (isEnglishQuery && lang === 'en') {
       return `**BWAN CLUB Gen 6** (Le Quy Don High School for the Gifted, Da Nang) is led by **2 Co-Presidents** (**Trần Minh Trí** & **Nguyễn Minh Anh**) across **4 official divisions**:\n\n• **Logistics Division**: **HR Sub-committee** (Dương Phạm Nguyên Thy) & **Finance Sub-committee** (Nguyễn Anh Thư).\n• **Content Division**: Academic Chemistry & Lab Experimentation (Thái Việt Đức & Phan Nhật Nam).\n• **Technical Division** (Head: Mai Trần Anh Khoa): **Communications** (Nguyễn Minh Anh), **Media**, and **Design** (Nguyễn Lương Minh Đức).\n• **External Relations**: Partnerships & Club Alliances (Trần Minh Trí).`;
     }
-    return `**BWAN CLUB Gen 6** (Trường THPT chuyên Lê Quý Đôn Đà Nẵng) được điều hành bởi **2 Đồng Chủ Nhiệm** (**Trần Minh Trí** & **Nguyễn Minh Anh**) cùng **4 phân ban chính thức**:\n\n• **Ban Hậu Cần**: gồm **Tiểu ban Nhân sự** (Dương Phạm Nguyên Thy) và **Tiểu ban Tài chính** (Nguyễn Anh Thư).\n• **Ban Nội Dung**: Chuyên môn học thuật & thực nghiệm Hóa học (Thái Việt Đức & Phan Nhật Nam).\n• **Ban Kỹ Thuật** (Trưởng ban Mai Trần Anh Khoa): gồm **Tiểu ban Truyền thông** (Nguyễn Minh Anh), **Tiểu ban Media** và **Tiểu ban Design** (Nguyễn Lương Minh Đức).\n• **Ban Đối Ngoại**: Hợp tác & liên kết CLB (Trần Minh Trí).`;
+    return `**BWAN CLUB Gen 6** (Trường THPT Chuyên Lê Quý Đôn Đà Nẵng) được điều hành bởi **2 Đồng Chủ Nhiệm** (**Trần Minh Trí** & **Nguyễn Minh Anh**) cùng **4 phân ban chính thức**:\n\n• **Ban Hậu Cần**: gồm **Tiểu ban Nhân sự** (Dương Phạm Nguyên Thy) và **Tiểu ban Tài chính** (Nguyễn Anh Thư).\n• **Ban Nội Dung**: Chuyên môn học thuật & thực nghiệm Hóa học (Thái Việt Đức & Phan Nhật Nam).\n• **Ban Kỹ Thuật** (Trưởng ban Mai Trần Anh Khoa): gồm **Tiểu ban Truyền thông** (Nguyễn Minh Anh), **Tiểu ban Media** và **Tiểu ban Design** (Nguyễn Lương Minh Đức).\n• **Ban Đối Ngoại**: Hợp tác & liên kết CLB (Trần Minh Trí).`;
   }
 
   if (isEnglishQuery && lang === 'en') {
@@ -1332,7 +1332,7 @@ export function parseAndSyncClubProject(
     'du-an': 'Dự Án Thực Nghiệm',
     'su-kien': 'Sự Kiện Thường Niên',
     'nghien-cuu': 'Nghiên Cứu Khoa Học',
-    'ung-dung': 'Ứng Dụng Hóa Học',
+    'ung-dung': 'Ứng Dụng Hóa học',
   };
 
   const categoryLabelsEn: Record<
@@ -1389,7 +1389,7 @@ export function parseAndSyncClubProject(
           chemicalThemeEn: parsed.chemicalTheme || 'C₆H₆ · Covalent Bonding',
           summary:
             parsed.summary ||
-            'Danh mục mới đã được đồng bộ thành công vào kiến trúc nền của Câu lạc bộ Hóa Học.',
+            'Danh mục mới đã được đồng bộ thành công vào kiến trúc nền của Câu lạc bộ Hóa học.',
           summaryEn:
             parsed.summaryEn ||
             parsed.summary ||
@@ -1442,7 +1442,7 @@ export function parseAndSyncClubProject(
       summary:
         trimmed.length > 10
           ? trimmed.slice(0, 200)
-          : 'Danh mục hoạt động mới của CLB Hóa Học đã được chuẩn hóa theo tông màu #6c63ff.',
+          : 'Danh mục hoạt động mới của CLB Hóa học đã được chuẩn hóa theo tông màu #6c63ff.',
       summaryEn:
         trimmed.length > 10
           ? trimmed.slice(0, 200)

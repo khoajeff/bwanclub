@@ -76,19 +76,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         >
           {lang === 'vi' ? (
             <>
-              Đam mê lớn hơn và{' '}
+              Nơi Đam mê Bùng nổ và{' '}
               <span className="google-one-chem-gradient-text">
                 Phản ứng Sáng tạo
               </span>{' '}
-              trong một Câu lạc bộ Hóa Học
+              tại CLB Hóa học
             </>
           ) : (
             <>
-              Greater Passion and{' '}
+              Where Passion Ignites{' '}
               <span className="google-one-chem-gradient-text">
                 Creative Reactions
               </span>{' '}
-              in One Chemistry Club
+              at Our Chemistry Club
             </>
           )}
         </motion.h1>
@@ -101,8 +101,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           className="mt-6 text-base sm:text-[17px] font-normal text-[#4A4A68] dark:text-[#CBD5E1] max-w-2xl mx-auto leading-[1.65]"
         >
           {lang === 'vi'
-            ? 'Không gian chính thức của BWAN CLUB (THPT chuyên Lê Quý Đôn Đà Nẵng) — đại diện cho thế hệ “LEARN NOT STUDY” qua 5 năm hoạt động rực rỡ (2021 – 2026) và hành trình bứt phá của thế hệ Gen 6 (2026 – 2027).'
-            : 'The official portal of BWAN CLUB (Le Quy Don High School for the Gifted, Da Nang) — representing the “LEARN NOT STUDY” generation across 5 successful years and Gen 6 (2026 – 2027).'}
+            ? 'Không gian chính thức của BWAN CLUB (THPT Chuyên Lê Quý Đôn Đà Nẵng) — đại diện cho thế hệ “LEARN NOT STUDY” qua 5 năm hoạt động rực rỡ (2021 – 2026) và hành trình bứt phá của thế hệ Gen 6 (2026 – 2027).'
+            : 'The official portal of BWAN CLUB (Le Quy Don High School for the Gifted, Da Nang) — representing the “LEARN NOT STUDY” generation across 5 successful years (2021 – 2026) and Gen 6 (2026 – 2027).'}
         </motion.p>
 
         {/* Primary & Secondary Action Buttons */}
@@ -137,7 +137,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           >
             <span>
               {lang === 'vi'
-                ? 'Xem Cơ Cấu Nhà Nước Gen 6'
+                ? 'Xem Cơ Cấu Tổ Chức Gen 6'
                 : 'View Gen 6 Org Chart'}
             </span>
           </motion.a>
@@ -166,7 +166,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <p className="mt-3.5 font-display text-lg sm:text-[19px] font-bold text-[#1F1F2E] dark:text-white tracking-tight tabular-nums flex items-center justify-between">
               <span>
                 {lang === 'vi'
-                  ? 'Cơ Cấu Nhà Nước Gen 6'
+                  ? 'Cơ Cấu Tổ Chức Gen 6'
                   : 'Gen 6 Org Structure'}
               </span>
               <ChevronRight className="w-4 h-4 text-[#6C63FF] dark:text-[#A39DFF] opacity-70 group-hover:translate-x-1 transition-transform" />

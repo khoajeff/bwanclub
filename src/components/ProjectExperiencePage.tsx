@@ -37,12 +37,12 @@ const LAB_TOUR_SIMULATIONS = [
       'Khi nhỏ từng giọt dung dịch KMnO₄ 0.02M từ buret xuống bình tam giác chứa FeSO₄ trong môi trường H₂SO₄ loãng, màu tím của MnO₄⁻ mất đi tức thì do bị khử thành Mn²⁺. Tại đúng điểm tương đương, chỉ 1 giọt dư KMnO₄ làm dung dịch chuyển sang sắc hồng nhạt bền trong 30 giây.',
     observationEn:
       'As 0.02M KMnO₄ is added drop by drop from the burette into the Erlenmeyer flask containing acidified FeSO₄, the deep purple permanganate color disappears immediately as MnO₄⁻ is reduced to Mn²⁺. At the exact equivalence point, a single excess drop turns the solution a persistent pale pink for 30 seconds.',
-    safetyTip: 'Sử dụng kính bảo hộ phòng Lab THPT chuyên Lê Quý Đôn, đọc vạch mặt khum trên đối với dung dịch KMnO₄ sẫm màu.',
+    safetyTip: 'Sử dụng kính bảo hộ phòng Lab THPT Chuyên Lê Quý Đôn, đọc vạch mặt khum trên đối với dung dịch KMnO₄ sẫm màu.',
     safetyTipEn: 'Wear safety goggles in the Le Quy Don Lab and read the upper meniscus for dark KMnO₄ solutions.',
   },
   {
     id: 'lab-2',
-    title: 'Lab Tour II (17/01/2027): Phản Ứng Đồng Hồ Iốt (Iodine Clock Reaction) — Động Hóa Học',
+    title: 'Lab Tour II (17/01/2027): Phản Ứng Đồng Hồ Iốt (Iodine Clock Reaction) — Động Hóa học',
     titleEn: 'Lab Tour II (17/01/2027): Iodine Clock Reaction — Chemical Kinetics',
     equation: 'H₂O₂ + 2I⁻ + 2H⁺ → I₂ + 2H₂O (Kết hợp S₂O₃²⁻ & Hồ tinh bột)',
     colorTransition: 'Trong suốt hoàn toàn → Đổi màu Xanh Đen đột ngột sau đúng Δt giây',
@@ -97,7 +97,7 @@ const VALENTINE_CHEM_PRODUCTS = [
   },
   {
     id: 'val-3',
-    name: 'Thiệp Hóa Học Đổi Màu Nhiệt Sắc (Thermochromic & Phức Chất Cobalt)',
+    name: 'Thiệp Hóa học Đổi Màu Nhiệt Sắc (Thermochromic & Phức Chất Cobalt)',
     nameEn: 'Thermochromic Color-Changing Chemistry Card (Cobalt Complex)',
     formula: '[Co(H₂O)₆]²⁺ (Soft Pink) ⇌ [CoCl₄]²⁻ (Deep Ocean Blue) + 6H₂O',
     highlight: 'Đổi màu tức thì khi chạm tay hoặc hơ nhẹ ấm, hiện thông điệp ẩn mùa Valentine',
@@ -496,7 +496,7 @@ export const ProjectExperiencePage: React.FC<ProjectExperiencePageProps> = ({
               <p className="text-sm sm:text-base text-[#4A4A68] dark:text-[#CBD5E1] leading-relaxed">
                 {isEn
                   ? 'Select one of the 3 internal Lab Tour sessions to simulate reaction equations, observe color transitions, and review safety protocols at Le Quy Don High School for the Gifted, Da Nang.'
-                  : 'Chọn một trong 3 đợt thực nghiệm Lab Tour nội bộ để kích hoạt mô phỏng phương trình phản ứng, quan sát sự chuyển đổi màu sắc và quy trình an toàn tại phòng Lab Trường THPT chuyên Lê Quý Đôn Đà Nẵng.'}
+                  : 'Chọn một trong 3 đợt thực nghiệm Lab Tour nội bộ để kích hoạt mô phỏng phương trình phản ứng, quan sát sự chuyển đổi màu sắc và quy trình an toàn tại phòng Lab Trường THPT Chuyên Lê Quý Đôn Đà Nẵng.'}
               </p>
             </div>
 

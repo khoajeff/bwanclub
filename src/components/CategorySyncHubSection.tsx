@@ -38,7 +38,7 @@ interface CategorySyncHubSectionProps {
 
 const SAMPLE_SYNC_JSON = JSON.stringify(
   {
-    title: 'Triển Lãm Nhiếp Ảnh Vi Tinh Thể Hóa Học (Micro-Crystal Art)',
+    title: 'Triển Lãm Nhiếp Ảnh Vi Tinh Thể Hóa học (Micro-Crystal Art)',
     category: 'su-kien',
     code: 'BWAN-EVT-05',
     semester: 'Gen 6 · 2026–2027',
@@ -305,7 +305,7 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                       : 'PROJECT “Which Element Are You?” — '}
                     <span className="google-one-chem-gradient-text">
                       {lang === 'vi'
-                        ? 'Giải Mã Bản Sắc Hóa Học'
+                        ? 'Giải Mã Bản Sắc Hóa học'
                         : 'Decode Your Chemical Identity'}
                     </span>
                   </h3>
@@ -961,7 +961,7 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                         <>
                           Khi bạn tải mã JSON hoặc nội dung của các danh mục
                           tiếp theo lên, hệ thống sẽ tự động chuẩn hóa theo tông
-                          màu Hóa Học chủ đạo (
+                          màu Hóa học chủ đạo (
                           <code className="font-mono font-semibold text-[#6C63FF] dark:text-[#A39DFF]">
                             #6c63ff
                           </code>
@@ -980,7 +980,7 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                       setCustomTitle(
                         isEn
                           ? '05. Micro-Crystal Art Photography Exhibition'
-                          : '05. Triển Lãm Nhiếp Ảnh Vi Tinh Thể Hóa Học (Micro-Crystal Art)'
+                          : '05. Triển Lãm Nhiếp Ảnh Vi Tinh Thể Hóa học (Micro-Crystal Art)'
                       );
                       setSyncError(null);
                     }}
@@ -1049,7 +1049,7 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                           {isEn ? 'Scientific Research' : 'Nghiên Cứu Khoa Học'}
                         </option>
                         <option value="ung-dung">
-                          {isEn ? 'Applied Chemistry App' : 'Ứng Dụng Hóa Học'}
+                          {isEn ? 'Applied Chemistry App' : 'Ứng Dụng Hóa học'}
                         </option>
                       </select>
                     </div>
@@ -1160,7 +1160,7 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                   ) : (
                     <>
                       Toàn cảnh chuỗi hoạt động xuyên suốt nhiệm kỳ Gen 6 tại
-                      THPT chuyên Lê Quý Đôn Đà Nẵng: từ First Meeting
+                      THPT Chuyên Lê Quý Đôn Đà Nẵng: từ First Meeting
                       (01/11/2026), chuỗi Lab Tour nội bộ, Ra mắt Website,
                       Preorder Valentine, Sinh nhật BWAN 6 tuổi, Workshop Gen 6,
                       Club Fair đến đại sự kiện{' '}
@@ -1370,7 +1370,7 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                 </h2>
                 <p className="mt-3 text-base text-[#4A4A68] dark:text-[#CBD5E1] leading-relaxed">
                   {lang === 'vi'
-                    ? 'Đăng ký tham gia trực tiếp các chuỗi hoạt động nổi bật của BWAN CLUB Gen 6 tại Trường THPT chuyên Lê Quý Đôn Đà Nẵng.'
+                    ? 'Đăng ký tham gia trực tiếp các chuỗi hoạt động nổi bật của BWAN CLUB Gen 6 tại Trường THPT Chuyên Lê Quý Đôn Đà Nẵng.'
                     : 'Register for BWAN CLUB Gen 6 flagship activities at Le Quy Don High School for the Gifted, Da Nang.'}
                 </p>
               </div>

@@ -24,9 +24,9 @@ export const ClubDivisionsSection: React.FC<ClubDivisionsSectionProps> = ({
 
   return (
     <div className="space-y-0">
-      {/* SECTION A: PIXEL-ALIGNED "CƠ CẤU NHÀ NƯỚC" BWAN CLUB GEN 6 ORG CHART */}
+      {/* SECTION A: PIXEL-ALIGNED "CƠ CẤU TỔ CHỨC" BWAN CLUB GEN 6 ORG CHART */}
       <section
-        id="co-cau-nha-nuoc-gen6"
+        id="co-cau-to-chuc-gen6"
         data-testid="gen6-org-chart-section"
         className="google-one-chem-section-wash py-16 sm:py-20 px-4 sm:px-6 lg:px-8 transition-colors duration-300"
       >
@@ -44,7 +44,7 @@ export const ClubDivisionsSection: React.FC<ClubDivisionsSectionProps> = ({
               </div>
 
               <h2 className="mt-3 font-display text-3xl sm:text-4xl font-extrabold text-[#1F1F2E] dark:text-white tracking-tight text-balance">
-                {isEn ? 'GOVERNANCE STRUCTURE · ' : '“CƠ CẤU NHÀ NƯỚC” '}
+                {isEn ? 'ORGANIZATIONAL STRUCTURE · ' : 'CƠ CẤU TỔ CHỨC · '}
                 <span className="google-one-chem-gradient-text">
                   BWAN CLUB GEN 6
                 </span>
@@ -53,8 +53,8 @@ export const ClubDivisionsSection: React.FC<ClubDivisionsSectionProps> = ({
               <p className="mt-2.5 text-sm sm:text-base text-[#4A4A68] dark:text-[#CBD5E1] leading-relaxed">
                 {isEn ? (
                   <>
-                    The Generation 6 (2026 – 2027) governance framework at Le
-                    Quy Don High School for the Gifted, Da Nang comprises 2
+                    The Generation 6 (2026 – 2027) organizational structure at
+                    Le Quy Don High School for the Gifted, Da Nang comprises 2
                     Co-Presidents and 4 specialized divisions:{' '}
                     <strong>Technical Division</strong> (Communications, Media,
                     Design Sub-units), <strong>Content Division</strong>,{' '}
@@ -65,7 +65,7 @@ export const ClubDivisionsSection: React.FC<ClubDivisionsSectionProps> = ({
                 ) : (
                   <>
                     Hệ thống quản trị điều hành thế hệ Gen 6 (2026 – 2027) tại
-                    Trường THPT chuyên Lê Quý Đôn Đà Nẵng gồm 2 Đồng Chủ Nhiệm
+                    Trường THPT Chuyên Lê Quý Đôn Đà Nẵng gồm 2 Đồng Chủ Nhiệm
                     và 4 ban chuyên môn: <strong>Ban Kỹ Thuật</strong> (Tiểu
                     ban Truyền thông, Tiểu ban Media, Tiểu ban Design),{' '}
                     <strong>Ban Nội Dung</strong>,{' '}
@@ -83,7 +83,7 @@ export const ClubDivisionsSection: React.FC<ClubDivisionsSectionProps> = ({
               aria-label={
                 isEn
                   ? 'Gen 6 Org Chart view mode'
-                  : 'Chế độ xem Sơ đồ Cơ cấu Nhà nước Gen 6'
+                  : 'Chế độ xem Sơ đồ Cơ cấu Tổ chức Gen 6'
               }
               className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-[#EAE7E0] dark:bg-[#191632] shrink-0"
             >

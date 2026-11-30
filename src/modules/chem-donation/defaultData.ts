@@ -4,12 +4,12 @@ export const DEFAULT_CHEM_DONATION_CONFIG: ChemDonationModuleConfig = {
   clubName: 'BWAN Chemistry',
   clubShortName: 'BWAN Chemistry',
   clubLogoUrl: '/assets/aistudio/bwanclub_logo_cbb80c32.jpg',
-  institutionName: 'Câu lạc bộ Hóa Học BWAN',
+  institutionName: 'Câu lạc bộ Hóa học BWAN',
   foundedYear: 2008,
   primaryColorHex: '#6c63ff',
-  missionHeadline: 'Đam mê lớn hơn và Phản ứng Sáng tạo trong một Câu lạc bộ Hóa Học',
+  missionHeadline: 'Nơi Đam mê Bùng nổ và Phản ứng Sáng tạo tại CLB Hóa học',
   missionSubheadline:
-    'Không gian chính thức tiếp nhận quyên góp cho các dự án thực nghiệm, đêm hội Hóa phát quang, chuỗi sự kiện học thuật và hệ sinh thái 18 nguyên tố nhân cách của Câu lạc bộ Hóa Học BWAN.',
+    'Không gian chính thức tiếp nhận quyên góp cho các dự án thực nghiệm, đêm hội Hóa phát quang, chuỗi sự kiện học thuật và hệ sinh thái 18 nguyên tố nhân cách của Câu lạc bộ Hóa học BWAN.',
   heroImageUrl: '/src/assets/images/hero_chemistry_lab_1794108422739.jpg',
   heroImageCaption:
     'Thành viên BWAN Chemistry thực hiện chưng cất phân đoạn và phân tích chuẩn độ tại Phòng Thí Nghiệm Mở.',
@@ -61,7 +61,7 @@ export const DEFAULT_CHEM_DONATION_CONFIG: ChemDonationModuleConfig = {
     {
       id: 'alloc-talent',
       code: '20% NGÂN SÁCH',
-      title: 'Học Bổng Tài Năng Trẻ & Đội Tuyển Olympic Hóa Học',
+      title: 'Học Bổng Tài Năng Trẻ & Đội Tuyển Olympic Hóa học',
       percentage: 20,
       allocatedVnd: 20_000_000,
       description:
@@ -92,7 +92,7 @@ export const DEFAULT_CHEM_DONATION_CONFIG: ChemDonationModuleConfig = {
     {
       id: 'evt-chembus',
       code: 'DỰ ÁN · THÁNG 12/2026',
-      title: 'Chuyến Xe Hóa Học Xanh — Mang Phòng Lab Tới Trường Phổ Thông',
+      title: 'Chuyến Xe Hóa học Xanh — Mang Phòng Lab Tới Trường Phổ Thông',
       dateRange: '12/12/2026 – 15/12/2026',
       location: 'Chuỗi 06 trường THPT đối tác',
       categoryLabel: 'Dự án Cộng đồng',
@@ -106,7 +106,7 @@ export const DEFAULT_CHEM_DONATION_CONFIG: ChemDonationModuleConfig = {
     {
       id: 'evt-olympiad-camp',
       code: 'HỌC THUẬT · THÁNG 01/2027',
-      title: 'Tuần Lễ Thực Nghiệm Tổng Hợp Hữu Cơ & Giải Đấu Hóa Học BWAN',
+      title: 'Tuần Lễ Thực Nghiệm Tổng Hợp Hữu Cơ & Giải Đấu Hóa học BWAN',
       dateRange: '10/01/2027 – 17/01/2027',
       location: 'Phòng Thí Nghiệm Mở C204',
       categoryLabel: 'Học thuật chuyên sâu',
@@ -181,7 +181,7 @@ export const DEFAULT_CHEM_DONATION_CONFIG: ChemDonationModuleConfig = {
       annualCommitmentVnd: 60_000_000,
       sinceYear: 2018,
       supportedInitiative:
-        'Tài trợ thường niên Chuyến Xe Hóa Học Xanh & Quỹ Giải Thưởng Sinh Viên Nghiên Cứu Khoa Học Xuất Sắc',
+        'Tài trợ thường niên Chuyến Xe Hóa học Xanh & Quỹ Giải Thưởng Sinh Viên Nghiên Cứu Khoa Học Xuất Sắc',
       quote:
         'Sợi dây kết nối bền chặt nhất giữa hơn 1.200 cựu sinh viên qua 18 khóa chính là truyền thống sẻ chia tri thức và nâng đỡ đàn em ngay từ những ngày đầu khoác áo blouse trắng.',
       representativeName: 'KS. Đặng Tuấn Anh',
@@ -210,14 +210,14 @@ export const DEFAULT_CHEM_DONATION_CONFIG: ChemDonationModuleConfig = {
       id: 'rm-2027',
       phaseIndex: '02. GIAI ĐOẠN II',
       period: 'Năm Học 2027 — 2028',
-      title: 'Mạng Lưới Phòng Thí Nghiệm Lưu Động "Hóa Học Xanh" Liên Tỉnh',
+      title: 'Mạng Lưới Phòng Thí Nghiệm Lưu Động "Hóa học Xanh" Liên Tỉnh',
       subtitle: 'Lan tỏa thực nghiệm an toàn tới 50 trường THPT',
       description:
-        'Mở rộng quy mô dự án Chuyến Xe Hóa Học Xanh từ 15 lên 50 trường THPT tại các tỉnh miền núi và ven biển. Chuyển giao 2.000 bộ Micro-scale Chemistry Kit kèm giáo án thực hành mở cho giáo viên địa phương.',
+        'Mở rộng quy mô dự án Chuyến Xe Hóa học Xanh từ 15 lên 50 trường THPT tại các tỉnh miền núi và ven biển. Chuyển giao 2.000 bộ Micro-scale Chemistry Kit kèm giáo án thực hành mở cho giáo viên địa phương.',
       keyDeliverables: [
         'Chuyển giao 2.000 bộ Kit Hóa học vi lượng tái sử dụng nhiều lần',
         'Đào tạo 120 tình nguyện viên nòng cốt về sư phạm thực nghiệm và xử lý sự cố hóa chất',
-        'Xuất bản Sổ tay "100 Thí Nghiệm Hóa Học Xanh Không Độc Hại" bản in và PDF mã nguồn mở',
+        'Xuất bản Sổ tay "100 Thí Nghiệm Hóa học Xanh Không Độc Hại" bản in và PDF mã nguồn mở',
       ],
       requiredBudgetVnd: 240_000_000,
       status: 'upcoming',

@@ -40,7 +40,7 @@ export const BwanHeritageAndVisionSection: React.FC<
       <section
         id="background-tam-nhin"
         data-testid="bwan-heritage-section"
-        className="google-one-chem-section-wash py-16 sm:py-20 px-4 sm:px-6 lg:px-8 transition-colors duration-300"
+        className="google-one-chem-section-wash py-12 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors duration-300"
       >
         <div className="max-w-7xl mx-auto space-y-12">
           {/* Top Section Header */}
@@ -57,7 +57,7 @@ export const BwanHeritageAndVisionSection: React.FC<
             <h2 className="mt-3 font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#1F1F2E] dark:text-white tracking-tight leading-[1.15] text-balance">
               {lang === 'vi' ? (
                 <>
-                  Thế Hệ Hóa Học Chủ Động{' '}
+                  Thế Hệ Hóa học Chủ Động{' '}
                   <span className="google-one-chem-gradient-text">
                     “LEARN NOT STUDY”
                   </span>
@@ -143,53 +143,61 @@ export const BwanHeritageAndVisionSection: React.FC<
                   </span>
                 </div>
 
-                {/* 2022 - 2023 - 2024 - 2025 - 2026 Timeline Bar */}
+                {/* 2021 - 2022 - 2023 - 2024 - 2025 - 2026 Timeline Bar */}
                 <div className="relative pt-2 pb-1">
-                  <div className="hidden sm:block absolute top-[26px] left-6 right-6 h-[2px] bg-gradient-to-r from-[#6C63FF] via-[#8B5CF6] to-[#38BDF8]" />
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 relative z-10">
+                  <div className="hidden lg:block absolute top-[26px] left-6 right-6 h-[2px] bg-gradient-to-r from-[#6C63FF] via-[#8B5CF6] to-[#38BDF8]" />
+                  <div
+                    data-testid="heritage-timeline-grid"
+                    className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 relative z-10"
+                  >
                     {[
                       {
+                        year: '2021',
+                        gen: 'Gen 1',
+                        note: isEn ? 'Club Founded' : 'Khởi nguồn CLB',
+                      },
+                      {
                         year: '2022',
-                        gen: 'Gen 1 – 2',
-                        note: isEn ? 'Club Foundation' : 'Khởi nguồn CLB',
+                        gen: 'Gen 2',
+                        note: isEn ? 'Academic Culture' : 'Định hình văn hóa',
                       },
                       {
                         year: '2023',
-                        gen: 'Gen 2 – 3',
+                        gen: 'Gen 3',
                         note: isEn ? 'Lab Expansion' : 'Mở rộng thực nghiệm',
                       },
                       {
                         year: '2024',
-                        gen: 'Gen 3 – 4',
+                        gen: 'Gen 4',
                         note: isEn ? 'Event Boom' : 'Bùng nổ sự kiện',
                       },
                       {
                         year: '2025',
-                        gen: 'Gen 4 – 5',
+                        gen: 'Gen 5',
                         note: isEn ? 'Academic Impact' : 'Lan tỏa học thuật',
                       },
                       {
                         year: '2026',
-                        gen: 'Gen 5 – 6',
+                        gen: 'Gen 6',
                         note: isEn ? 'Gen 6 Breakthrough' : 'Đột phá Gen 6',
                       },
                     ].map((milestone, idx) => (
                       <div
                         key={milestone.year}
-                        className="google-one-subcard flex flex-col items-center text-center p-3 rounded-xl hover:-translate-y-0.5"
+                        className="google-one-subcard flex flex-col items-center text-center p-2.5 rounded-xl hover:-translate-y-0.5"
                       >
                         <span
                           className={`w-3.5 h-3.5 rounded-full border-2 border-white dark:border-[#1E1A3E] shadow-xs mb-1.5 ${
-                            idx === 4 ? 'bg-[#38BDF8]' : 'bg-[#8B84FF]'
+                            idx === 5 ? 'bg-[#38BDF8]' : 'bg-[#8B84FF]'
                           }`}
                         />
-                        <span className="font-display text-lg font-extrabold text-[#1F1F2E] dark:text-white tabular-nums">
+                        <span className="font-display text-base sm:text-lg font-extrabold text-[#1F1F2E] dark:text-white tabular-nums">
                           {milestone.year}
                         </span>
                         <span className="text-[11px] font-bold text-[#6C63FF] dark:text-[#B4AEFF]">
                           {milestone.gen}
                         </span>
-                        <span className="text-[11px] text-[#4A4A68] dark:text-[#CBD5E1] mt-0.5">
+                        <span className="text-[11px] text-[#4A4A68] dark:text-[#CBD5E1] mt-0.5 leading-snug">
                           {milestone.note}
                         </span>
                       </div>
@@ -330,7 +338,7 @@ export const BwanHeritageAndVisionSection: React.FC<
       <section
         id="cac-the-he-bwan"
         data-testid="bwan-generations-section"
-        className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#0D0C1D] transition-colors duration-300"
+        className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#0D0C1D] transition-colors duration-300"
       >
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -367,7 +375,7 @@ export const BwanHeritageAndVisionSection: React.FC<
                       Đỗ Vĩnh Phúc (Co-Founder BWAN CLUB)
                     </strong>{' '}
                     và các thế hệ Ban Chủ Nhiệm từ Gen 2 đến Gen 5 đã kiến tạo
-                    nên hành trình 5 năm rực rỡ tại Trường THPT chuyên Lê Quý
+                    nên hành trình 5 năm rực rỡ tại Trường THPT Chuyên Lê Quý
                     Đôn Đà Nẵng.
                   </>
                 )}
@@ -513,8 +521,8 @@ export const BwanHeritageAndVisionSection: React.FC<
 
                   <h3 className="mt-4 font-display text-2xl font-extrabold leading-snug">
                     {isEn
-                      ? 'Executive Board & Governance Structure of BWAN CLUB Gen 6'
-                      : 'Ban Quản Lý & “Cơ Cấu Nhà Nước” BWAN CLUB Gen 6'}
+                      ? 'Executive Board & Organizational Structure of BWAN CLUB Gen 6'
+                      : 'Ban Quản Lý & Cơ Cấu Tổ Chức BWAN CLUB Gen 6'}
                   </h3>
 
                   <p className="mt-2.5 text-xs sm:text-sm text-white/90 leading-relaxed">

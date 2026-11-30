@@ -12,7 +12,7 @@ const DATA_FILE = path.join(__dirname, 'verified-donations.json');
 const INTENTS_FILE = path.join(__dirname, 'donation-intents.json');
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = 3000;
 
 app.use(express.json({ limit: '5mb' }));
 
