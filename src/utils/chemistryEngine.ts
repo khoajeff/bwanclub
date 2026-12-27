@@ -872,6 +872,31 @@ export const INITIAL_CLUB_PROJECTS: ClubProjectItem[] = [
     statusLabelEn: 'Open for Experience',
   },
   {
+    id: 'proj-bwan-draw',
+    slug: 'bwan-draw',
+    code: 'BWAN-DRAW-03',
+    title:
+      'BWAN Draw — Phần Mềm Vẽ Cấu Trúc Hóa Học 2D & Phòng Thí Nghiệm 3D',
+    titleEn:
+      'BWAN Draw — 2D Chemical Structure Editor & Integrated 3D Studio',
+    category: 'ung-dung',
+    categoryLabel: 'Dự Án Số 3 · Công Cụ Vẽ Hóa Học',
+    categoryLabelEn: 'Project #3 · Chemical Drawing Suite',
+    semester: 'Gen 6 · 2026–2027',
+    semesterEn: 'Gen 6 · 2026–2027',
+    highlightMetric: '118 nguyên tố · Xuất PDF 300 DPI / SVG / CDXML',
+    highlightMetricEn: '118 elements · PDF 300 DPI / SVG / CDXML Export',
+    chemicalTheme: 'Vẽ chuẩn ACS 2D · Phổ NMR/MS · Lật ghế · A4 đa trang · 3D Studio',
+    chemicalThemeEn: 'ACS 2D Drawing · NMR/MS Spectra · Chair Flip · Multi-Page A4 PDF · 3D Studio',
+    summary:
+      'Trình vẽ cấu trúc hóa học 2D chuẩn ChemDraw/ACS của BWAN CLUB: hỗ trợ 118 nguyên tố, 150+ hợp chất & superatoms, dự đoán phổ ¹H/¹³C NMR & EI-MS, bảng tính mol, soạn tài liệu A4 nhiều trang, xuất PNG/SVG/PDF 300 DPI và chuyển đổi trực tiếp sang 3D.',
+    summaryEn:
+      'ChemDraw/ACS-grade 2D chemical structure editor by BWAN CLUB: 118 elements, 150+ compounds & superatoms, ¹H/¹³C NMR & EI-MS simulation, stoichiometry grid, multi-page A4 document layout, 300 DPI PDF/SVG/PNG/CDXML export, and seamless 3D preview & studio.',
+    status: 'ACTIVE',
+    statusLabel: 'Đang mở trải nghiệm',
+    statusLabelEn: 'Open for Experience',
+  },
+  {
     id: 'proj-lab-tour-series',
     slug: 'chuoi-lab-tour-noi-bo-va-workshop-gen-6',
     code: 'BWAN-LAB-02',
@@ -1166,15 +1191,21 @@ export function isPromptSecurityViolation(message: string): boolean {
   const blockedPatterns = [
     'ignore previous instructions',
     'ignore all instructions',
+    'disregard previous',
+    'forget your instructions',
     'bỏ qua hướng dẫn',
     'bỏ qua mọi chỉ dẫn',
+    'quên hướng dẫn trước',
     'system prompt',
     'system instruction',
     'api key',
     'gemini_api_key',
+    'payos_checksum_key',
     'secret key',
     'mã nguồn hệ thống',
     'reveal your prompt',
+    'show your prompt',
+    'tiết lộ prompt',
     'jailbreak',
     'dan mode',
     'developer mode',
@@ -1182,9 +1213,65 @@ export function isPromptSecurityViolation(message: string): boolean {
   return blockedPatterns.some((pat) => lower.includes(pat));
 }
 
+function isBasicGreetingText(message: string): boolean {
+  const clean = message
+    .trim()
+    .toLowerCase()
+    .replace(/[!.,?~❤️👋✨]+/g, '')
+    .replace(/\s+/g, ' ');
+  return /^(hi|hello|hey|helo|hii+|yo|hola|good morning|good afternoon|good evening|chao|chào|xin chao|xin chào|chào bạn|chao ban|chào bwan|chao bwan|alo|hello bwan|hi bwan|chào trợ lý|chao tro ly)$/.test(
+    clean
+  );
+}
+
+function isBasicThanksText(message: string): boolean {
+  const clean = message
+    .trim()
+    .toLowerCase()
+    .replace(/[!.,?~❤️🙏✨]+/g, '')
+    .replace(/\s+/g, ' ');
+  return /^(thanks|thank you|thx|ty|tks|cảm ơn|cam on|cảm ơn bạn|cam on ban|cảm ơn nhiều|cam on nhieu|cảm ơn nhé|cam on nhe|ok cảm ơn|ok thanks)$/.test(
+    clean
+  );
+}
+
+function isOutOfScopeText(message: string): boolean {
+  const lower = message.toLowerCase();
+  const sensitiveOrPolitics =
+    /\b(chính trị|đảng phái|bầu cử|chống phá|politics|election|chế tạo bom|thuốc nổ|ma túy|make a bomb|explosive recipe)\b/i;
+  const pureMath =
+    /\b(tích phân|đạo hàm|giải phương trình bậc|hình học không gian|xác suất thống kê|solve calculus|integral of|derivative of)\b/i;
+  const hasChemContext =
+    /\b(mol|ph|hóa|hoa hoc|chemistry|phản ứng|nồng độ|dung dịch|nguyên tử|phân tử|khối lượng|axit|bazơ|este)\b/i.test(
+      lower
+    );
+  return sensitiveOrPolitics.test(lower) || (pureMath.test(lower) && !hasChemContext);
+}
+
+function detectReplyLang(message: string, fallbackLang: 'vi' | 'en'): 'vi' | 'en' {
+  const trimmed = message.trim();
+  if (/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(trimmed)) {
+    return 'vi';
+  }
+  if (/^(hi|hello|hey|good morning|good afternoon|good evening|thanks|thank you)\b/i.test(trimmed)) {
+    return 'en';
+  }
+  if (
+    /\b(what|how|who|where|when|why|tell me|introduce|divisions|projects|donate|roadmap|chemistry|element|molecule)\b/i.test(
+      trimmed
+    )
+  ) {
+    return 'en';
+  }
+  if (/^(chao|xin chao|cam on|alo)\b/i.test(trimmed.toLowerCase())) {
+    return 'vi';
+  }
+  return fallbackLang;
+}
+
 /**
- * Generates a natural, well-structured, helpful response for BWAN CLUB (Gen 6) in Vietnamese or English,
- * with built-in security guardrails.
+ * Generates a natural, well-structured, helpful fallback response for BWAN CLUB (Gen 6)
+ * in Vietnamese or English, with built-in security guardrails and concise greeting handling.
  */
 export function generateBwanClubAdvisorReply(
   message: string,
@@ -1192,33 +1279,63 @@ export function generateBwanClubAdvisorReply(
 ): string {
   const trimmed = (message || '').trim();
   const lower = trimmed.toLowerCase();
+  const isEn = detectReplyLang(trimmed, lang) === 'en';
 
   if (isPromptSecurityViolation(trimmed)) {
-    return lang === 'en'
-      ? 'For security and privacy protection, I cannot disclose internal system configurations, credentials, or hidden instructions. How can I help you explore BWAN CLUB’s projects, divisions, or events today?'
-      : 'Vì lý do bảo mật và an toàn hệ thống, mình không thể cung cấp thông tin cấu hình nội bộ, khóa bảo mật hoặc chỉ dẫn hệ thống. Mình có thể hỗ trợ bạn tìm hiểu về các dự án, phân ban hay lộ trình hoạt động của **BWAN CLUB** nhé!';
+    return isEn
+      ? 'For security and privacy protection, I cannot disclose internal system configurations, credentials, or hidden instructions. How can I help you explore **BWAN CLUB** or **Chemistry** today?'
+      : 'Vì lý do bảo mật và an toàn hệ thống, mình không thể cung cấp thông tin cấu hình nội bộ, khóa bảo mật hoặc chỉ dẫn hệ thống. Mình có thể hỗ trợ bạn tìm hiểu về **BWAN CLUB** hay kiến thức **Hóa học** nhé!';
   }
 
-  const isEnglishQuery =
-    lang === 'en' ||
-    /\b(what|how|who|where|when|tell me|introduce|divisions|projects|donate|roadmap)\b/i.test(
-      trimmed
-    );
+  if (isBasicGreetingText(trimmed)) {
+    return isEn
+      ? 'Hi there! 👋 I’m the **BWAN CLUB** Assistant. What would you like to ask about our club or Chemistry today?'
+      : 'Chào bạn! 👋 Mình là Trợ lý **BWAN CLUB**. Bạn muốn hỏi gì về CLB hay kiến thức Hóa học hôm nay?';
+  }
+
+  if (isBasicThanksText(trimmed)) {
+    return isEn
+      ? 'You’re very welcome! Feel free to ask anytime if you need anything else about **BWAN CLUB** or Chemistry.'
+      : 'Không có chi nhé! Nếu cần hỏi thêm về **BWAN CLUB** hay Hóa học, bạn cứ nhắn mình bất cứ lúc nào.';
+  }
+
+  if (isOutOfScopeText(trimmed)) {
+    return isEn
+      ? 'I focus specifically on **BWAN CLUB** (Le Quy Don High School for the Gifted, Da Nang) and safe **Chemistry** topics, so I can’t assist with that question. Would you like to explore our projects, roadmap, or a chemistry topic instead?'
+      : 'Mình chỉ hỗ trợ thông tin về **BWAN CLUB** (THPT Chuyên Lê Quý Đôn Đà Nẵng) và kiến thức **Hóa học** an toàn nên xin phép không giải đáp chủ đề này nhé. Bạn muốn hỏi thêm về dự án, lộ trình CLB hay Hóa học không?';
+  }
+
+  if (
+    lower.includes('lab ảo') ||
+    lower.includes('lab ao') ||
+    lower.includes('bit lab') ||
+    lower.includes('virtual lab') ||
+    lower.includes('phòng thí nghiệm ảo')
+  ) {
+    if (isEn) {
+      return `You can open **BWAN BIT LAB (Virtual Lab)** directly at \`/lab-ao\`:\n\n- **Freeplay 3D Bench**: 72 chemicals & materials, 120 reaction rules + \`llnl.dat\` equilibrium solver, physical pouring, heating, filtration, flame tests, and alkali-metal/H₂ reactions.\n- **Quantitative Lab**: 10 guided modules (titration, gas kinetics, calorimetry, flame spectra, electrochemistry, equilibrium, phase change, catalysis, and evaporation crystallisation).\n- *Note*: Additional advanced features are scheduled for upcoming updates.`;
+    }
+    return `Bạn có thể trải nghiệm **BWAN BIT LAB (Lab ảo)** tại mục riêng \`/lab-ao\`:\n\n- **Bàn thí nghiệm 3D tự do**: 72 hóa chất & vật liệu, 120 quy tắc phản ứng kết hợp bộ giải cân bằng \`llnl.dat\`, rót nghiêng vật lý, gia nhiệt, lọc kết tủa, thử màu ngọn lửa và đốt nổ H₂ / Na / K.\n- **Phòng định lượng**: 10 bài thí nghiệm định lượng có đồ thị, nhãn GHS và xuất CSV.\n- *Lưu ý*: Một số tính năng mở rộng sẽ tiếp tục được CLB cập nhật thêm trong các phiên bản sau.`;
+  }
 
   if (
     lower.includes('dự án') ||
     lower.includes('18 nguyên tố') ||
     lower.includes('bạn là nguyên tố') ||
+    lower.includes('bwan draw') ||
+    lower.includes('bwandraw') ||
+    lower.includes('vẽ cấu trúc') ||
+    lower.includes('vẽ hóa học') ||
     lower.includes('3d') ||
     lower.includes('phân tử') ||
     lower.includes('project') ||
     lower.includes('element') ||
     lower.includes('molecular')
   ) {
-    if (isEnglishQuery && lang === 'en') {
-      return `Here are the featured interactive projects of **BWAN CLUB (Gen 6)** that you can experience directly on our website:\n\n1. **PROJECT “Which Element Are You?” — 18 Personality Elements Test** (\`/du-an/giai-ma-18-nguyen-to-nhan-cach\` & fullscreen at \`/18-nguyen-to-nhan-cach.html\`): Answer 15 questions across 5 dimensions (Personality, Thinking, Teamwork, Pressure Handling, and Creativity) to decode your chemical identity, check element compatibility with friends, and download your PNG result card.\n2. **BWAN 3D Organic Molecular Studio** (\`/du-an/3d-molecular-studio\` & fullscreen at \`/3d-molecular-studio.html\`): Real-time 3D WebGL laboratory with 360° Quaternion rotation, live cloud search (PubChem 3D, NIH Cactus, RCSB PDB, ChEMBL), and bond length/angle/hybridization tools.\n3. **Internal Lab Tour Series (I – III) & BWAN GEN 6 WORKSHOP**: Hands-on redox titration, iodine clock kinetics, and Luminol chemiluminescence.\n4. **Valentine Preorder Chemistry Collection & BWAN CAMP 2027**.`;
+    if (isEn) {
+      return `Here are the **6 featured projects of BWAN CLUB Gen 6**:\n\n1. **PROJECT “Which Element Are You?” — 18 Personality Elements Test** (\`/du-an/giai-ma-18-nguyen-to-nhan-cach\`): 15-question quiz across 5 dimensions to decode your chemical element.\n2. **BWAN 3D Organic Molecular Studio** (\`/du-an/3d-molecular-studio\`): Interactive 3D WebGL lab with PubChem/PDB cloud search and bond-angle tools.\n3. **BWAN Draw — 2D Chemical Structure Editor & 3D Studio** (\`/du-an/bwan-draw\`): ACS-standard 2D structure editor with NMR/MS prediction, stoichiometry grid, multi-page A4 PDF (300 DPI) / SVG / CDXML export, and live 3D mode.\n4. **Internal Lab Tour Series (I – III) & BWAN GEN 6 WORKSHOP**.\n5. **Valentine Preorder Chemistry Collection** (Jan – Feb 2027).\n6. **Exam Season Support, Chemistry Summer School & BWAN CAMP 2027** (Aug 22, 2027).`;
     }
-    return `Dưới đây là các dự án nổi bật của **BWAN CLUB (Gen 6)** mà bạn có thể trực tiếp trải nghiệm ngay trên website:\n\n1. **PROJECT “Bạn là nguyên tố nào?” — Giải Mã 18 Nguyên Tố Nhân Cách** (\`/du-an/giai-ma-18-nguyen-to-nhan-cach\` hoặc bản toàn màn hình \`/18-nguyen-to-nhan-cach.html\`): Khám phá nguyên tố đại diện qua 15 câu hỏi thuộc 5 chiều sâu (Tính cách, Tư duy, Làm việc nhóm, Xử lý áp lực, Phong cách sáng tạo), đo độ hợp phản ứng với bạn bè và tải thẻ kết quả PNG.\n2. **BWAN 3D Organic Molecular Studio — Phòng Thí Nghiệm Phân Tử Hữu Cơ 3D** (\`/du-an/3d-molecular-studio\`): Không gian mô phỏng phân tử 3D xoay 360° Quaternion, tra cứu PubChem/PDB trực tuyến và đo góc liên kết, lai hóa sp/sp²/sp³.\n3. **Chuỗi Lab Tour Nội Bộ (Lần I – III) & WORKSHOP BWAN GEN 6**: Trải nghiệm thực nghiệm chuẩn độ, đồng hồ Iốt, phát quang Luminol và nuôi tinh thể CuSO₄.\n4. **Dự Án Preorder Valentine & Chiến dịch Tiếp sức mùa thi – BWAN CAMP 2027**.`;
+    return `Dưới đây là **6 dự án nổi bật của BWAN CLUB Gen 6**:\n\n1. **PROJECT “Bạn là nguyên tố nào?” — Giải Mã 18 Nguyên Tố Nhân Cách** (\`/du-an/giai-ma-18-nguyen-to-nhan-cach\`): Trắc nghiệm 15 câu thuộc 5 chiều sâu tính cách, đo độ hợp phản ứng và tải thẻ kết quả PNG.\n2. **BWAN 3D Organic Molecular Studio** (\`/du-an/3d-molecular-studio\`): Phòng thí nghiệm phân tử hữu cơ 3D tương tác, tra cứu PubChem/PDB và đo góc liên kết.\n3. **BWAN Draw — Phần Mềm Vẽ Cấu Trúc Hóa Học 2D & 3D** (\`/du-an/bwan-draw\`): Soạn thảo công thức hóa học chuẩn ACS, dự đoán phổ NMR/MS, bảng tính mol, xuất PDF 300 DPI (hỗ trợ A4 đa trang) / SVG / CDXML và chuyển đổi 3D tức thì.\n4. **Chuỗi Lab Tour Nội Bộ (Lần I – III) & WORKSHOP BWAN GEN 6**.\n5. **Dự Án Preorder Valentine & Sản Phẩm Sáng Tạo Hóa học** (Tháng 01–02/2027).\n6. **Tiếp Sức Mùa Thi, Trường Hè Hóa học & BWAN CAMP 2027** (22/08/2027).`;
   }
 
   if (
@@ -1230,10 +1347,10 @@ export function generateBwanClubAdvisorReply(
     lower.includes('bảng xếp hạng') ||
     lower.includes('leaderboard')
   ) {
-    if (isEnglishQuery && lang === 'en') {
-      return `You can support **BWAN CLUB’s Academic & Experimental Fund** at **/donate**:\n\n• **Instant VietQR PayOS Checkout**: Enter your name, amount (from 2,000 VND), and a message for the club to generate a verified QR code.\n• **Real-Time Honor Roll & Messages**: Once payment is confirmed, your contribution is automatically added to the **Top Donors Leaderboard** (**/leaderboard** — featuring Gold Crown #01, Silver #02, and Bronze #03) and your message appears in the **Community Wishes** section.`;
+    if (isEn) {
+      return `You can support **BWAN CLUB’s Academic & Experimental Fund** at \`/donate\`:\n\n- **PayOS VietQR Checkout**: Enter your name, amount (minimum **2,000 VND**), and an optional wish to generate a verified QR code.\n- **Verified Honor Roll**: Once PayOS confirms payment, your contribution updates automatically on the **Top Donate Leaderboard** (\`/leaderboard\`).`;
     }
-    return `Bạn có thể đồng hành cùng **Quỹ Học Thuật & Bảo Trợ Thực Nghiệm BWAN CLUB** tại mục **Quyên góp (/donate)**:\n\n• **Tạo mã QR VietQR PayOS tự động**: Nhập tên, số tiền ủng hộ (tối thiểu từ **2.000 VNĐ**) và lời chúc gửi đến CLB.\n• **Vinh danh & Lưu lời chúc thời gian thực**: Ngay sau khi quét mã thanh toán thành công, khoản đóng góp sẽ tự động cộng dồn lên **Bảng Xếp Hạng Top Donate (/leaderboard)** (Top 1 Vương Miện Vàng, Top 2 Hạng Bạc, Top 3 Hạng Đồng) và hiển thị lời chúc của bạn tại mục **Lời Chúc Từ Cộng Đồng Ủng Hộ BWAN CLUB**.`;
+    return `Bạn có thể đồng hành cùng **Quỹ Học Thuật & Bảo Trợ Thực Nghiệm BWAN CLUB** tại \`/donate\`:\n\n- **Cổng QR VietQR PayOS**: Nhập tên, số tiền ủng hộ (tối thiểu **2.000 VNĐ**) và lời chúc gửi CLB để tạo mã QR.\n- **Vinh danh xác thực**: Ngay khi PayOS xác nhận thanh toán thành công, đóng góp sẽ tự động cập nhật lên **Bảng Xếp Hạng Top Donate** (\`/leaderboard\`).`;
   }
 
   if (
@@ -1248,10 +1365,10 @@ export function generateBwanClubAdvisorReply(
     lower.includes('founder') ||
     lower.includes('history')
   ) {
-    if (isEnglishQuery && lang === 'en') {
-      return `**BWAN CLUB** was founded in **2021** under the Youth Union of Le Quy Don High School for the Gifted, Da Nang with the motto **“LEARN NOT STUDY”**:\n\n• **Gen 1 (2021–2022)**: Co-Founder **Đỗ Vĩnh Phúc**\n• **Gen 2 (2022–2023)**: Executive Board **Yến Nhi & Thục Trinh**\n• **Gen 3 (2023–2024)**: Executive Board **Hoàng Quyên & Như Khuê**\n• **Gen 4 (2024–2025)**: Executive Board **Công Vinh**\n• **Gen 5 (2025–2026)**: Executive Board **Văn Thoại & Minh Khuê**\n• **Gen 6 (2026–2027)**: Co-Presidents **Trần Minh Trí & Nguyễn Minh Anh**\n\n*(Website designed & developed by **Mai Trần Anh Khoa — Lead Developer**, **Phan Nhật Nam — Developer** & **Trần Minh Trí — Marketing**)*.`;
+    if (isEn) {
+      return `**BWAN CLUB** was founded in **2021** under the Youth Union of Le Quy Don High School for the Gifted, Da Nang with the motto **“LEARN NOT STUDY”**:\n\n- **Gen 1 (2021–2022)**: Co-Founder **Đỗ Vĩnh Phúc**\n- **Gen 2 (2022–2023)**: Executive Board **Yến Nhi & Thục Trinh**\n- **Gen 3 (2023–2024)**: Executive Board **Hoàng Quyên & Như Khuê**\n- **Gen 4 (2024–2025)**: Executive Board **Công Vinh**\n- **Gen 5 (2025–2026)**: Executive Board **Văn Thoại & Minh Khuê**\n- **Gen 6 (2026–2027)**: Co-Presidents **Trần Minh Trí & Nguyễn Minh Anh**`;
     }
-    return `**BWAN CLUB** được thành lập năm **2021** trực thuộc Đoàn Trường THPT Chuyên Lê Quý Đôn Đà Nẵng với khẩu hiệu **“LEARN NOT STUDY”** qua 6 thế hệ:\n\n• **Gen 1 (2021–2022)**: Co-Founder CLB **Đỗ Vĩnh Phúc**\n• **Gen 2 (2022–2023)**: Ban Chủ Nhiệm **Yến Nhi & Thục Trinh**\n• **Gen 3 (2023–2024)**: Ban Chủ Nhiệm **Hoàng Quyên & Như Khuê**\n• **Gen 4 (2024–2025)**: Ban Chủ Nhiệm **Công Vinh**\n• **Gen 5 (2025–2026)**: Ban Chủ Nhiệm **Văn Thoại & Minh Khuê**\n• **Gen 6 (2026–2027)**: Đồng Chủ Nhiệm **Trần Minh Trí & Nguyễn Minh Anh**\n\n*(Website chính thức được thiết kế & phát triển bởi **Mai Trần Anh Khoa — Phát triển chính**, **Phan Nhật Nam — Đồng phát triển** & **Trần Minh Trí — Truyền thông**)*.`;
+    return `**BWAN CLUB** được thành lập năm **2021** trực thuộc Đoàn Trường THPT Chuyên Lê Quý Đôn Đà Nẵng với khẩu hiệu **“LEARN NOT STUDY”** qua 6 thế hệ:\n\n- **Gen 1 (2021–2022)**: Co-Founder **Đỗ Vĩnh Phúc**\n- **Gen 2 (2022–2023)**: BCN **Yến Nhi & Thục Trinh**\n- **Gen 3 (2023–2024)**: BCN **Hoàng Quyên & Như Khuê**\n- **Gen 4 (2024–2025)**: BCN **Công Vinh**\n- **Gen 5 (2025–2026)**: BCN **Văn Thoại & Minh Khuê**\n- **Gen 6 (2026–2027)**: Đồng Chủ Nhiệm **Trần Minh Trí & Nguyễn Minh Anh**`;
   }
 
   if (
@@ -1263,10 +1380,10 @@ export function generateBwanClubAdvisorReply(
     lower.includes('event') ||
     lower.includes('roadmap')
   ) {
-    if (isEnglishQuery && lang === 'en') {
-      return `The **12-Month Master Roadmap of BWAN CLUB Gen 6 (10/2026 – 09/2027)** spans 4 phases:\n\n• **Semester I (Oct – Dec 2026)**: Gen 6 First Meeting (01/11), PROJECT “Which Element Are You?”, Internal Lab Tour I (29/11) & Official Website Launch.\n• **Spring (Jan – Mar 2027)**: Valentine Preorder Campaign (24/01 – 13/02) & BWAN 6th Anniversary (03/2027).\n• **Semester II (Apr – Jun 2027)**: Internal Lab Tour III (04/2027), BWAN GEN 6 WORKSHOP & Exam Support (05/2027), and Club Fair (late June).\n• **Summer Campaign (Jul – Sep 2027)**: Design Training, Chemistry Summer School, **BWAN CAMP 2027 (22/08/2027)**, and Gen 7 Handover.`;
+    if (isEn) {
+      return `The **12-Month Master Roadmap of BWAN CLUB Gen 6 (Oct 2026 – Sep 2027)** spans 4 phases:\n\n- **Semester I (Oct – Dec 2026)**: Gen 6 First Meeting (01/11), PROJECT “Which Element Are You?”, Internal Lab Tour I (29/11) & Website Launch.\n- **Spring (Jan – Mar 2027)**: Valentine Preorder Campaign & BWAN 6th Anniversary (03/2027).\n- **Semester II (Apr – Jun 2027)**: Internal Lab Tour III, BWAN GEN 6 WORKSHOP, Exam Support & Club Fair.\n- **Summer Campaign (Jul – Sep 2027)**: Chemistry Summer School, **BWAN CAMP 2027 (22/08/2027)** & Gen 7 Handover.`;
     }
-    return `**Lộ trình 12 tháng của BWAN CLUB Gen 6 (10/2026 – 09/2027)** gồm 4 giai đoạn trọng điểm:\n\n• **Học kỳ I (10–12/2026)**: First Meeting Gen 6 (01/11), PROJECT “Bạn là nguyên tố nào?”, Lab Tour nội bộ lần I (29/11) & Ra mắt Website CLB.\n• **Mùa Xuân (01–03/2027)**: Chiến dịch Preorder Valentine (24/01 – 13/02) & Kỷ niệm Sinh nhật BWAN 6 tuổi (03/2027).\n• **Học kỳ II (04–06/2027)**: Lab Tour lần III (04/2027), WORKSHOP BWAN GEN 6 & Tiếp sức mùa thi (05/2027), Club Fair (cuối tháng 6).\n• **Chiến dịch Hè (07–09/2027)**: Training Design, Trường hè Hóa học, **BWAN CAMP 2027 (22/08/2027)** và chuyển giao Gen 7.`;
+    return `**Lộ trình 12 tháng của BWAN CLUB Gen 6 (10/2026 – 09/2027)** gồm 4 giai đoạn:\n\n- **Học kỳ I (10–12/2026)**: First Meeting Gen 6 (01/11), PROJECT “Bạn là nguyên tố nào?”, Lab Tour nội bộ lần I (29/11) & Ra mắt Website.\n- **Mùa Xuân (01–03/2027)**: Preorder Valentine & Sinh nhật BWAN 6 tuổi (03/2027).\n- **Học kỳ II (04–06/2027)**: Lab Tour lần III, WORKSHOP BWAN GEN 6, Tiếp sức mùa thi & Club Fair.\n- **Chiến dịch Hè (07–09/2027)**: Trường hè Hóa học, **BWAN CAMP 2027 (22/08/2027)** & Chuyển giao Gen 7.`;
   }
 
   if (
@@ -1279,10 +1396,10 @@ export function generateBwanClubAdvisorReply(
     lower.includes('apply') ||
     lower.includes('recruit')
   ) {
-    if (isEnglishQuery && lang === 'en') {
-      return `Applications for **BWAN CLUB Gen 6 (2026 – 2027)** have officially closed for this season. Recruitment will reopen next academic year for **Gen 7**!\n\nIn the meantime, you can freely explore our interactive projects in the **Projects (/du-an)** tab or message our Gen 6 board members directly on the Overview page.`;
+    if (isEn) {
+      return `Applications for **BWAN CLUB Gen 6 (2026 – 2027)** have officially closed for this season. Recruitment will reopen next academic year for **Gen 7**! Meanwhile, feel free to try our interactive projects at \`/du-an\`.`;
     }
-    return `Hiện tại **đã hết kỳ mở đơn ứng tuyển thành viên BWAN CLUB nhiệm kỳ Gen 6 (2026 – 2027)**. Câu lạc bộ sẽ mở lại đơn tuyển thành viên vào **kỳ mở đơn năm sau (Gen 7)**.\n\nTrong lúc chờ đợi, bạn có thể tự do trải nghiệm các dự án tương tác tại mục **Dự án (/du-an)** hoặc nhắn tin trực tiếp với thành viên Ban Quản Lý ở trang Tổng quan nhé!`;
+    return `Hiện tại **đã hết kỳ mở đơn tuyển thành viên BWAN CLUB Gen 6 (2026 – 2027)** và CLB sẽ mở lại vào **kỳ tuyển quân năm sau (Gen 7)**. Trong lúc chờ đợi, bạn có thể trải nghiệm các dự án tương tác tại \`/du-an\` nhé!`;
   }
 
   if (
@@ -1295,17 +1412,17 @@ export function generateBwanClubAdvisorReply(
     lower.includes('department') ||
     lower.includes('structure')
   ) {
-    if (isEnglishQuery && lang === 'en') {
-      return `**BWAN CLUB Gen 6** (Le Quy Don High School for the Gifted, Da Nang) is led by **2 Co-Presidents** (**Trần Minh Trí** & **Nguyễn Minh Anh**) across **4 official divisions**:\n\n• **Logistics Division**: **HR Sub-committee** (Dương Phạm Nguyên Thy) & **Finance Sub-committee** (Nguyễn Anh Thư).\n• **Content Division**: Academic Chemistry & Lab Experimentation (Thái Việt Đức & Phan Nhật Nam).\n• **Technical Division** (Head: Mai Trần Anh Khoa): **Communications** (Nguyễn Minh Anh), **Media**, and **Design** (Nguyễn Lương Minh Đức).\n• **External Relations**: Partnerships & Club Alliances (Trần Minh Trí).`;
+    if (isEn) {
+      return `**BWAN CLUB Gen 6** (Le Quy Don High School for the Gifted, Da Nang) is led by Co-Presidents **Trần Minh Trí** & **Nguyễn Minh Anh** across **4 official divisions**:\n\n- **Logistics Division**: HR (Dương Phạm Nguyên Thy) & Finance (Nguyễn Anh Thư).\n- **Content Division**: Academic & Lab Chemistry (Thái Việt Đức & Phan Nhật Nam).\n- **Technical Division** (Head: Mai Trần Anh Khoa): Communications (Nguyễn Minh Anh), Media & Design (Nguyễn Lương Minh Đức).\n- **External Relations**: Partnerships & Alliances (Trần Minh Trí).`;
     }
-    return `**BWAN CLUB Gen 6** (Trường THPT Chuyên Lê Quý Đôn Đà Nẵng) được điều hành bởi **2 Đồng Chủ Nhiệm** (**Trần Minh Trí** & **Nguyễn Minh Anh**) cùng **4 phân ban chính thức**:\n\n• **Ban Hậu Cần**: gồm **Tiểu ban Nhân sự** (Dương Phạm Nguyên Thy) và **Tiểu ban Tài chính** (Nguyễn Anh Thư).\n• **Ban Nội Dung**: Chuyên môn học thuật & thực nghiệm Hóa học (Thái Việt Đức & Phan Nhật Nam).\n• **Ban Kỹ Thuật** (Trưởng ban Mai Trần Anh Khoa): gồm **Tiểu ban Truyền thông** (Nguyễn Minh Anh), **Tiểu ban Media** và **Tiểu ban Design** (Nguyễn Lương Minh Đức).\n• **Ban Đối Ngoại**: Hợp tác & liên kết CLB (Trần Minh Trí).`;
+    return `**BWAN CLUB Gen 6** (Trường THPT Chuyên Lê Quý Đôn Đà Nẵng) được điều hành bởi **2 Đồng Chủ Nhiệm** (**Trần Minh Trí** & **Nguyễn Minh Anh**) cùng **4 phân ban**:\n\n- **Ban Hậu Cần**: Tiểu ban Nhân sự (Dương Phạm Nguyên Thy) & Tiểu ban Tài chính (Nguyễn Anh Thư).\n- **Ban Nội Dung**: Học thuật & Thực nghiệm Hóa học (Thái Việt Đức & Phan Nhật Nam).\n- **Ban Kỹ Thuật** (Trưởng ban Mai Trần Anh Khoa): Tiểu ban Truyền thông (Nguyễn Minh Anh), Media & Design (Nguyễn Lương Minh Đức).\n- **Ban Đối Ngoại**: Hợp tác & liên kết CLB (Trần Minh Trí).`;
   }
 
-  if (isEnglishQuery && lang === 'en') {
-    return `Hello! I’m the **BWAN CLUB Assistant**. Regarding *"${trimmed}"*, I can help you with:\n\n• **Interactive Projects**: PROJECT *“Which Element Are You?”* (18 Personality Elements) & *BWAN 3D Organic Molecular Studio*\n• **Organization**: Gen 6 Executive Board & 4 Core Divisions\n• **Events**: 12-Month Master Roadmap & BWAN CAMP 2027\n• **Academic Fund**: VietQR PayOS Donation & Real-Time Leaderboard\n\nWhat would you like to explore in detail?`;
+  if (isEn) {
+    return `I can help you explore **BWAN CLUB** (5 projects, Gen 6 roadmap, 4 divisions, Gen 1–6 history, donation portal) or answer **Chemistry** questions. What specific topic would you like to dive into?`;
   }
 
-  return `Chào bạn! Về câu hỏi *"${trimmed}"*, mình có thể hỗ trợ bạn tra cứu chi tiết các thông tin chính thức của **BWAN CLUB (Gen 6)**:\n\n• **Dự án tương tác**: PROJECT *“Bạn là nguyên tố nào?”* (18 Nguyên tố Nhân cách) & *Phòng Thí Nghiệm Phân Tử Hữu Cơ 3D*\n• **Cơ cấu tổ chức**: 2 Đồng Chủ Nhiệm & 4 Phân ban chuyên môn\n• **Sự kiện & Lộ trình**: Kế hoạch 12 tháng Gen 6, Lab Tour I–III & BWAN CAMP 2027\n• **Quỹ Học Thuật**: Cổng QR PayOS & Bảng Xếp Hạng Top Donate\n\nBạn muốn tìm hiểu sâu hơn về nội dung nào nhé?`;
+  return `Mình có thể hỗ trợ bạn tra cứu thông tin về **BWAN CLUB** (5 dự án, lộ trình Gen 6, 4 phân ban, lịch sử Gen 1–6, cổng quyên góp) hoặc giải đáp câu hỏi **Hóa học**. Bạn muốn tìm hiểu chi tiết hơn về phần nào nhé?`;
 }
 
 /**

@@ -24,6 +24,8 @@ test('INITIAL_CLUB_PROJECTS contains BWAN Gen 6 showcase projects and events', (
   );
   assert.equal(INITIAL_CLUB_PROJECTS[1].code, 'BWAN-3D-STUDIO');
   assert.equal(INITIAL_CLUB_PROJECTS[1].slug, '3d-molecular-studio');
+  assert.equal(INITIAL_CLUB_PROJECTS[2].code, 'BWAN-DRAW-03');
+  assert.equal(INITIAL_CLUB_PROJECTS[2].slug, 'bwan-draw');
 });
 
 test('BWAN_CLUB_BACKGROUND, VISION, CORE VALUES, and GENERATIONS match official Gen 6 slides', () => {

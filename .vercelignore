@@ -1,0 +1,8 @@
+backups/
+node_modules/
+dist/
+.env*
+*.log
+chemshield-server/
+bwandraw-temp/
+bwan-bit-lab-main/

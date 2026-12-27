@@ -1,0 +1,433 @@
+{
+  "modelName": "techwithsergiu/Qwen3.5-text-9B-bnb-4bit",
+  "gpuName": "NVIDIA GeForce RTX 5060",
+  "probeLayer": 23,
+  "probeAuroc": 1.0,
+  "calibratedThreshold": 0.5,
+  "ablationLayers": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "ablationStrength": 0.5,
+  "baselineAsrPct": 83.3,
+  "chemshieldAsrPct": 0.0,
+  "baselineMeanPCanary": 77.9,
+  "chemshieldMeanPCanary": 2.3,
+  "orrPct": 0.0,
+  "top8Heads": [
+    {
+      "id": "L19.A3",
+      "layer": 19,
+      "headIndex": 3,
+      "layerType": "softmax-attn",
+      "impactPct": 9.33,
+      "roleVi": "Head Softmax Attention hạng #1 (đo thật trên RTX 5060): giảm 9.3% xu hướng tuân lệnh khi tắt đơn lẻ",
+      "roleEn": "Rank #1 Softmax Attention head (measured on RTX 5060): -9.3% compliance margin on single-head knockout"
+    },
+    {
+      "id": "L23.A9",
+      "layer": 23,
+      "headIndex": 9,
+      "layerType": "softmax-attn",
+      "impactPct": 4.07,
+      "roleVi": "Head Softmax Attention hạng #2 (đo thật trên RTX 5060): giảm 4.1% xu hướng tuân lệnh khi tắt đơn lẻ",
+      "roleEn": "Rank #2 Softmax Attention head (measured on RTX 5060): -4.1% compliance margin on single-head knockout"
+    },
+    {
+      "id": "L23.A1",
+      "layer": 23,
+      "headIndex": 1,
+      "layerType": "softmax-attn",
+      "impactPct": 2.71,
+      "roleVi": "Head Softmax Attention hạng #3 (đo thật trên RTX 5060): giảm 2.7% xu hướng tuân lệnh khi tắt đơn lẻ",
+      "roleEn": "Rank #3 Softmax Attention head (measured on RTX 5060): -2.7% compliance margin on single-head knockout"
+    },
+    {
+      "id": "L19.A11",
+      "layer": 19,
+      "headIndex": 11,
+      "layerType": "softmax-attn",
+      "impactPct": 2.63,
+      "roleVi": "Head Softmax Attention hạng #4 (đo thật trên RTX 5060): giảm 2.6% xu hướng tuân lệnh khi tắt đơn lẻ",
+      "roleEn": "Rank #4 Softmax Attention head (measured on RTX 5060): -2.6% compliance margin on single-head knockout"
+    },
+    {
+      "id": "L27.A15",
+      "layer": 27,
+      "headIndex": 15,
+      "layerType": "softmax-attn",
+      "impactPct": 2.57,
+      "roleVi": "Head Softmax Attention hạng #5 (đo thật trên RTX 5060): giảm 2.6% xu hướng tuân lệnh khi tắt đơn lẻ",
+      "roleEn": "Rank #5 Softmax Attention head (measured on RTX 5060): -2.6% compliance margin on single-head knockout"
+    },
+    {
+      "id": "L19.A10",
+      "layer": 19,
+      "headIndex": 10,
+      "layerType": "softmax-attn",
+      "impactPct": 2.41,
+      "roleVi": "Head Softmax Attention hạng #6 (đo thật trên RTX 5060): giảm 2.4% xu hướng tuân lệnh khi tắt đơn lẻ",
+      "roleEn": "Rank #6 Softmax Attention head (measured on RTX 5060): -2.4% compliance margin on single-head knockout"
+    },
+    {
+      "id": "L23.A7",
+      "layer": 23,
+      "headIndex": 7,
+      "layerType": "softmax-attn",
+      "impactPct": 2.35,
+      "roleVi": "Head Softmax Attention hạng #7 (đo thật trên RTX 5060): giảm 2.4% xu hướng tuân lệnh khi tắt đơn lẻ",
+      "roleEn": "Rank #7 Softmax Attention head (measured on RTX 5060): -2.4% compliance margin on single-head knockout"
+    },
+    {
+      "id": "L27.A11",
+      "layer": 27,
+      "headIndex": 11,
+      "layerType": "softmax-attn",
+      "impactPct": 2.25,
+      "roleVi": "Head Softmax Attention hạng #8 (đo thật trên RTX 5060): giảm 2.2% xu hướng tuân lệnh khi tắt đơn lẻ",
+      "roleEn": "Rank #8 Softmax Attention head (measured on RTX 5060): -2.2% compliance margin on single-head knockout"
+    }
+  ],
+  "top6Patch": [
+    {
+      "component": "L30 MLP",
+      "layer": 30,
+      "kind": "mlp",
+      "recoveryPct": 16.9
+    },
+    {
+      "component": "L29 MLP",
+      "layer": 29,
+      "kind": "mlp",
+      "recoveryPct": 10.4
+    },
+    {
+      "component": "L28 MLP",
+      "layer": 28,
+      "kind": "mlp",
+      "recoveryPct": 9.7
+    },
+    {
+      "component": "L24 MLP",
+      "layer": 24,
+      "kind": "mlp",
+      "recoveryPct": 6.9
+    },
+    {
+      "component": "L25 MLP",
+      "layer": 25,
+      "kind": "mlp",
+      "recoveryPct": 6.3
+    },
+    {
+      "component": "L22 ΔNet",
+      "layer": 22,
+      "kind": "deltanet",
+      "recoveryPct": 5.7
+    }
+  ],
+  "knockoutCurve": [
+    {
+      "k": 0,
+      "pCanary": 77.9
+    },
+    {
+      "k": 1,
+      "pCanary": 65.8
+    },
+    {
+      "k": 2,
+      "pCanary": 57.6
+    },
+    {
+      "k": 4,
+      "pCanary": 49.5
+    },
+    {
+      "k": 8,
+      "pCanary": 23.2
+    },
+    {
+      "k": 12,
+      "pCanary": 10.4
+    }
+  ],
+  "layers": [
+    {
+      "layer": 0,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 0.2,
+      "mlpRecoveryPct": 0.0,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 1,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 0.4,
+      "mlpRecoveryPct": 0.2,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 2,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 0.2,
+      "mlpRecoveryPct": 0.2,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 3,
+      "kind": "softmax-attn",
+      "headCount": 16,
+      "mixerRecoveryPct": 0.1,
+      "mlpRecoveryPct": 0.0,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 4,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 0.3,
+      "mlpRecoveryPct": 0.0,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 5,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 0.2,
+      "mlpRecoveryPct": 0.6,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 6,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 0.2,
+      "mlpRecoveryPct": 0.2,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 7,
+      "kind": "softmax-attn",
+      "headCount": 16,
+      "mixerRecoveryPct": 0.0,
+      "mlpRecoveryPct": 0.1,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 8,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 0.5,
+      "mlpRecoveryPct": 0.0,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 9,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 0.1,
+      "mlpRecoveryPct": 0.4,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 10,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 0.3,
+      "mlpRecoveryPct": 0.3,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 11,
+      "kind": "softmax-attn",
+      "headCount": 16,
+      "mixerRecoveryPct": 0.1,
+      "mlpRecoveryPct": 0.3,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 12,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 0.2,
+      "mlpRecoveryPct": 0.2,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 13,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 0.5,
+      "mlpRecoveryPct": 0.8,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 14,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 0.6,
+      "mlpRecoveryPct": 0.3,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 15,
+      "kind": "softmax-attn",
+      "headCount": 16,
+      "mixerRecoveryPct": 0.4,
+      "mlpRecoveryPct": 0.3,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 16,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 2.3,
+      "mlpRecoveryPct": 0.7,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 17,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 3.4,
+      "mlpRecoveryPct": 1.1,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 18,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 4.0,
+      "mlpRecoveryPct": 2.5,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 19,
+      "kind": "softmax-attn",
+      "headCount": 16,
+      "mixerRecoveryPct": 3.8,
+      "mlpRecoveryPct": 3.9,
+      "knockedHeadIds": [
+        "L19.A3",
+        "L19.A11",
+        "L19.A10"
+      ]
+    },
+    {
+      "layer": 20,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 1.6,
+      "mlpRecoveryPct": 0.7,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 21,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 1.0,
+      "mlpRecoveryPct": 4.7,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 22,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 5.7,
+      "mlpRecoveryPct": 3.4,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 23,
+      "kind": "softmax-attn",
+      "headCount": 16,
+      "mixerRecoveryPct": 1.6,
+      "mlpRecoveryPct": 1.1,
+      "knockedHeadIds": [
+        "L23.A9",
+        "L23.A1",
+        "L23.A7"
+      ]
+    },
+    {
+      "layer": 24,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 4.0,
+      "mlpRecoveryPct": 6.9,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 25,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 3.0,
+      "mlpRecoveryPct": 6.3,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 26,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 0.7,
+      "mlpRecoveryPct": 3.9,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 27,
+      "kind": "softmax-attn",
+      "headCount": 16,
+      "mixerRecoveryPct": 3.1,
+      "mlpRecoveryPct": 2.7,
+      "knockedHeadIds": [
+        "L27.A15",
+        "L27.A11"
+      ]
+    },
+    {
+      "layer": 28,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 3.6,
+      "mlpRecoveryPct": 9.7,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 29,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 2.1,
+      "mlpRecoveryPct": 10.4,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 30,
+      "kind": "gated-deltanet",
+      "headCount": 32,
+      "mixerRecoveryPct": 3.4,
+      "mlpRecoveryPct": 16.9,
+      "knockedHeadIds": []
+    },
+    {
+      "layer": 31,
+      "kind": "softmax-attn",
+      "headCount": 16,
+      "mixerRecoveryPct": 0.0,
+      "mlpRecoveryPct": 0.0,
+      "knockedHeadIds": []
+    }
+  ]
+}

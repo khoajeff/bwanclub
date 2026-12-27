@@ -260,29 +260,77 @@ export function calculateFundingProgress(raisedVnd: number, targetVnd: number): 
   };
 }
 
-export const APPS_SCRIPT_QR_ENDPOINT =
-  'https://script.google.com/macros/s/AKfycbz3dnC7cD8im5BWN-Vx4ZjwKep1qgK7ttWf1QLyxU-MQNXeMKzFPXvCy6v3Ul8gKN12/exec';
-
 /**
- * Builds the exact Google Apps Script GET URL to create a QR payment checkout link.
+ * Secure backend API endpoints (all PayOS & Apps Script secrets stay strictly on the server).
  */
-export function buildAppsScriptCreateUrl(
-  amount: number,
-  name: string,
-  baseUrl: string = APPS_SCRIPT_QR_ENDPOINT
-): string {
-  const safeAmount = Math.max(0, Math.round(amount || 0));
-  const cleanName = (name || '').trim() || 'Nhà Hảo Tâm';
-  return `${baseUrl}?action=create&amount=${safeAmount}&name=${encodeURIComponent(cleanName)}`;
+export const DONATION_API_ENDPOINTS = {
+  createPayment: '/api/payos-create',
+  checkStatus: '/api/payos-status',
+  leaderboard: '/api/donations',
+  attachWish: '/api/donation-wish',
+} as const;
+
+const CLIENT_PROFANITY_PATTERNS: RegExp[] = [
+  /(?:^|[\s,.;:!?()'"-])(địt|đụ|đéo|đếch|đm|đkm|đcm|lồn|cặc|buồi|chó đẻ|súc vật|khốn nạn|mất dạy|đồ ngu|óc chó)(?=$|[\s,.;:!?()'"-])/gi,
+  /\b(d[i1!]t|d[e3]t|d[m]|d[k]m|d[c]m|v[c]l|v[l]|c[c]|c[l]|d[u]m[a]|du\s*ma|con\s*cac|cai\s*lon|mat\s*lon|xao\s*lon|buoi|cak|cac|lon|dmm|cmn|cmm|f+u+c+k+|s+h+i+t+|b+i+t+c+h+|a+s+s+h+o+l+e+|c+u+n+t+|n+i+g+g+e+r+)\b/gi,
+];
+
+function stripHtmlClient(raw: string, maxLength: number): string {
+  return String(raw || '')
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, ' ')
+    .replace(/<\/?[^>]+(>|$)/g, '')
+    .replace(/(?:javascript|vbscript|data):/gi, '')
+    .replace(/[\u0000-\u001F\u007F<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
 }
 
-/**
- * Builds the exact Google Apps Script GET URL to fetch the real-time leaderboard data.
- */
-export function buildAppsScriptLeaderboardUrl(
-  baseUrl: string = APPS_SCRIPT_QR_ENDPOINT
-): string {
-  return `${baseUrl}?action=leaderboard`;
+export function sanitizePublicDisplayText(raw: string, maxLength = 220): string {
+  const clean = stripHtmlClient(raw, maxLength);
+  if (!clean) return '';
+  const tokens = clean.split(/(\s+)/);
+  return tokens
+    .map((tok) => {
+      if (!tok.trim()) return tok;
+      if (/^(lớn|lợn|lòn|cần|cận|cắn|đứt|đất|đặt|đút|buổi|buội|cục|cực|cốc|cóc|các)[.,!?;:]*$/i.test(tok)) {
+        return tok;
+      }
+      const folded = tok
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/gi, 'd')
+        .toLowerCase();
+      for (const rx of CLIENT_PROFANITY_PATTERNS) {
+        rx.lastIndex = 0;
+        if (rx.test(tok) || rx.test(folded)) return '***';
+      }
+      return tok;
+    })
+    .join('')
+    .trim()
+    .slice(0, maxLength);
+}
+
+export function sanitizePublicDisplayName(raw: string, maxLength = 60): string {
+  const clean = stripHtmlClient(raw, maxLength)
+    .replace(/^.*?\bBWAN\s*/i, '')
+    .trim();
+  if (!clean) return 'Nhà hảo tâm';
+  const withoutSafe = clean.replace(
+    /\b(lớn|lợn|lòn|cần|cận|cắn|đứt|đất|đặt|đút|buổi|buội|cục|cực|cốc|cóc|các)\b/gi,
+    ' '
+  );
+  const folded = withoutSafe
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase();
+  for (const rx of CLIENT_PROFANITY_PATTERNS) {
+    rx.lastIndex = 0;
+    if (rx.test(clean) || rx.test(folded)) return 'Nhà hảo tâm';
+  }
+  return clean;
 }
 
 export interface AppsScriptLeaderboardItem {
@@ -394,6 +442,18 @@ export function validateDonationPayload(
       lang === 'en'
         ? 'Please enter the supporter name (minimum 2 characters).'
         : 'Vui lòng nhập Tên người ủng hộ (tối thiểu 2 ký tự).';
+  } else if (!payload.isAnonymous && payload.donorName.trim().length > 60) {
+    errors.donorName =
+      lang === 'en'
+        ? 'Supporter name must be 60 characters or fewer.'
+        : 'Tên người ủng hộ tối đa 60 ký tự.';
+  }
+
+  if (payload.message && payload.message.trim().length > 220) {
+    errors.message =
+      lang === 'en'
+        ? 'Message must be 220 characters or fewer.'
+        : 'Lời nhắn tối đa 220 ký tự.';
   }
 
   if (!Number.isFinite(payload.amountVnd) || payload.amountVnd < 2_000) {

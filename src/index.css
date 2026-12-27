@@ -1,215 +1,1240 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-display: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-mono: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-chem: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-brand: #6C63FF;
+  --color-brand-hover: #564CE8;
+  --color-brand-accent: #8B85FF;
+  --color-brand-sky: #38BDF8;
+}
+
 @layer base {
   :root {
-    --font-display: 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-sans: 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    /* Typography Families */
+    --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+    --font-display: "Be Vietnam Pro", system-ui, sans-serif;
+    --font-mono: "Be Vietnam Pro", system-ui, sans-serif;
+    --font-chem: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Brand Palette (#6C63FF) */
+    --brand-primary: #6C63FF;
+    --brand-primary-hover: #564CE8;
+    --brand-primary-soft: rgba(108, 99, 255, 0.08);
+    --brand-primary-tint: rgba(108, 99, 255, 0.08);
+    --brand-primary-tint-hover: rgba(108, 99, 255, 0.14);
+    --brand-primary-border: rgba(108, 99, 255, 0.24);
+    --brand-accent: #8B85FF;
+    --brand-accent-sky: #38BDF8;
+
+    /* Light Mode Surface & Text Tokens */
+    --surface-bg: #FAFAFC;
+    --surface-card: #FFFFFF;
+    --surface-elevated: #F4F4FA;
+    --surface-header: rgba(250, 250, 252, 0.88);
+    --surface-border: #E4E4EE;
+    --text-primary: #11131D;
+    --text-secondary: #4B5063;
+    --text-brand: #6C63FF;
+
+    /* Standard Typography Scale Tokens */
+    --type-hero-h1-size: clamp(2.5rem, 5vw, 4.25rem);
+    --type-hero-h1-leading: 1.08;
+    --type-hero-h1-tracking: -0.035em;
+
+    --type-page-h1-size: clamp(2rem, 3.6vw, 3.25rem);
+    --type-page-h1-leading: 1.12;
+    --type-page-h1-tracking: -0.03em;
+
+    --type-section-h2-size: clamp(1.625rem, 2.6vw, 2.35rem);
+    --type-section-h2-leading: 1.18;
+    --type-section-h2-tracking: -0.024em;
+
+    --type-card-h3-size: clamp(1.25rem, 1.5vw, 1.375rem);
+    --type-card-h3-leading: 1.3;
+    --type-card-h3-tracking: -0.015em;
+
+    --type-body-size: 1rem;
+    --type-body-leading: 1.65;
+
+    --type-meta-size: 0.875rem;
+    --type-meta-sm-size: 0.8125rem;
+    --type-meta-leading: 1.45;
+  }
+
+  html.dark,
+  .dark {
+    /* Brightened Dark Mode Brand Palette (#7C73FF / #9A94FF) */
+    --color-brand: #7C73FF;
+    --color-brand-hover: #6C63FF;
+    --color-brand-accent: #9A94FF;
+
+    --brand-primary: #7C73FF;
+    --brand-primary-hover: #6C63FF;
+    --brand-primary-soft: rgba(124, 115, 255, 0.14);
+    --brand-primary-tint: rgba(124, 115, 255, 0.16);
+    --brand-primary-tint-hover: rgba(124, 115, 255, 0.25);
+    --brand-primary-border: rgba(154, 148, 255, 0.38);
+    --brand-accent: #9A94FF;
+    --brand-accent-sky: #38BDF8;
+
+    /* Dark Mode Surface & Text Tokens */
+    --surface-bg: #070812;
+    --surface-card: #11131F;
+    --surface-elevated: #171A2B;
+    --surface-header: rgba(7, 8, 18, 0.88);
+    --surface-border: rgba(139, 133, 255, 0.16);
+    --text-primary: #F5F6FA;
+    --text-secondary: #A6ADC4;
+    --text-brand: #9A94FF;
   }
 
   html {
     font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: var(--type-body-leading);
     scroll-behavior: smooth;
-    color: #1F1F2E;
-    background-color: #FFFFFF;
+    color: var(--text-primary);
+    background-color: var(--surface-bg);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     transition:
-      background-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
-      color 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 320ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  html.dark {
-    color: #F8FAFC;
-    background-color: #0D0C1D;
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-leading);
+    color: var(--text-primary);
+    background-color: var(--surface-bg);
   }
 
-  h1, h2, h3, h4, .font-display {
+  html,
+  body,
+  h1,
+  h2,
+  h3,
+  h4,
+  button,
+  input,
+  textarea {
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.022em;
-    line-height: 1.22;
+    letter-spacing: -0.024em;
+    line-height: 1.2;
   }
 
   p {
-    line-height: 1.68;
+    line-height: var(--type-body-leading);
   }
 
-  /* Use clean human-crafted Vietnamese sans with tabular numbers instead of mechanical monospace for badges & labels */
+  /* Keep Vietnamese labels using Be Vietnam Pro with tabular numbers */
   .font-mono {
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.01em;
   }
 
-  code, pre {
-    font-family: 'JetBrains Mono', monospace;
+  /* JetBrains Mono reserved strictly for chemical formulas, atomic numbers, and code */
+  code,
+  pre {
+    font-family: var(--font-chem);
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* Top Hero Gradient Wash — Ultra-smooth organic fade into base background with zero seams */
+/* Reusable Standard Typography Scale */
+@layer components {
+  .type-hero-h1 {
+    font-family: var(--font-display);
+    font-size: var(--type-hero-h1-size);
+    font-weight: 700;
+    line-height: var(--type-hero-h1-leading);
+    letter-spacing: var(--type-hero-h1-tracking);
+    color: var(--text-primary);
+  }
+
+  .type-page-h1 {
+    font-family: var(--font-display);
+    font-size: var(--type-page-h1-size);
+    font-weight: 700;
+    line-height: var(--type-page-h1-leading);
+    letter-spacing: var(--type-page-h1-tracking);
+    color: var(--text-primary);
+  }
+
+  .type-section-h2 {
+    font-family: var(--font-display);
+    font-size: var(--type-section-h2-size);
+    font-weight: 700;
+    line-height: var(--type-section-h2-leading);
+    letter-spacing: var(--type-section-h2-tracking);
+    color: var(--text-primary);
+  }
+
+  .type-card-h3 {
+    font-family: var(--font-display);
+    font-size: var(--type-card-h3-size);
+    font-weight: 600;
+    line-height: var(--type-card-h3-leading);
+    letter-spacing: var(--type-card-h3-tracking);
+    color: var(--text-primary);
+  }
+
+  .type-body {
+    font-family: var(--font-sans);
+    font-size: var(--type-body-size);
+    font-weight: 400;
+    line-height: var(--type-body-leading);
+    color: var(--text-secondary);
+  }
+
+  .type-meta {
+    font-family: var(--font-sans);
+    font-size: var(--type-meta-size);
+    font-weight: 500;
+    line-height: var(--type-meta-leading);
+    color: var(--text-secondary);
+  }
+
+  .type-meta-sm {
+    font-family: var(--font-sans);
+    font-size: var(--type-meta-sm-size);
+    font-weight: 500;
+    line-height: var(--type-meta-leading);
+    color: var(--text-secondary);
+  }
+
+  .font-chem,
+  .chem-formula {
+    font-family: var(--font-chem);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Top Hero Gradient Wash — Smooth organic fade into base surface with restrained purple & sky accent */
 .google-one-chem-hero {
   background:
-    radial-gradient(65% 55% at 50% 0%, rgba(108, 99, 255, 0.13) 0%, rgba(14, 165, 233, 0.05) 45%, rgba(255, 255, 255, 0) 80%),
-    linear-gradient(180deg, #F5F4FF 0%, #FAF9FE 45%, #FFFFFF 85%, #FFFFFF 100%);
+    radial-gradient(62% 52% at 50% 0%, rgba(108, 99, 255, 0.11) 0%, rgba(56, 189, 248, 0.04) 48%, rgba(250, 250, 252, 0) 80%),
+    linear-gradient(180deg, #F3F2FE 0%, #F7F7FC 46%, #FAFAFC 85%, #FAFAFC 100%);
 }
 
 html.dark .google-one-chem-hero,
 .dark .google-one-chem-hero {
   background:
-    radial-gradient(65% 55% at 50% 0%, rgba(108, 99, 255, 0.24) 0%, rgba(56, 189, 248, 0.09) 45%, rgba(13, 12, 29, 0) 80%),
-    linear-gradient(180deg, #161336 0%, #110F26 48%, #0D0C1D 85%, #0D0C1D 100%);
+    radial-gradient(64% 56% at 50% 0%, rgba(124, 115, 255, 0.28) 0%, rgba(147, 51, 234, 0.13) 36%, rgba(56, 189, 248, 0.06) 60%, rgba(7, 8, 18, 0) 84%),
+    linear-gradient(180deg, rgba(20, 18, 48, 0.56) 0%, rgba(14, 15, 32, 0.34) 46%, rgba(7, 8, 18, 0) 86%, rgba(7, 8, 18, 0) 100%);
 }
 
-/* Mid-page Section Wash — Strictly zero-opacity at top (0%-15%) and bottom (85%-100%) to prevent any visible band */
+/* Mid-page Section Wash — Seamless fade into base background */
 .google-one-chem-section-wash {
   background:
-    radial-gradient(50% 38% at 50% 50%, rgba(108, 99, 255, 0.04) 0%, rgba(14, 165, 233, 0.015) 55%, rgba(255, 255, 255, 0) 92%),
-    linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 12%, #FAF9FE 50%, #FFFFFF 88%, #FFFFFF 100%);
+    radial-gradient(50% 38% at 50% 50%, rgba(108, 99, 255, 0.045) 0%, rgba(56, 189, 248, 0.015) 55%, rgba(250, 250, 252, 0) 92%),
+    linear-gradient(180deg, rgba(250, 250, 252, 0) 0%, rgba(250, 250, 252, 0) 14%, rgba(244, 243, 252, 0.65) 50%, rgba(250, 250, 252, 0) 86%, rgba(250, 250, 252, 0) 100%);
 }
 
 html.dark .google-one-chem-section-wash,
 .dark .google-one-chem-section-wash {
   background:
-    radial-gradient(50% 38% at 50% 50%, rgba(108, 99, 255, 0.075) 0%, rgba(56, 189, 248, 0.025) 55%, rgba(13, 12, 29, 0) 92%),
-    linear-gradient(180deg, #0D0C1D 0%, #0D0C1D 12%, #100E22 50%, #0D0C1D 88%, #0D0C1D 100%);
+    radial-gradient(54% 40% at 50% 50%, rgba(124, 115, 255, 0.1) 0%, rgba(56, 189, 248, 0.03) 56%, rgba(7, 8, 18, 0) 92%),
+    linear-gradient(180deg, rgba(7, 8, 18, 0) 0%, rgba(7, 8, 18, 0) 14%, rgba(13, 15, 29, 0.42) 50%, rgba(7, 8, 18, 0) 86%, rgba(7, 8, 18, 0) 100%);
 }
 
-/* Smooth Google One Ambient Glow at the bottom of the website — Centered at 50% 50% with zero edge clipping */
+/* Ambient Bottom Glow */
 .gemini-bottom-glow {
   background:
-    radial-gradient(70% 44% at 50% 48%, rgba(108, 99, 255, 0.10) 0%, rgba(14, 165, 233, 0.04) 50%, rgba(255, 255, 255, 0) 92%),
-    linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 15%, #F7F6FF 48%, #FFFFFF 85%, #FFFFFF 100%);
+    radial-gradient(68% 44% at 50% 48%, rgba(108, 99, 255, 0.09) 0%, rgba(56, 189, 248, 0.035) 50%, rgba(250, 250, 252, 0) 92%),
+    linear-gradient(180deg, rgba(250, 250, 252, 0) 0%, rgba(250, 250, 252, 0) 16%, rgba(243, 242, 252, 0.65) 48%, rgba(250, 250, 252, 0) 84%, rgba(250, 250, 252, 0) 100%);
 }
 
 html.dark .gemini-bottom-glow,
 .dark .gemini-bottom-glow {
   background:
-    radial-gradient(70% 44% at 50% 48%, rgba(108, 99, 255, 0.16) 0%, rgba(56, 189, 248, 0.06) 50%, rgba(13, 12, 29, 0) 92%),
-    linear-gradient(180deg, #0D0C1D 0%, #0D0C1D 15%, #12102B 48%, #0D0C1D 85%, #0D0C1D 100%);
+    radial-gradient(68% 46% at 50% 48%, rgba(124, 115, 255, 0.2) 0%, rgba(147, 51, 234, 0.08) 38%, rgba(56, 189, 248, 0.05) 62%, rgba(7, 8, 18, 0) 92%),
+    linear-gradient(180deg, rgba(7, 8, 18, 0) 0%, rgba(7, 8, 18, 0) 16%, rgba(17, 19, 40, 0.44) 48%, rgba(7, 8, 18, 0) 84%, rgba(7, 8, 18, 0) 100%);
 }
 
-/* Gradient headline emphasis unified with #6C63FF Google One Chemistry primary */
+/* Continuous One-Way Cosmic Nebula Gradient Text */
+@property --grad-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes bwan-gradient-wave {
+  from {
+    --grad-progress: 0;
+  }
+  to {
+    --grad-progress: 1;
+  }
+}
+
+.cosmic-gradient-text {
+  background-image: linear-gradient(
+    90deg,
+    #6D28D9 0%,
+    #4F46E5 25%,
+    #0284C7 50%,
+    #9333EA 75%,
+    #6D28D9 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: repeat-x;
+  background-position: calc(var(--grad-progress, 0) * -200%) 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: bwan-gradient-wave 7s linear infinite;
+  display: inline-block;
+  padding-bottom: 0.06em;
+}
+
+html.dark .cosmic-gradient-text,
+.dark .cosmic-gradient-text,
+#gioi-thieu .cosmic-gradient-text {
+  background-image: linear-gradient(
+    90deg,
+    #A78BFA 0%,
+    #818CF8 25%,
+    #38BDF8 50%,
+    #C084FC 75%,
+    #A78BFA 100%
+  );
+  filter: drop-shadow(0 0 18px rgba(139, 133, 255, 0.28));
+}
+
+#gioi-thieu .cosmic-gradient-text {
+  padding-bottom: 0.08em;
+  filter: drop-shadow(0 0 24px rgba(139, 133, 255, 0.42));
+}
+
+.kinetic-gradient-group {
+  animation: bwan-gradient-wave 7s linear infinite;
+}
+
+/* Child words inherit --grad-progress from .kinetic-gradient-group so hover never disrupts wave phase */
+.cosmic-gradient-text.kinetic-gradient-word,
+.kinetic-gradient-word {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmic-gradient-text,
+  .kinetic-gradient-group,
+  .kinetic-gradient-word {
+    animation: none !important;
+  }
+}
+
+/* Dark Cosmic Glass Surfaces — Translucent depth catching ambient starfield light */
+.cosmic-glass-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(248, 248, 254, 0.8) 100%
+  );
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(220, 222, 238, 0.92);
+  box-shadow:
+    0 14px 36px -20px rgba(17, 19, 29, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition:
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark .cosmic-glass-panel,
+.dark .cosmic-glass-panel {
+  background:
+    radial-gradient(
+      82% 52% at 50% 0%,
+      rgba(139, 133, 255, 0.12) 0%,
+      rgba(56, 189, 248, 0.035) 50%,
+      transparent 78%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(19, 22, 42, 0.74) 0%,
+      rgba(10, 12, 24, 0.66) 100%
+    );
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(154, 148, 255, 0.18);
+  box-shadow:
+    0 22px 54px -24px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(224, 231, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.025);
+}
+
+.cosmic-glass-card {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(249, 249, 254, 0.82) 100%
+  );
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(222, 224, 240, 0.92);
+  box-shadow:
+    0 10px 28px -18px rgba(17, 19, 29, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cosmic-glass-card:hover {
+  border-color: rgba(108, 99, 255, 0.36);
+  box-shadow:
+    0 18px 40px -18px rgba(108, 99, 255, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+html.dark .cosmic-glass-card,
+.dark .cosmic-glass-card {
+  background:
+    radial-gradient(
+      85% 55% at 50% 0%,
+      rgba(139, 133, 255, 0.1) 0%,
+      rgba(56, 189, 248, 0.03) 48%,
+      transparent 78%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(20, 24, 44, 0.72) 0%,
+      rgba(11, 13, 25, 0.64) 100%
+    );
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(154, 148, 255, 0.17);
+  box-shadow:
+    0 20px 48px -24px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(224, 231, 255, 0.15),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.025);
+}
+
+html.dark .cosmic-glass-card:hover,
+.dark .cosmic-glass-card:hover {
+  background:
+    radial-gradient(
+      90% 60% at 50% 0%,
+      rgba(154, 148, 255, 0.18) 0%,
+      rgba(56, 189, 248, 0.06) 52%,
+      transparent 82%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(25, 30, 56, 0.8) 0%,
+      rgba(13, 16, 32, 0.72) 100%
+    );
+  border-color: rgba(165, 160, 255, 0.42);
+  box-shadow:
+    0 24px 54px -20px rgba(0, 0, 0, 0.86),
+    0 0 38px -14px rgba(124, 115, 255, 0.34),
+    inset 0 1px 0 rgba(224, 242, 254, 0.24),
+    inset 0 0 0 1px rgba(196, 181, 253, 0.08);
+}
+
+.cosmic-glass-obsidian {
+  background:
+    radial-gradient(
+      76% 52% at 50% 0%,
+      rgba(124, 115, 255, 0.24) 0%,
+      rgba(56, 189, 248, 0.05) 54%,
+      transparent 80%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(16, 19, 36, 0.92) 0%,
+      rgba(9, 11, 22, 0.88) 100%
+    );
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(139, 133, 255, 0.24);
+  box-shadow:
+    0 24px 60px -22px rgba(7, 8, 18, 0.56),
+    inset 0 1px 0 rgba(196, 181, 253, 0.24);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark .cosmic-glass-obsidian,
+.dark .cosmic-glass-obsidian {
+  background:
+    radial-gradient(
+      78% 54% at 50% 0%,
+      rgba(139, 133, 255, 0.2) 0%,
+      rgba(56, 189, 248, 0.05) 52%,
+      transparent 80%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(18, 21, 42, 0.72) 0%,
+      rgba(9, 11, 23, 0.66) 100%
+    );
+  border: 1px solid rgba(154, 148, 255, 0.24);
+  box-shadow:
+    0 26px 68px -22px rgba(0, 0, 0, 0.88),
+    0 0 46px -18px rgba(108, 99, 255, 0.28),
+    inset 0 1px 0 rgba(224, 231, 255, 0.22);
+}
+
+.cosmic-glass-pill-bar {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(220, 222, 238, 0.92);
+  box-shadow:
+    0 8px 24px -16px rgba(17, 19, 29, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html.dark .cosmic-glass-pill-bar,
+.dark .cosmic-glass-pill-bar {
+  background: rgba(15, 18, 34, 0.68);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(154, 148, 255, 0.2);
+  box-shadow:
+    0 12px 32px -16px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(224, 231, 255, 0.12);
+}
+
+.cosmic-glass-subsurface {
+  background: rgba(244, 245, 252, 0.72);
+  border: 1px solid rgba(226, 228, 242, 0.9);
+}
+
+html.dark .cosmic-glass-subsurface,
+.dark .cosmic-glass-subsurface {
+  background: rgba(8, 10, 22, 0.48);
+  border: 1px solid rgba(154, 148, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Restrained Brand Gradient Headline Emphasis */
 .google-one-chem-gradient-text {
-  background: linear-gradient(95deg, #6C63FF 0%, #564CE0 48%, #0284C7 100%);
+  background: linear-gradient(95deg, var(--brand-primary) 0%, var(--brand-primary-hover) 58%, var(--brand-accent-sky) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 html.dark .google-one-chem-gradient-text,
 .dark .google-one-chem-gradient-text {
-  background: linear-gradient(95deg, #8B84FF 0%, #6C63FF 45%, #38BDF8 100%);
+  background: linear-gradient(95deg, var(--brand-accent) 0%, var(--brand-primary) 54%, var(--brand-accent-sky) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Level 1 Tonal Card — Harmonious Lavender-Indigo Surface with Clear Contrast Against Base Background */
+/* Level 1 Tonal Card */
 .google-one-tonal-card {
-  background: linear-gradient(180deg, #F6F5FC 0%, #F1EFFA 100%);
-  border: 1px solid #DFDCF2;
-  box-shadow: 0 10px 28px -12px rgba(108, 99, 255, 0.08);
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 10px 28px -14px rgba(17, 19, 29, 0.07);
   will-change: transform, box-shadow;
   transition:
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    background 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .google-one-tonal-card:hover {
-  background: linear-gradient(180deg, #F3F1FF 0%, #ECE9FA 100%);
-  border-color: rgba(108, 99, 255, 0.42);
-  box-shadow: 0 16px 36px -14px rgba(108, 99, 255, 0.16);
+  border-color: rgba(108, 99, 255, 0.36);
+  box-shadow: 0 16px 36px -14px rgba(108, 99, 255, 0.14);
 }
 
 html.dark .google-one-tonal-card,
 .dark .google-one-tonal-card {
-  background: linear-gradient(180deg, #191636 0%, #14122B 100%);
-  border: 1px solid rgba(139, 132, 255, 0.28);
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
   box-shadow:
-    0 14px 34px -14px rgba(5, 4, 15, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    0 16px 38px -16px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 html.dark .google-one-tonal-card:hover,
 .dark .google-one-tonal-card:hover {
-  background: linear-gradient(180deg, #1E1B40 0%, #181534 100%);
-  border-color: rgba(163, 157, 255, 0.48);
+  background: var(--surface-elevated);
+  border-color: rgba(154, 148, 255, 0.48);
   box-shadow:
-    0 18px 40px -14px rgba(108, 99, 255, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 20px 44px -14px rgba(124, 115, 255, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-/* Level 2 Inner Sub-Card — Softly Elevated Contrast Inside Tonal Cards (Never Sunken or Glaring) */
+/* Level 2 Inner Sub-Card */
 .google-one-subcard {
-  background-color: #FFFFFF;
-  border: 1px solid #DCD9F2;
-  box-shadow: 0 4px 14px -4px rgba(108, 99, 255, 0.07);
+  background-color: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 4px 14px -6px rgba(17, 19, 29, 0.06);
   transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .google-one-subcard:hover {
-  border-color: rgba(108, 99, 255, 0.45);
-  box-shadow: 0 8px 20px -6px rgba(108, 99, 255, 0.14);
+  border-color: rgba(108, 99, 255, 0.38);
+  box-shadow: 0 8px 20px -8px rgba(108, 99, 255, 0.14);
 }
 
 html.dark .google-one-subcard,
 .dark .google-one-subcard {
-  background: linear-gradient(145deg, #24204A 0%, #1E1A3E 100%);
-  border: 1px solid rgba(163, 157, 255, 0.32);
+  background-color: var(--surface-elevated);
+  border: 1px solid rgba(139, 133, 255, 0.18);
   box-shadow:
-    0 6px 18px -6px rgba(7, 6, 20, 0.55),
+    0 8px 22px -8px rgba(0, 0, 0, 0.62),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 html.dark .google-one-subcard:hover,
 .dark .google-one-subcard:hover {
-  background: linear-gradient(145deg, #2A2556 0%, #231F48 100%);
-  border-color: rgba(180, 174, 255, 0.52);
+  border-color: rgba(154, 148, 255, 0.52);
   box-shadow:
-    0 10px 24px -6px rgba(108, 99, 255, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    0 12px 28px -8px rgba(124, 115, 255, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
 }
 
-/* Level 3 Inner Tag / Chip Surface Inside Sub-Cards */
+/* Level 3 Inner Tag / Chip Surface */
 .google-one-subcard-pill {
-  background-color: #F2F0FC;
-  border: 1px solid #D8D4F2;
-  color: #1F1F2E;
+  background-color: var(--brand-primary-tint);
+  border: 1px solid var(--surface-border);
+  color: var(--text-primary);
 }
 
 html.dark .google-one-subcard-pill,
 .dark .google-one-subcard-pill {
-  background-color: #2F2A5E;
-  border: 1px solid rgba(180, 174, 255, 0.34);
-  color: #F8FAFC;
+  background-color: var(--brand-primary-tint);
+  border: 1px solid rgba(154, 148, 255, 0.28);
+  color: var(--text-primary);
 }
 
-/* Primary Capsule Button in #6c63ff */
+/* Primary Capsule Button (#6C63FF -> hover #564CE8) */
 .google-one-chem-btn {
-  background: linear-gradient(135deg, #6C63FF 0%, #564CE0 100%);
+  background-color: var(--brand-primary);
+  background-image: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-hover) 100%);
   color: #FFFFFF;
-  box-shadow: 0 6px 18px -4px rgba(108, 99, 255, 0.36);
+  box-shadow: 0 8px 20px -6px rgba(108, 99, 255, 0.40);
   will-change: transform, box-shadow;
   transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    filter 220ms ease;
 }
 
 .google-one-chem-btn:hover {
-  filter: brightness(1.06);
-  box-shadow: 0 10px 26px -4px rgba(108, 99, 255, 0.48);
+  background-color: var(--brand-primary-hover);
+  background-image: linear-gradient(135deg, var(--brand-primary-hover) 0%, var(--brand-primary-hover) 100%);
+  box-shadow: 0 12px 26px -6px rgba(108, 99, 255, 0.50);
+}
+
+html.dark .google-one-chem-btn,
+.dark .google-one-chem-btn {
+  background-color: #7C73FF;
+  background-image: linear-gradient(135deg, #9A94FF 0%, #7C73FF 52%, #6C63FF 100%);
+  color: #FFFFFF;
+  box-shadow:
+    0 0 26px -4px rgba(124, 115, 255, 0.55),
+    0 10px 24px -8px rgba(108, 99, 255, 0.52),
+    inset 0 0 0 1px rgba(196, 181, 253, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+html.dark .google-one-chem-btn:hover,
+.dark .google-one-chem-btn:hover {
+  background-color: #8E86FF;
+  background-image: linear-gradient(135deg, #ACA6FF 0%, #8B83FF 52%, #7C73FF 100%);
+  box-shadow:
+    0 0 34px -2px rgba(154, 148, 255, 0.68),
+    0 14px 30px -8px rgba(124, 115, 255, 0.62),
+    inset 0 0 0 1px rgba(196, 181, 253, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
 }
 
 .font-mono-tabular {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
+}
+
+/* Native View Transitions API — Snappy 400ms Radial Circular Theme Reveal */
+::view-transition-image-pair(root) {
+  isolation: isolate;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+  will-change: clip-path;
+}
+
+/* Detach CelestialThemeToggle from root View Transition freeze so it stays live & above the circular wipe */
+.celestial-toggle-shell {
+  view-transition-name: var(--celestial-transition-name, celestial-toggle);
+}
+
+@media (max-width: 1023.98px) {
+  header nav[aria-label="Điều hướng chính"] .celestial-toggle-shell {
+    view-transition-name: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  header nav[aria-label="Điều hướng di động"] .celestial-toggle-shell {
+    view-transition-name: none;
+  }
+}
+
+::view-transition-group(celestial-toggle) {
+  z-index: 10000;
+  animation: none;
+  overflow: visible;
+}
+
+::view-transition-image-pair(celestial-toggle) {
+  isolation: auto;
+  overflow: visible;
+}
+
+::view-transition-old(celestial-toggle) {
+  display: none;
+  animation: none;
+}
+
+::view-transition-new(celestial-toggle) {
+  animation: none;
+  mix-blend-mode: normal;
+  overflow: visible;
+}
+
+html.theme-transitioning,
+html.theme-transitioning *:not(.celestial-toggle-shell):not(.celestial-toggle-shell *):not(.celestial-theme-toggle):not(.celestial-theme-toggle *),
+html.theme-transitioning *:not(.celestial-toggle-shell):not(.celestial-toggle-shell *):not(.celestial-theme-toggle):not(.celestial-theme-toggle *)::before,
+html.theme-transitioning *:not(.celestial-toggle-shell):not(.celestial-toggle-shell *):not(.celestial-theme-toggle):not(.celestial-theme-toggle *)::after {
+  transition: none !important;
+}
+
+/* CelestialThemeToggle Animations */
+@keyframes celestial-cloud-drift-back {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(-2.6px);
+  }
+}
+
+@keyframes celestial-cloud-drift-front {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(2.4px);
+  }
+}
+
+@keyframes celestial-nebula-drift {
+  0%,
+  100% {
+    opacity: 0.82;
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(2.2px, -1px, 0) scale(1.04);
+  }
+}
+
+@keyframes celestial-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.24;
+  }
+}
+
+@keyframes celestial-sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0.96;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.32;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes celestial-meteor-fly {
+  0% {
+    opacity: 0;
+    transform: translateX(-2px) scaleX(0.35);
+  }
+  16% {
+    opacity: 1;
+    transform: translateX(5px) scaleX(1.05);
+  }
+  64% {
+    opacity: 0.88;
+    transform: translateX(19px) scaleX(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(28px) scaleX(0.2);
+  }
+}
+
+@keyframes celestial-sun-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes celestial-orbit-sway {
+  0%,
+  100% {
+    opacity: 0.82;
+    transform: rotate(-25deg) scale(0.985);
+  }
+  50% {
+    opacity: 1;
+    transform: rotate(-19deg) scale(1.015);
+  }
+}
+
+/* CosmicBackdrop Meteor Shower Subtle Glass Label */
+@keyframes cosmic-shower-badge-fade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  11% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  78% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+/* CosmicBackdrop Subtle Cinematic Nebula & Milky Way Breathing */
+@keyframes cosmic-nebula-breathe-a {
+  0%,
+  100% {
+    opacity: 0.84;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(1.6%, 1.2%, 0) scale(1.06);
+  }
+}
+
+@keyframes cosmic-nebula-breathe-b {
+  0%,
+  100% {
+    opacity: 0.82;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(-1.8%, -1.4%, 0) scale(1.07);
+  }
+}
+
+@keyframes cosmic-nebula-breathe-c {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(1.2%, -1.6%, 0) scale(1.05);
+  }
+}
+
+@keyframes cosmic-milkyway-pulse {
+  0%,
+  100% {
+    opacity: 0.86;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.celestial-eclipse-shadow {
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.celestial-orb-origin {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+
+.celestial-cloud-back {
+  animation: celestial-cloud-drift-back 11s ease-in-out infinite;
+}
+
+.celestial-cloud-front {
+  animation: celestial-cloud-drift-front 8.5s ease-in-out -2.2s infinite;
+}
+
+.celestial-nebula-drift {
+  transform-box: view-box;
+  transform-origin: 32px 15px;
+  animation: celestial-nebula-drift 14s ease-in-out infinite;
+}
+
+.celestial-twinkle-1 {
+  animation: celestial-star-twinkle 3.2s ease-in-out infinite;
+}
+
+.celestial-twinkle-2 {
+  animation: celestial-star-twinkle 4.1s ease-in-out -1.3s infinite;
+}
+
+.celestial-twinkle-3 {
+  animation: celestial-star-twinkle 3.7s ease-in-out -2.4s infinite;
+}
+
+.celestial-twinkle-4 {
+  animation: celestial-star-twinkle 4.6s ease-in-out -0.7s infinite;
+}
+
+.celestial-sparkle-1 {
+  transform-origin: 0px 0px;
+  animation: celestial-sparkle-twinkle 3.4s ease-in-out -0.4s infinite;
+}
+
+.celestial-sparkle-2 {
+  transform-origin: 0px 0px;
+  animation: celestial-sparkle-twinkle 4.3s ease-in-out -2.1s infinite;
+}
+
+.celestial-meteor-streak {
+  opacity: 0;
+  transform-origin: 0px 0px;
+  animation: celestial-meteor-fly 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.celestial-sun-rays {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: celestial-sun-spin 22s linear infinite;
+}
+
+.celestial-orbit-ring {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transform: rotate(-22deg);
+  animation: celestial-orbit-sway 7.5s ease-in-out infinite;
+}
+
+.cosmic-shower-badge {
+  animation: cosmic-shower-badge-fade 2800ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: opacity, transform;
+}
+
+.cosmic-nebula-a {
+  animation: cosmic-nebula-breathe-a 16s ease-in-out infinite;
+}
+
+.cosmic-nebula-b {
+  animation: cosmic-nebula-breathe-b 20s ease-in-out -4s infinite;
+}
+
+.cosmic-nebula-c {
+  animation: cosmic-nebula-breathe-c 18s ease-in-out -8s infinite;
+}
+
+.cosmic-milkyway-band {
+  animation: cosmic-milkyway-pulse 22s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmic-gradient-text,
+  .kinetic-gradient-group,
+  .kinetic-gradient-word,
+  .celestial-toggle-shell,
+  .celestial-toggle-shell *,
+  .celestial-theme-toggle,
+  .celestial-theme-toggle *,
+  .celestial-eclipse-shadow,
+  .cosmic-nebula-a,
+  .cosmic-nebula-b,
+  .cosmic-nebula-c,
+  .cosmic-milkyway-band,
+  .cosmic-shower-badge {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================================
+   Scroll-Driven Cosmic Horizon Finale & Giant Bottom Wordmark
+   Driven purely by CSS custom property `--finale-p` (0 -> 1) at 60fps
+   ============================================================================ */
+.cosmic-finale-stage {
+  --finale-p: 0;
+  --finale-curtain-t: clamp(0, calc(var(--finale-p) / 0.45), 1);
+  --finale-reveal: clamp(0, calc((var(--finale-p) - 0.12) / 0.22), 1);
+  --finale-exit: clamp(0, calc((var(--finale-p) - 0.8) / 0.18), 1);
+  --finale-kicker-opacity: clamp(
+    0,
+    calc(1 - max(0, var(--finale-p) - 0.1) / 0.2),
+    1
+  );
+  --finale-wave-opacity: clamp(
+    0,
+    calc(
+      min(1, 0.16 + var(--finale-p) * 2.4) -
+        max(0, (var(--finale-p) - 0.78) * 4.5)
+    ),
+    1
+  );
+  --finale-stars-opacity: clamp(
+    0,
+    calc(
+      min(0.75, max(0, (var(--finale-p) - 0.22) * 1.8)) *
+        (1 - var(--finale-exit) * 0.4)
+    ),
+    0.75
+  );
+}
+
+.cosmic-finale-night-curtain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 200%;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 7, 17, 0) 0%,
+    rgba(16, 15, 44, 0.46) 14%,
+    rgba(8, 9, 25, 0.92) 26%,
+    #060711 36%,
+    #060711 100%
+  );
+  transform: translate3d(0, calc(52% - var(--finale-curtain-t) * 90%), 0);
+  will-change: transform;
+}
+
+/* In Dark Mode, let the live animated CosmicBackdrop (stars, shooting stars, Milky Way) shine through */
+html.dark .cosmic-finale-night-curtain,
+.dark .cosmic-finale-night-curtain {
+  background: transparent;
+}
+
+.cosmic-finale-horizon-wave {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 158vw;
+  max-width: 2260px;
+  height: 102vh;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 54% 32% at 50% 44%,
+      rgba(196, 181, 253, 0.74) 0%,
+      rgba(139, 133, 255, 0.48) 36%,
+      rgba(56, 189, 248, 0.28) 62%,
+      transparent 84%
+    ),
+    radial-gradient(
+      ellipse 70% 58% at 50% 56%,
+      rgba(108, 99, 255, 0.84) 0%,
+      rgba(79, 70, 229, 0.58) 32%,
+      rgba(56, 189, 248, 0.4) 56%,
+      rgba(108, 99, 255, 0.16) 74%,
+      rgba(6, 7, 17, 0) 90%
+    );
+  filter: blur(28px);
+  opacity: var(--finale-wave-opacity);
+  transform: translate3d(-50%, calc(44vh - var(--finale-p) * 58vh), 0)
+    scale(calc(0.92 + var(--finale-p) * 0.24));
+  will-change: transform, opacity;
+}
+
+.cosmic-finale-horizon-crest {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: 46%;
+  height: 120px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 58% 52% at 50% 50%,
+    rgba(224, 231, 255, 0.56) 0%,
+    rgba(139, 133, 255, 0.42) 34%,
+    rgba(56, 189, 248, 0.34) 64%,
+    transparent 88%
+  );
+  filter: blur(24px);
+  opacity: calc(var(--finale-wave-opacity) * 0.82);
+  transform: translate3d(0, calc(44vh - var(--finale-p) * 62vh), 0);
+  will-change: transform, opacity;
+}
+
+.cosmic-finale-starfield {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--finale-stars-opacity);
+  background-image:
+    radial-gradient(1.4px 1.4px at 14% 22%, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(1.2px 1.2px at 28% 68%, rgba(196, 181, 253, 0.8), transparent 70%),
+    radial-gradient(1.5px 1.5px at 42% 18%, rgba(224, 242, 254, 0.78), transparent 70%),
+    radial-gradient(1.1px 1.1px at 64% 28%, rgba(255, 255, 255, 0.75), transparent 70%),
+    radial-gradient(1.4px 1.4px at 78% 16%, rgba(165, 160, 255, 0.82), transparent 70%),
+    radial-gradient(1.2px 1.2px at 86% 62%, rgba(255, 255, 255, 0.7), transparent 70%),
+    radial-gradient(1px 1px at 22% 44%, rgba(56, 189, 248, 0.72), transparent 70%),
+    radial-gradient(1px 1px at 72% 76%, rgba(196, 181, 253, 0.72), transparent 70%),
+    radial-gradient(1.3px 1.3px at 91% 34%, rgba(255, 255, 255, 0.74), transparent 70%),
+    radial-gradient(1.1px 1.1px at 9% 74%, rgba(224, 242, 254, 0.72), transparent 70%);
+  will-change: opacity;
+}
+
+.cosmic-finale-kicker {
+  opacity: var(--finale-kicker-opacity);
+  transform: translate3d(
+    0,
+    calc(max(0, var(--finale-p) - 0.14) * -36px),
+    0
+  );
+  will-change: opacity, transform;
+}
+
+.cosmic-finale-headline-mist {
+  opacity: calc(0.28 * (1 - var(--finale-reveal)));
+  filter: blur(calc((1 - var(--finale-reveal)) * 2px));
+  transform: scale(calc(0.97 + var(--finale-reveal) * 0.03));
+  will-change: opacity, filter, transform;
+}
+
+.cosmic-finale-headline-lit {
+  opacity: calc(var(--finale-reveal) * (1 - var(--finale-exit)));
+  filter: blur(calc((1 - var(--finale-reveal) + var(--finale-exit) * 1.5) * 2px));
+  transform: translate3d(0, calc(var(--finale-exit) * -42px), 0)
+    scale(calc(0.97 + var(--finale-reveal) * 0.03 - var(--finale-exit) * 0.04));
+  text-shadow:
+    0 0 36px rgba(139, 133, 255, 0.56),
+    0 0 84px rgba(108, 99, 255, 0.34),
+    0 0 124px rgba(56, 189, 248, 0.18);
+  will-change: opacity, filter, transform;
+}
+
+/* Subtle starlight across the full-viewport night footer */
+.cosmic-footer-starfield {
+  opacity: 0.65;
+  background-image:
+    radial-gradient(1.3px 1.3px at 14% 16%, rgba(255, 255, 255, 0.72), transparent 70%),
+    radial-gradient(1.1px 1.1px at 29% 34%, rgba(196, 181, 253, 0.68), transparent 70%),
+    radial-gradient(1.4px 1.4px at 66% 12%, rgba(224, 242, 254, 0.68), transparent 70%),
+    radial-gradient(1.2px 1.2px at 84% 28%, rgba(165, 160, 255, 0.72), transparent 70%),
+    radial-gradient(1px 1px at 22% 54%, rgba(56, 189, 248, 0.6), transparent 70%),
+    radial-gradient(1.2px 1.2px at 78% 48%, rgba(255, 255, 255, 0.6), transparent 70%),
+    radial-gradient(1.1px 1.1px at 48% 22%, rgba(196, 181, 253, 0.55), transparent 70%);
+}
+
+/* Tall, Iconic Bottom Horizon Glow Rising Behind Giant BWAN CLUB Wordmark */
+.cosmic-footer-bottom-glow {
+  background:
+    radial-gradient(
+      ellipse 88% 92% at 50% 102%,
+      rgba(108, 99, 255, 0.64) 0%,
+      rgba(139, 133, 255, 0.38) 32%,
+      rgba(56, 189, 248, 0.24) 56%,
+      rgba(6, 7, 17, 0) 84%
+    ),
+    radial-gradient(
+      ellipse 56% 64% at 50% 100%,
+      rgba(196, 181, 253, 0.44) 0%,
+      rgba(108, 99, 255, 0.26) 44%,
+      rgba(6, 7, 17, 0) 78%
+    );
+}
+
+.cosmic-footer-wordmark {
+  text-shadow:
+    0 0 42px rgba(139, 133, 255, 0.42),
+    0 8px 68px rgba(108, 99, 255, 0.48),
+    0 18px 96px rgba(56, 189, 248, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmic-finale-stage {
+    --finale-p: 1 !important;
+    height: auto !important;
+  }
+
+  .cosmic-finale-stage-sticky {
+    position: relative !important;
+    height: 70vh !important;
+    min-height: 460px !important;
+  }
+
+  .cosmic-finale-kicker {
+    opacity: 0.78 !important;
+    color: rgba(196, 181, 253, 0.82) !important;
+    transform: none !important;
+  }
+
+  .cosmic-finale-headline-mist {
+    opacity: 0 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .cosmic-finale-headline-lit {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
 }

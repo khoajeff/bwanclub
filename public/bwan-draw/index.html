@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BWAN Draw - Vẽ Cấu Trúc Hóa Học</title>
+<meta name="description" content="Không gian vẽ cấu trúc Hóa học và soạn thảo tài liệu trực tuyến của BWAN CLUB.">
+<meta property="og:title" content="BWAN Draw - BWAN CLUB">
+<meta property="og:description" content="Không gian vẽ cấu trúc Hóa học và soạn thảo tài liệu trực tuyến của BWAN CLUB.">
+<link rel="icon" type="image/png" href="./favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/main-BgVLvfdQ.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="./assets/vendor-openchemlib-BrhXkW6H.js">
+  <link rel="modulepreload" crossorigin href="./assets/sanitize-Ciecpw8w.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-Duyk66tU.css">
+</head>
+<body>
+<div id="root"></div>
+
+<div class="app-shell">
+  <!-- TOP RIBBON -->
+  <header class="top-ribbon">
+    <div class="brand-box" id="brand-home-btn" role="button" tabindex="0" title="Về trang chủ" aria-label="Về trang chủ" onclick="handleBrandHomeClick()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleBrandHomeClick();}">
+      <div class="brand-logo-wrap" id="brand-logo-box"></div>
+      <div class="brand-title">BWAN <span>Draw</span></div>
+    </div>
+
+    <div class="ribbon-scroll">
+      <!-- Nhóm 1: Hoàn tác → Làm lại → Sao chép → Dán → Xóa hết -->
+      <button class="r-btn" id="btn-undo" onclick="undoAction()" title="Hoàn tác (Ctrl+Z)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+      </button>
+      <button class="r-btn" id="btn-redo" onclick="redoAction()" title="Làm lại (Ctrl+Y)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+      </button>
+      <button class="r-btn" id="btn-copy" onclick="copySelection()" title="Sao chép (Ctrl+C)" aria-label="Sao chép (Ctrl+C)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+      <button class="r-btn" id="btn-paste" onclick="pasteSelection()" title="Dán (Ctrl+V)" aria-label="Dán (Ctrl+V)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+      </button>
+      <button class="r-btn" id="btn-clear" onclick="clearCanvas()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        <span data-i18n="clear">Xóa hết</span>
+      </button>
+
+      <div class="ribbon-sep"></div>
+
+      <!-- Nhóm 2: Ô tìm kiếm → Thư viện & Nhóm chức -->
+      <div class="search-box">
+        <input type="text" id="chem-search-inp" class="search-input" placeholder="Tìm chất / nhóm chức..." autocomplete="off">
+        <button class="search-go" id="btn-search-go" onclick="executeSearchInput()" title="Tìm kiếm">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+      </div>
+      <button class="r-btn" id="btn-library" onclick="openLibraryModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span data-i18n="library">Thư viện & Nhóm chức</span>
+      </button>
+
+      <div class="ribbon-sep"></div>
+
+      <!-- Nhóm 3: Hoàn thiện chất → Chuyển 2D → 3D → Lật ghế -->
+      <button class="r-btn primary" id="btn-clean2d" onclick="runClean2D()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+        <span data-i18n="clean2d">Hoàn thiện chất</span>
+      </button>
+      <button class="r-btn" id="btn-3d" onclick="toggleBwan3DWidget()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/></svg>
+        <span data-i18n="mode3d">Chuyển 2D → 3D</span>
+      </button>
+      <button class="r-btn" id="btn-3d-orbit" onclick="toggle3DMode()" title="Xoay nhanh 3D ngay trên khung vẽ 2D">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.8"/><path d="M12 3v18"/></svg>
+        <span data-i18n="orbit3d">Xoay 3D</span>
+      </button>
+      <button class="r-btn" id="btn-chairflip" onclick="runChairFlip()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 15l5-6 8 3 5-6"/><path d="M17 18l4-4-4-4"/></svg>
+        <span data-i18n="chairFlip">Lật ghế</span>
+      </button>
+
+      <div class="ribbon-sep"></div>
+
+      <!-- Nhóm 4: Phổ → Bảng tính mol -->
+      <button class="r-btn" id="btn-spectrum" onclick="openSpectrumModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 20h18"/><path d="M6 20v-6"/><path d="M10 20V8"/><path d="M14 20v-9"/><path d="M18 20V5"/></svg>
+        <span data-i18n="spectrum">Phổ</span>
+      </button>
+      <button class="r-btn" id="btn-stoich" onclick="openStoichModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 10v10"/><path d="M15 10v10"/></svg>
+        <span data-i18n="stoich">Bảng tính mol</span>
+      </button>
+
+      <div class="ribbon-sep"></div>
+
+      <!-- Nhóm 5: Xuất ảnh → SMILES / MOL / CDXML → Tự căn góc / Auto-Correct -->
+      <button class="r-btn" id="btn-export-img" onclick="openExportImageModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span data-i18n="exportImg">Xuất ảnh</span>
+      </button>
+      <button class="r-btn" id="btn-io" onclick="openIOModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>SMILES / MOL / CDXML</span>
+      </button>
+      <button class="r-btn" id="btn-autocorrect" onclick="toggleAutoCorrect()">
+        <span id="lbl-autocorrect">Tự căn góc: BẬT</span>
+      </button>
+    </div>
+
+    <button class="r-btn ribbon-expand-btn" id="btn-ribbon-expand" onclick="toggleRibbonExpand()" title="Mở rộng thanh công cụ" aria-label="Mở rộng thanh công cụ" aria-expanded="false" style="display:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+    </button>
+
+    <div class="right-controls">
+      <button class="r-btn" id="btn-zoom-fit" onclick="handleZoomButton()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
+        <span id="zoom-pct-lbl">100%</span>
+      </button>
+      <button class="r-btn" id="btn-lang" onclick="toggleLanguage()">VI</button>
+      <button class="r-btn" id="btn-theme" onclick="toggleTheme()">
+        <span id="theme-icon-wrap"></span>
+        <span id="theme-txt-lbl">Sáng</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="search-ac-list" class="autocomplete-list"></div>
+  <div id="toast-banner" class="toast-banner"></div>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <aside class="left-dock" id="left-dock" data-cols="2"></aside>
+    <div id="dock-splitter" class="dock-splitter" role="separator" aria-orientation="vertical" title="Kéo để chỉnh độ rộng thanh công cụ"></div>
+
+    <main class="canvas-stage" id="canvas-stage">
+
+      <!-- Word-Style Text Formatting Bar (shows when tool 'A' is active) -->
+      <div id="text-format-bar" class="text-format-bar" role="toolbar" aria-label="Text Formatting" onpointerdown="event.stopPropagation()">
+        <button type="button" class="tf-btn" id="tf-bold" style="font-weight:800;" title="Bold (In đậm)" onmousedown="event.preventDefault()" onclick="toggleTextFormat('bold')">B</button>
+        <button type="button" class="tf-btn" id="tf-italic" style="font-style:italic;font-family:Georgia,serif;" title="Italic (In nghiêng)" onmousedown="event.preventDefault()" onclick="toggleTextFormat('italic')">I</button>
+        <button type="button" class="tf-btn" id="tf-underline" style="text-decoration:underline;" title="Underline (Gạch chân)" onmousedown="event.preventDefault()" onclick="toggleTextFormat('underline')">U</button>
+        <div class="tf-sep"></div>
+        <div class="tf-swatches" id="tf-swatches">
+          <button type="button" class="tf-swatch active" data-color="" title="Mặc định (Đen / Trắng)" style="background:linear-gradient(135deg,#111322 50%,#ffffff 50%);" onmousedown="event.preventDefault()" onclick="setTextColor('')"></button>
+          <button type="button" class="tf-swatch" data-color="#6c63ff" title="Tím (#6c63ff)" style="background:#6c63ff;" onmousedown="event.preventDefault()" onclick="setTextColor('#6c63ff')"></button>
+          <button type="button" class="tf-swatch" data-color="#dc2626" title="Đỏ" style="background:#dc2626;" onmousedown="event.preventDefault()" onclick="setTextColor('#dc2626')"></button>
+          <button type="button" class="tf-swatch" data-color="#2563eb" title="Xanh dương" style="background:#2563eb;" onmousedown="event.preventDefault()" onclick="setTextColor('#2563eb')"></button>
+          <button type="button" class="tf-swatch" data-color="#16a34a" title="Xanh lá" style="background:#16a34a;" onmousedown="event.preventDefault()" onclick="setTextColor('#16a34a')"></button>
+        </div>
+        <input type="color" id="tf-color-picker" class="tf-color-inp" value="#111322" title="Chọn màu chữ tùy chỉnh" onfocus="state.formatBarBusy=true" onblur="state.formatBarBusy=false;refocusCanvasTextInput()" oninput="setTextColor(this.value, false)" onchange="setTextColor(this.value, true)">
+        <div class="tf-sep"></div>
+        <select id="tf-font-size" class="tf-size-sel" title="Cỡ chữ (px)" onfocus="state.formatBarBusy=true" onblur="state.formatBarBusy=false;refocusCanvasTextInput()" onchange="setTextFontSize(parseInt(this.value,10))">
+          <option value="11">11 px</option>
+          <option value="12">12 px</option>
+          <option value="14" selected>14 px</option>
+          <option value="16">16 px</option>
+          <option value="18">18 px</option>
+          <option value="22">22 px</option>
+          <option value="26">26 px</option>
+        </select>
+      </div>
+
+      <!-- Fischer Projection Chiral Centers Selector (shows when tool 'proj-fischer' is active) -->
+      <div id="fischer-options-bar" class="fischer-options-bar" role="toolbar" aria-label="Fischer Projection Length" onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()">
+        <span class="fischer-lbl">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="var(--brand)" stroke-width="2.2"><line x1="12" y1="3" x2="12" y2="21"/><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
+          <span data-i18n="fischerLabel">Chiếu Fischer (gạch ngang):</span>
+        </span>
+        <div class="fischer-btn-group">
+          <button type="button" class="fischer-n-btn" data-fischer-n="2" onclick="setFischerCrosses(2)">2</button>
+          <button type="button" class="fischer-n-btn" data-fischer-n="3" onclick="setFischerCrosses(3)">3</button>
+          <button type="button" class="fischer-n-btn active" data-fischer-n="4" onclick="setFischerCrosses(4)">4</button>
+          <button type="button" class="fischer-n-btn" data-fischer-n="5" onclick="setFischerCrosses(5)">5</button>
+          <button type="button" class="fischer-n-btn" data-fischer-n="6" onclick="setFischerCrosses(6)">6</button>
+        </div>
+        <span id="fischer-spine-badge" class="fischer-spine-badge">6C</span>
+      </div>
+
+      <!-- More Chemical Templates Floating Popover Grid (next to left dock) -->
+      <div id="more-templates-popover" class="more-templates-popover" role="dialog" aria-label="More Chemical Templates" onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()">
+        <div class="mtp-head">
+          <div class="mtp-title">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="var(--brand)" stroke-width="2.1"><polygon points="7,6 12,8.8 12,15.2 7,18 2,15.2 2,8.8"/><polygon points="17,6 22,8.8 22,15.2 17,18 12,15.2 12,8.8"/></svg>
+            <span id="mtp-title-txt" data-i18n="moreTplTitle">Kho cấu trúc vẽ sẵn</span>
+            <span id="mtp-count-badge" class="mtp-count-badge">66</span>
+          </div>
+          <button type="button" class="close-btn" onclick="closeMoreTemplatesPopover()" aria-label="Close">&times;</button>
+        </div>
+        <div class="mtp-controls">
+          <div class="mtp-search-wrap">
+            <span class="mtp-search-icon">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            </span>
+            <input type="text" id="mtp-search-inp" class="mtp-search-input" placeholder="Lọc nhanh (VD: pyridine, crown, steroid...)" autocomplete="off" oninput="setMoreTemplatesQuery(this.value)">
+            <button type="button" id="mtp-search-clear" class="mtp-search-clear" onclick="setMoreTemplatesQuery('')" title="Clear">&times;</button>
+          </div>
+          <div id="mtp-tabs" class="mtp-tabs"></div>
+        </div>
+        <div id="mtp-body" class="mtp-body"></div>
+      </div>
+
+      <!-- Subtle Empty-Canvas Welcome Overlay (auto-hides on first draw/paste) -->
+      <div id="canvas-welcome-overlay" class="canvas-welcome-overlay" aria-hidden="true">
+        <div class="cwo-title">BWAN <span>Draw</span></div>
+        <div id="cwo-subtitle" class="cwo-subtitle" data-i18n="welcomeSubtitle">Không gian vẽ cấu trúc Hóa học &amp; soạn thảo tài liệu của BWAN CLUB</div>
+      </div>
+
+      <!-- Floating Compact Opacity Bar for Selected Reference Image -->
+      <div id="img-opacity-bar" class="img-opacity-bar" role="toolbar" aria-label="Image Opacity" onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()">
+        <span class="img-op-lbl">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--brand)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span data-i18n="imgOpacityLabel">Độ mờ:</span>
+        </span>
+        <button type="button" class="img-op-btn" data-opacity="0.3" onclick="setSelectedImageOpacity(0.3)">30%</button>
+        <button type="button" class="img-op-btn" data-opacity="0.6" onclick="setSelectedImageOpacity(0.6)">60%</button>
+        <button type="button" class="img-op-btn active" data-opacity="1" onclick="setSelectedImageOpacity(1)">100%</button>
+        <button type="button" class="img-op-del" onclick="deleteSelectedImages()" title="Xóa ảnh (Delete)" aria-label="Delete image">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Direct On-Canvas Transparent Dashed-Border Text Editor -->
+      <div id="canvas-text-box" class="canvas-text-box" onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()">
+        <input type="text" id="canvas-text-inp" class="canvas-text-inp" autocomplete="off" spellcheck="false" placeholder="..." oninput="autoSizeCanvasTextInput()" onkeydown="handleCanvasTextKeydown(event)" onblur="handleCanvasTextBlur()">
+      </div>
+
+      <!-- Inline Superatom Editor (for clicking atoms) -->
+      <div id="inline-editor" class="inline-editor">
+        <input type="text" id="inline-editor-inp" placeholder="VD: COOH, NO2, Boc, Ph..." onkeydown="if(event.key==='Enter'){event.preventDefault();commitInlineEditor();}else if(event.key==='Escape'){hideInlineEditor();}">
+        <button class="r-btn primary" onclick="commitInlineEditor()">OK</button>
+        <button class="r-btn" id="btn-expand-super" onclick="expandCurrentSuperatom()" title="Bung nhóm chức thành cấu trúc đầy đủ">Bung</button>
+      </div>
+
+      <!-- Compact Inline Atom Label Editor (Double-click on any atom vertex) -->
+      <input type="text" id="atom-inline-editor" class="atom-inline-editor" autocomplete="off" spellcheck="false"
+        onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()"
+        oninput="autoSizeAtomInlineEditor()" onkeydown="handleAtomInlineKeydown(event)" onblur="handleAtomInlineBlur()" />
+
+      <svg id="chem-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="a4-grid-pattern" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="var(--grid-col)" stroke-width="1"/>
+          </pattern>
+          <filter id="a4-paper-shadow" x="-10%" y="-10%" width="125%" height="125%">
+            <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.14"/>
+          </filter>
+          <filter id="a4-paper-shadow-dark" x="-10%" y="-10%" width="125%" height="125%">
+            <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#000000" flood-opacity="0.55"/>
+          </filter>
+        </defs>
+        <g id="viewport-g">
+          <g id="layer-backdrop"></g>
+          <g id="layer-images"></g>
+          <g id="layer-select"></g>
+          <g id="layer-orbitals"></g>
+          <g id="layer-bonds"></g>
+          <g id="layer-arrows"></g>
+          <g id="layer-atoms"></g>
+          <g id="layer-texts"></g>
+          <g id="layer-preview"></g>
+        </g>
+      </svg>
+
+      <!-- SMART FLOATING MAGNIFYING GLASS POPOVER & SPEED DIAL FAB (BOTTOM-RIGHT) -->
+      <div id="lookup-popover" class="lookup-popover" role="dialog" aria-label="Tra cứu & Tìm kiếm cấu trúc">
+        <div class="lp-head">
+          <div class="lp-title">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="var(--brand)" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <span id="lp-title-txt">Tra cứu & Tìm kiếm</span>
+            <span id="lp-mode-badge" class="lp-badge">PubChem</span>
+          </div>
+          <button type="button" class="close-btn" onclick="closeLookupPopover()" aria-label="Close">&times;</button>
+        </div>
+        <div id="lp-body" class="lp-body"></div>
+      </div>
+
+      <div id="fab-stack-wrap" class="fab-stack-wrap" onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()">
+        <button type="button" id="lookup-fab" class="lookup-fab" onclick="toggleLookupPopover()" title="Tra cứu PubChem / ChEMBL / NCI hoặc Tìm & Dán cấu trúc" aria-label="Tra cứu cấu trúc (Kính lúp)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+
+        <button type="button" class="fab-up-hint" id="fab-dial-toggle" title="Grid / A4" aria-label="Toggle Canvas Backdrop Menu">
+          <svg viewBox="0 0 16 10" width="14" height="9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5L8 2.5L13.5 7.5"/></svg>
+        </button>
+
+        <div class="fab-dial-menu" id="fab-dial-menu" role="group" aria-label="Quản lý khung nền & giấy A4">
+          <!-- Nút 1 (dưới cùng trong nhóm xổ lên): Bật / Tắt khung lưới nền -->
+          <button type="button" id="fab-btn-grid" class="fab-mini-btn active" onclick="toggleCanvasGrid()" aria-label="Bật / Tắt khung lưới nền">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+            </svg>
+            <span class="fab-tip" data-i18n="fabGridTip">Bật / Tắt khung lưới nền</span>
+          </button>
+
+          <!-- Nút 2 (giữa): Chia khung nền giảng dạy -->
+          <button type="button" id="fab-btn-dividers" class="fab-mini-btn" onclick="togglePageDividers()" aria-label="Chia khung trang giảng dạy">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <path d="M12 4v16" stroke-width="2.3"/>
+              <path d="M3 12h18" stroke-width="2.3"/>
+            </svg>
+            <span class="fab-tip" data-i18n="fabDividersTip">Chia khung trang giảng dạy</span>
+          </button>
+
+          <!-- Nút 3 (trên cùng): Chuyển đổi bản giấy A4 -->
+          <button type="button" id="fab-btn-a4" class="fab-mini-btn" onclick="toggleA4Mode()" aria-label="Chuyển đổi bản giấy A4">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2.5h8.5L19 7v14.5H6z"/>
+              <path d="M14.5 2.5V7H19"/>
+              <text x="12.2" y="16.2" text-anchor="middle" fill="currentColor" stroke="none" font-family="Inter, Arial, sans-serif" font-size="7.6" font-weight="800">A4</text>
+            </svg>
+            <span class="fab-tip" data-i18n="fabA4Tip">Chế độ bản giấy A4</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- DEDICATED VERTICAL SCROLLBAR FOR A4 PAPER MODE -->
+      <div id="a4-vscroll" class="a4-vscroll" role="scrollbar" aria-orientation="vertical" aria-label="Cuộn dọc trang A4">
+        <div id="a4-vscroll-thumb" class="a4-vscroll-thumb"></div>
+      </div>
+
+      <!-- SUBTLE '-' & '+' BUTTONS BELOW LAST A4 PAGE (NEVER INCLUDED IN IMAGE EXPORT) -->
+      <button type="button" id="btn-a4-remove-page" class="a4-add-page-btn" onclick="removeA4Page()" title="Xóa trang A4 cuối (khi trống)" aria-label="Xóa trang A4 cuối" style="display:none;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <path d="M5 12h14"/>
+        </svg>
+      </button>
+      <button type="button" id="btn-a4-add-page" class="a4-add-page-btn" onclick="addA4Page()" title="Thêm trang A4" aria-label="Thêm trang A4">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+    </main>
+  </div>
+
+  <!-- STATUS BAR -->
+  <footer class="status-bar">
+    <div class="status-metrics">
+      <span class="metric-chip"><span data-i18n="formula">Công thức</span>: <strong id="st-formula">-</strong></span>
+      <span class="metric-chip">MW: <strong id="st-mw">-</strong></span>
+      <span class="metric-chip">Exact Mass: <strong id="st-exact">-</strong></span>
+      <span class="metric-chip">LogP: <strong id="st-logp">-</strong></span>
+      <span class="metric-chip">IUPAC: <strong id="st-iupac" class="iupac-badge">-</strong></span>
+    </div>
+    <div class="bwan-social-wrap" id="bwan-social-wrap">
+      <div class="metric-chip" id="st-hint" tabindex="0">BWAN CLUB</div>
+      <div class="bwan-social-inline" id="bwan-social-inline" role="menu" aria-label="BWAN CLUB Social Media">
+        <button type="button" class="bwan-social-btn social-fb" data-social="facebook" role="menuitem" title="Facebook" aria-label="Facebook" onclick="handleSocialLinkClick('facebook', event)">
+          <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="currentColor" aria-hidden="true">
+            <path d="M14.2 21v-8.2h2.75l.42-3.2H14.2V7.56c0-.93.26-1.56 1.59-1.56h1.7V3.14c-.3-.04-1.31-.14-2.49-.14-2.46 0-4.15 1.5-4.15 4.26v2.34H8.06v3.2h2.79V21h3.35z"/>
+          </svg>
+        </button>
+        <button type="button" class="bwan-social-btn social-ig" data-social="instagram" role="menuitem" title="Instagram" aria-label="Instagram" onclick="handleSocialLinkClick('instagram', event)">
+          <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+        <button type="button" class="bwan-social-btn social-tt" data-social="tiktok" role="menuitem" title="TikTok" aria-label="TikTok" onclick="handleSocialLinkClick('tiktok', event)">
+          <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="currentColor" aria-hidden="true">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V8.96a6.33 6.33 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.73a8.19 8.19 0 0 0 4.76 1.52V6.81a4.84 4.84 0 0 1-1-.12z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+      <!-- MODAL: PERIODIC TABLE -->
+<div class="modal-backdrop" id="modal-periodic">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span data-i18n="periodicTitle">Bảng Tuần Hoàn Các Nguyên Tố Hóa Học</span>
+      <button class="close-btn" onclick="closeModal('modal-periodic')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="pt-scroll-wrap">
+        <div class="pt-grid" id="pt-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SPECTRUM (1H NMR, 13C NMR, Mass Spec) -->
+<div class="modal-backdrop" id="modal-spectrum">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span data-i18n="spectrumTitle">Dự Đoán Phổ (1H NMR • 13C NMR • Mass Spectrometry)</span>
+      <button class="close-btn" onclick="closeModal('modal-spectrum')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="spec-tabs">
+        <button class="r-btn active" id="tab-1h" onclick="switchSpecTab('1H')">1H NMR (400 MHz)</button>
+        <button class="r-btn" id="tab-13c" onclick="switchSpecTab('13C')">13C NMR (100 MHz)</button>
+        <button class="r-btn" id="tab-ms" onclick="switchSpecTab('MS')">Mass Spec (EI-MS)</button>
+      </div>
+      <svg id="spec-svg" class="spec-svg-box" viewBox="0 0 760 260"></svg>
+      <div id="spec-peaks-list" style="margin-top:10px;font-size:12px;line-height:1.6;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: STOICHIOMETRY CALCULATOR -->
+<div class="modal-backdrop" id="modal-stoich">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span data-i18n="stoichTitle">Bảng Tính Mol & Hiệu Suất Phản Ứng (Stoichiometry Grid)</span>
+      <button class="close-btn" onclick="closeModal('modal-stoich')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;" data-i18n="stoichDesc">
+        Nhập Khối lượng (g), Số mol (mmol) hoặc Đương lượng (Eq) của bất kỳ chất nào để tự động tính toán toàn bộ phương trình phản ứng:
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="stoich-table">
+          <thead>
+            <tr>
+              <th data-i18n="stoichRole">Vai trò</th>
+              <th data-i18n="stoichFormula">Công thức</th>
+              <th>MW (g/mol)</th>
+              <th data-i18n="stoichEq">Đương lượng (Eq)</th>
+              <th data-i18n="stoichMass">Khối lượng (g)</th>
+              <th data-i18n="stoichMmol">Số mol (mmol)</th>
+              <th data-i18n="stoichVol">Thể tích (mL @ 1M)</th>
+              <th data-i18n="stoichActual">Thực tế (g) / Hiệu suất (%)</th>
+            </tr>
+          </thead>
+          <tbody id="stoich-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LIBRARY & SUPERATOMS -->
+<div class="modal-backdrop" id="modal-library">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span data-i18n="libTitle">Đại Thư Viện 150+ Hợp Chất & Nhóm Chức Viết Tắt (Superatoms)</span>
+      <button class="close-btn" onclick="closeModal('modal-library')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:12px;">
+        <div style="font-weight:700;margin-bottom:6px;color:var(--brand);" data-i18n="libSuperatomHead">Nhóm Chức Viết Tắt (Superatoms - Bấm để chọn rồi click vào nguyên tử trên khung vẽ, hoặc bấm "Bung")</div>
+        <div id="superatom-chips" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+      </div>
+      <div style="font-weight:700;margin-bottom:6px;color:var(--brand);" data-i18n="libCompoundHead">Thư Viện Hợp Chất Chuẩn (Dược phẩm, Amino Acid, Dung môi, Dị vòng, Thuốc thử)</div>
+      <input type="text" id="lib-filter-inp" class="search-input" style="width:100%;margin-bottom:8px;" placeholder="Lọc nhanh trong 150+ hợp chất..." data-i18n-placeholder="libSearchPlaceholder" oninput="renderLibraryGrid(this.value)">
+      <div id="lib-compounds-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SMILES / MOL V3000 / CDXML IO -->
+<div class="modal-backdrop" id="modal-io">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span data-i18n="ioModalTitle">Nhập / Xuất SMILES • MDL MOL V2000/V3000 • ChemDraw CDXML</span>
+      <button class="close-btn" onclick="closeModal('modal-io')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+        <input type="text" id="io-smiles-inp" class="search-input" style="flex:1;min-width:220px;" placeholder="Dán chuỗi SMILES hoặc tên IUPAC..." data-i18n-placeholder="ioSmilesPlaceholder" onkeydown="if(event.key==='Enter'){event.preventDefault();importFromSmilesInput();}">
+        <button class="r-btn primary" onclick="importFromSmilesInput()" data-i18n="ioImportBtn">Nạp SMILES</button>
+        <button class="r-btn" onclick="exportToMolFile()" data-i18n="ioExportV2000">Xuất MOL V2000</button>
+        <button class="r-btn" onclick="exportToMolV3000()" data-i18n="ioExportV3000">Xuất MOL V3000</button>
+        <button class="r-btn" onclick="exportToCDXML()" data-i18n="ioExportCDXML">Xuất CDXML</button>
+      </div>
+      <textarea id="io-textarea" style="width:100%;height:260px;padding:10px;font-family:monospace;font-size:11.5px;border:1px solid var(--border-col);border-radius:6px;background:var(--bg-app);color:var(--text-main);"></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap;">
+        <button type="button" class="r-btn" id="btn-io-copy" onclick="copyIoOutput()" data-i18n="ioCopyBtn">Sao chép</button>
+        <button type="button" class="r-btn primary" id="btn-io-download" onclick="downloadIoOutput()" data-i18n="ioDownloadBtn">Tải xuống (.mol / .cdxml)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EXPORT IMAGE (PNG 2x RETINA / SVG) -->
+<div class="modal-backdrop" id="modal-export-img">
+  <div class="modal-card" style="width:min(620px,94vw);">
+    <div class="modal-head">
+      <span data-i18n="exportImgTitle">Xuất ảnh &amp; Tài liệu (PNG 2x / SVG / PDF)</span>
+      <button class="close-btn" onclick="closeModal('modal-export-img')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="export-preview-box" id="export-preview-box"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <label style="font-size:12px;font-weight:600;color:var(--text-muted);" data-i18n="exportBgLabel">Nền ảnh:</label>
+          <select id="export-bg-sel" class="tf-size-sel" onchange="refreshExportImagePreview()">
+            <option value="#ffffff" data-i18n="exportBgWhite">Nền trắng (32px lề)</option>
+            <option value="transparent" data-i18n="exportBgTrans">Trong suốt (Nét đen — Word/Slide sáng)</option>
+            <option value="transparent-light" data-i18n="exportBgTransLight">Trong suốt (Nét trắng — Slide tối)</option>
+            <option value="#0e101c" data-i18n="exportBgDark">Nền tối (Dark Mode)</option>
+          </select>
+        </div>
+        <span id="export-dim-info" style="font-size:11.5px;font-weight:600;color:var(--text-muted);"></span>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button class="r-btn" id="btn-download-svg" onclick="downloadExportSVG()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="downloadSvg">Tải SVG (Vector)</span>
+        </button>
+        <button class="r-btn" id="btn-download-png" onclick="downloadExportPNG()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span data-i18n="downloadPng">Tải PNG (2x Retina)</span>
+        </button>
+        <button class="r-btn primary" id="btn-download-pdf" onclick="downloadExportPDF()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <span data-i18n="downloadPdf">Tải PDF (In / Tài liệu)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BWAN 3D FLOATING STUDIO WIDGET ==================== -->
+<div id="bwan-3d-widget" aria-hidden="true">
+  <!-- Tay cầm co giãn 8 hướng -->
+  <div class="bwan-3d-rz bwan-3d-rz-n"  data-dir="n"></div>
+  <div class="bwan-3d-rz bwan-3d-rz-s"  data-dir="s"></div>
+  <div class="bwan-3d-rz bwan-3d-rz-w"  data-dir="w"></div>
+  <div class="bwan-3d-rz bwan-3d-rz-e"  data-dir="e"></div>
+  <div class="bwan-3d-rz bwan-3d-rz-nw" data-dir="nw" title="Kéo để chỉnh kích thước"></div>
+  <div class="bwan-3d-rz bwan-3d-rz-ne" data-dir="ne"></div>
+  <div class="bwan-3d-rz bwan-3d-rz-sw" data-dir="sw"></div>
+  <div class="bwan-3d-rz bwan-3d-rz-se" data-dir="se" title="Kéo để chỉnh kích thước"></div>
+
+  <div class="bwan-3d-header" id="bwan-3d-drag-handle">
+    <div class="bwan-3d-title">
+      <span class="bwan-3d-dot"></span>
+      <span>BWAN 3D Studio</span>
+      <span class="bwan-3d-formula" id="bwan-3d-formula" style="display:none;"></span>
+    </div>
+    <div class="bwan-3d-actions">
+      <button type="button" class="bwan-3d-btn" id="bwan-3d-sync" title="Đồng bộ phân tử đang khoanh vùng">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </button>
+      <button type="button" class="bwan-3d-btn" id="bwan-3d-expand" title="Mở toàn màn hình (tab mới)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+      </button>
+      <button type="button" class="bwan-3d-btn close" id="bwan-3d-close" title="Đóng cửa sổ 3D">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="bwan-3d-body">
+    <div id="bwan-3d-loader">
+      <div class="bwan-3d-spinner"></div>
+    </div>
+    <iframe id="bwan-3d-iframe" title="BWAN 3D Molecular Studio" allow="fullscreen"></iframe>
+  </div>
+</div>
+
+</body>
+</html>

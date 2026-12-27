@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Club Membership Registrations (Contains Student PII: Name, Email, Phone, Class)
+    // STRICTLY PRIVATE: No public read, update, or delete from client SDK.
+    // Writes happen exclusively via verified backend Admin SDK (/api/register).
+    match /club_registrations/{docId} {
+      allow read, write: if false;
+    }
+
+    // 2. Pending PayOS Donation Intents (Internal server state)
+    // STRICTLY PRIVATE: Managed exclusively by /api/payos-create and /api/payos-webhook.
+    match /donation_intents/{docId} {
+      allow read, write: if false;
+    }
+
+    // 3. Verified Public Top Donate Leaderboard (Sanitized, PayOS Webhook-Verified Only)
+    // PUBLIC READ ONLY: Browser can read sanitized leaderboard records;
+    // ALL create/update/delete operations from browsers are DENIED (server Admin SDK only).
+    match /public_donations/{docId} {
+      allow read: if true;
+      allow create, update, delete: if false;
+    }
+
+    // Default deny for any other collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -3,58 +3,86 @@ import {
   ClubProjectItem,
   ClubEventItem,
   BWAN_GEN6_ROADMAP,
-  parseAndSyncClubProject,
 } from '../utils/chemistryEngine';
 import {
   Calendar,
   MapPin,
-  Sparkles,
-  UploadCloud,
-  CheckCircle,
-  FolderGit2,
+  ArrowRight,
   ArrowUpRight,
-  Clock,
-  FlaskConical,
-  Tent,
-  Users,
-  Globe,
-  Wallet,
-  Link2,
-  Check,
-  Maximize2,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { AppLanguage } from './Navbar';
+import { Spotlight } from './core/spotlight';
 
 interface CategorySyncHubSectionProps {
   projects: ClubProjectItem[];
   events: ClubEventItem[];
-  onAddProject: (newProj: ClubProjectItem) => void;
+  onAddProject?: (newProj: ClubProjectItem) => void;
   onOpenJoinModal: (defaultTopic?: string) => void;
   onOpenProjectExperience?: (slug: string) => void;
   lang: AppLanguage;
   sectionMode?: 'projects' | 'events' | 'all';
 }
 
-const SAMPLE_SYNC_JSON = JSON.stringify(
-  {
-    title: 'Triển Lãm Nhiếp Ảnh Vi Tinh Thể Hóa học (Micro-Crystal Art)',
-    category: 'su-kien',
-    code: 'BWAN-EVT-05',
-    semester: 'Gen 6 · 2026–2027',
-    highlightMetric: '30 tác phẩm kính hiển vi phân cực',
-    chemicalTheme: 'AgNO₃ + Cu → Tinh thể Bạc nhánh dương xỉ',
-    summary:
-      'Ghi lại quá trình hình thành mạng tinh thể kim loại và muối vô cơ dưới kính hiển vi quang học độ phóng đại 400x do chính thành viên BWAN CLUB thực hiện.',
-  },
-  null,
-  2
+interface ElementBadgeMeta {
+  symbol: string;
+  number: string;
+}
+
+const FLAGSHIP_SLUGS = [
+  'giai-ma-18-nguyen-to-nhan-cach',
+  '3d-molecular-studio',
+  'bwan-draw',
+] as const;
+
+function getProjectElementBadge(slug: string, index: number): ElementBadgeMeta {
+  switch (slug) {
+    case 'giai-ma-18-nguyen-to-nhan-cach':
+      return { symbol: 'Ne', number: '10' };
+    case '3d-molecular-studio':
+      return { symbol: 'C', number: '06' };
+    case 'bwan-draw':
+      return { symbol: 'B', number: '05' };
+    case 'chuoi-lab-tour-noi-bo-va-workshop-gen-6':
+      return { symbol: 'Mn', number: '25' };
+    case 'du-an-preorder-valentine-va-san-pham-hoa-hoc':
+      return { symbol: 'Cu', number: '29' };
+    default: {
+      const fallbacks: ElementBadgeMeta[] = [
+        { symbol: 'Fe', number: '26' },
+        { symbol: 'Pt', number: '78' },
+        { symbol: 'Au', number: '79' },
+      ];
+      return fallbacks[index % fallbacks.length];
+    }
+  }
+}
+
+const ElementSquareTile: React.FC<{
+  symbol: string;
+  number: string;
+  emphasis?: boolean;
+}> = ({ symbol, number, emphasis = false }) => (
+  <div
+    aria-hidden="true"
+    className={`w-12 h-12 rounded-xl border flex flex-col justify-between p-1.5 shrink-0 select-none transition-colors ${
+      emphasis
+        ? 'border-[#6C63FF]/35 bg-[#6C63FF]/[0.08] dark:bg-[#7C73FF]/18 dark:border-[#9A94FF]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+        : 'border-slate-200 dark:border-white/14 bg-white/80 dark:bg-white/[0.06] group-hover:border-[#6C63FF]/50 dark:group-hover:border-[#9A94FF]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]'
+    }`}
+  >
+    <span className="font-chem text-[10px] font-semibold leading-none self-end text-[#6C63FF] dark:text-[#8B85FF] tabular-nums">
+      {number}
+    </span>
+    <span className="font-chem text-[17px] font-bold leading-none text-[#11131D] dark:text-white">
+      {symbol}
+    </span>
+  </div>
 );
 
 export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
   projects,
   events,
-  onAddProject,
   onOpenJoinModal,
   onOpenProjectExperience,
   lang,
@@ -68,107 +96,80 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
     'all' | 'hk1-2026' | 'xuan-2027' | 'hk2-2027' | 'he-camp-2027'
   >('all');
 
-  const [customTitle, setCustomTitle] = useState('');
-  const [customCategory, setCustomCategory] = useState<
-    'du-an' | 'su-kien' | 'nghien-cuu' | 'ung-dung'
-  >('du-an');
-  const [payloadText, setPayloadText] = useState('');
-  const [syncError, setSyncError] = useState<string | null>(null);
-  const [syncSuccess, setSyncSuccess] = useState<string | null>(null);
-  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
-
-  const handleCopyProjectLink = (slug: string, customPath?: string) => {
-    const relativePath = customPath || `/du-an/${slug}`;
-    const fullUrl = `${window.location.origin}${relativePath}`;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(fullUrl).catch(() => {});
-    }
-    setCopiedSlug(slug);
-    window.setTimeout(() => {
-      setCopiedSlug((prev) => (prev === slug ? null : prev));
-    }, 2200);
-  };
-
   const filteredProjects =
     activeFilter === 'all'
       ? projects
       : projects.filter((p) => p.category === activeFilter);
+
+  const flagshipProjects = FLAGSHIP_SLUGS.map((slug) =>
+    filteredProjects.find((p) => p.slug === slug)
+  ).filter((p): p is ClubProjectItem => Boolean(p));
+
+  const editorialListProjects = filteredProjects.filter(
+    (p) => !(FLAGSHIP_SLUGS as readonly string[]).includes(p.slug)
+  );
 
   const filteredRoadmap =
     roadmapPhase === 'all'
       ? BWAN_GEN6_ROADMAP
       : BWAN_GEN6_ROADMAP.filter((m) => m.phase === roadmapPhase);
 
-  const handleSyncSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSyncError(null);
-    setSyncSuccess(null);
-
-    const validation = parseAndSyncClubProject(
-      payloadText,
-      customTitle,
-      customCategory
-    );
-    if (!validation.valid || !validation.item) {
-      setSyncError(
-        validation.error ||
-          (isEn ? 'Invalid category payload.' : 'Dữ liệu danh mục không hợp lệ.')
-      );
-      return;
-    }
-
-    onAddProject(validation.item);
-    setCustomTitle('');
-    setPayloadText('');
-    setSyncSuccess(
-      isEn
-        ? `Synchronized "${validation.item.title}" into the BWAN CLUB system!`
-        : `Đã đồng bộ danh mục "${validation.item.title}" vào hệ thống BWAN CLUB!`
-    );
-  };
-
   const showProjects = sectionMode === 'projects' || sectionMode === 'all';
   const showEvents = sectionMode === 'events' || sectionMode === 'all';
 
-  const getRoadmapItemBadge = (
+  const KEY_MILESTONE_MONTH_IDS = new Set([
+    'rm-2026-11',
+    'rm-2027-01',
+    'rm-2027-02',
+    'rm-2027-04',
+    'rm-2027-08',
+  ]);
+
+  const getRoadmapItemMeta = (
     type: 'meeting' | 'online' | 'lab' | 'fund' | 'event' | 'camp'
   ) => {
     switch (type) {
       case 'lab':
         return {
-          icon: <FlaskConical className="w-3.5 h-3.5 text-[#0284C7] dark:text-[#38BDF8]" />,
           tag: 'Lab & Workshop',
-          color: 'text-[#0284C7] dark:text-[#38BDF8] bg-[#E0F2FE] dark:bg-[#0284C7]/25',
+          dotColor: 'bg-[#6C63FF] dark:bg-[#8B85FF]',
+          badgeClass:
+            'bg-[#6C63FF]/10 text-[#6C63FF] border-[#6C63FF]/20 dark:bg-[#7C73FF]/15 dark:text-[#C4B5FD] dark:border-[#8B85FF]/30',
         };
       case 'camp':
         return {
-          icon: <Tent className="w-3.5 h-3.5 text-[#D97706] dark:text-[#FBBF24]" />,
           tag: 'BWAN CAMP',
-          color: 'text-[#D97706] dark:text-[#FBBF24] bg-[#FEF3C7] dark:bg-[#D97706]/25',
+          dotColor: 'bg-amber-500 dark:bg-amber-400',
+          badgeClass:
+            'bg-amber-500/10 text-amber-700 border-amber-500/20 dark:bg-amber-400/15 dark:text-amber-300 dark:border-amber-400/30',
         };
       case 'online':
         return {
-          icon: <Globe className="w-3.5 h-3.5 text-[#6C63FF] dark:text-[#A39DFF]" />,
           tag: 'Online & Media',
-          color: 'text-[#6C63FF] dark:text-[#A39DFF] bg-[#F1F0FF] dark:bg-[#6C63FF]/25',
+          dotColor: 'bg-sky-500 dark:bg-sky-400',
+          badgeClass:
+            'bg-sky-500/10 text-sky-700 border-sky-500/20 dark:bg-sky-400/15 dark:text-sky-300 dark:border-sky-400/30',
         };
       case 'fund':
         return {
-          icon: <Wallet className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#34D399]" />,
           tag: isEn ? 'Club Fund' : 'Quỹ CLB',
-          color: 'text-[#0D9488] dark:text-[#34D399] bg-[#CCFBF1] dark:bg-[#0D9488]/25',
+          dotColor: 'bg-emerald-500 dark:bg-emerald-400',
+          badgeClass:
+            'bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300 dark:border-emerald-400/30',
         };
       case 'meeting':
         return {
-          icon: <Users className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#C4B5FD]" />,
           tag: isEn ? 'Internal & Training' : 'Nội bộ & Training',
-          color: 'text-[#7C3AED] dark:text-[#C4B5FD] bg-[#EDE9FE] dark:bg-[#7C3AED]/25',
+          dotColor: 'bg-violet-500 dark:bg-violet-400',
+          badgeClass:
+            'bg-violet-500/10 text-violet-700 border-violet-500/20 dark:bg-violet-400/15 dark:text-violet-300 dark:border-violet-400/30',
         };
       default:
         return {
-          icon: <Sparkles className="w-3.5 h-3.5 text-[#E11D48] dark:text-[#FB7185]" />,
           tag: isEn ? 'Campaign & Event' : 'Chiến dịch & Sự kiện',
-          color: 'text-[#E11D48] dark:text-[#FB7185] bg-[#FFE4E6] dark:bg-[#E11D48]/25',
+          dotColor: 'bg-rose-500 dark:bg-rose-400',
+          badgeClass:
+            'bg-rose-500/10 text-rose-700 border-rose-500/20 dark:bg-rose-400/15 dark:text-rose-300 dark:border-rose-400/30',
         };
     }
   };
@@ -177,85 +178,761 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
     <>
       {/* SECTION: PROJECTS SHOWCASE */}
       {showProjects && (
+        <section id="du-an" className="pt-10 pb-16 lg:pt-12 lg:pb-20">
+          <div className="max-w-7xl mx-auto px-6 lg:px-10">
+            {/* Left-Aligned Category Filter Tabs */}
+            <div
+              role="group"
+              aria-label={
+                isEn ? 'Filter projects by category' : 'Lọc dự án theo danh mục'
+              }
+              className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-2xl bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] shadow-sm"
+            >
+              {[
+                { id: 'all', label: lang === 'vi' ? 'Tất cả' : 'All' },
+                {
+                  id: 'ung-dung',
+                  label: lang === 'vi' ? 'Ứng dụng số' : 'Digital App',
+                },
+                {
+                  id: 'du-an',
+                  label: lang === 'vi' ? 'Thực nghiệm' : 'Lab Project',
+                },
+                {
+                  id: 'nghien-cuu',
+                  label: lang === 'vi' ? 'Nghiên cứu' : 'Research',
+                },
+                {
+                  id: 'su-kien',
+                  label: lang === 'vi' ? 'Chiến dịch lớn' : 'Campaign',
+                },
+              ].map((tab) => {
+                const isSelected = activeFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() =>
+                      setActiveFilter(tab.id as typeof activeFilter)
+                    }
+                    className={`relative px-4 py-2 text-[13px] sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      isSelected
+                        ? 'text-white'
+                        : 'text-[#4B5063] dark:text-[#A6ADC4] hover:text-[#11131D] dark:hover:text-white'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="project-filter-pill"
+                        className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#6C63FF] to-[#7C73FF] shadow-[0_6px_18px_-4px_rgba(108,99,255,0.65)]"
+                        transition={{
+                          type: 'spring',
+                          stiffness: 380,
+                          damping: 30,
+                        }}
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Empty State */}
+            {filteredProjects.length === 0 && (
+              <div className="mt-10 p-8 rounded-2xl bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] shadow-sm text-left">
+                <p className="text-[15px] text-[#4B5063] dark:text-[#A6ADC4]">
+                  {isEn
+                    ? 'No projects in this category yet.'
+                    : 'Chưa có dự án nào thuộc danh mục này.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveFilter('all')}
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#6C63FF] dark:text-[#8B85FF] hover:underline cursor-pointer"
+                >
+                  <span>
+                    {isEn ? 'View all projects' : 'Xem tất cả dự án'}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
+            {/* TIER 1: 2 INTERACTIVE FLAGSHIP PROJECTS — 50/50 SPLIT COSMIC GLASS SHOWCASE PANELS */}
+            {flagshipProjects.length > 0 && (
+              <div className="mt-8 sm:mt-10 space-y-7">
+                {flagshipProjects.map((proj, idx) => {
+                  const is3DStudio = proj.slug === '3d-molecular-studio';
+                  const isBwanDraw = proj.slug === 'bwan-draw';
+                  const isReversed = idx % 2 === 1;
+                  const elementMeta = getProjectElementBadge(proj.slug, idx);
+                  const displayCategoryLabel =
+                    isEn && proj.categoryLabelEn
+                      ? proj.categoryLabelEn
+                      : proj.categoryLabel;
+                  const displaySemester =
+                    isEn && proj.semesterEn ? proj.semesterEn : proj.semester;
+                  const displayTheme =
+                    isEn && proj.chemicalThemeEn
+                      ? proj.chemicalThemeEn
+                      : proj.chemicalTheme;
+                  const fullscreenHref = is3DStudio
+                    ? '/3d-molecular-studio.html'
+                    : isBwanDraw
+                    ? '/bwan-draw/index.html'
+                    : '/18-nguyen-to-nhan-cach.html';
+
+                  return (
+                    <motion.article
+                      key={proj.id}
+                      data-testid={
+                        is3DStudio
+                          ? 'spotlight-3d-molecular-studio'
+                          : isBwanDraw
+                          ? 'spotlight-bwan-draw'
+                          : 'spotlight-18-elements'
+                      }
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                      className="relative overflow-hidden rounded-3xl p-6 lg:p-8 bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] hover:border-[#6C63FF]/40 dark:hover:border-[#8B85FF]/40 shadow-sm dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.82)] transition-all duration-300 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-center"
+                    >
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#6C63FF]/35 dark:via-[#8B85FF]/60 to-transparent"
+                      />
+                      <Spotlight
+                        size={180}
+                        className="from-indigo-500/10 via-sky-400/6 to-transparent dark:from-indigo-400/12 dark:via-violet-400/8 dark:to-transparent blur-2xl"
+                      />
+                      {/* Text Column (50%) — Left for Project 1, Right for Project 2 */}
+                      <div
+                        className={`relative z-10 space-y-5 text-left ${
+                          isReversed ? 'lg:order-2' : 'lg:order-1'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3.5">
+                          <ElementSquareTile
+                            symbol={elementMeta.symbol}
+                            number={elementMeta.number}
+                            emphasis
+                          />
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6C63FF] dark:text-[#A5A0FF]">
+                              {displayCategoryLabel}
+                            </p>
+                            <p className="mt-0.5 text-sm font-medium text-[#4B5063] dark:text-[#A6ADC4] tabular-nums">
+                              {displaySemester}
+                            </p>
+                          </div>
+                        </div>
+
+                        <h2 className="font-display text-2xl sm:text-[28px] lg:text-[34px] font-extrabold text-[#11131D] dark:text-white tracking-[-0.025em] leading-[1.16]">
+                          {is3DStudio ? (
+                            <>
+                              BWAN 3D Organic{' '}
+                              <span className="cosmic-gradient-text">
+                                Molecular Studio
+                              </span>
+                            </>
+                          ) : isBwanDraw ? (
+                            <>
+                              BWAN{' '}
+                              <span className="cosmic-gradient-text">
+                                Draw 2D &amp; 3D
+                              </span>
+                            </>
+                          ) : isEn ? (
+                            <>
+                              PROJECT “Which Element{' '}
+                              <span className="cosmic-gradient-text">
+                                Are You?”
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              PROJECT “Bạn là{' '}
+                              <span className="cosmic-gradient-text">
+                                nguyên tố nào?”
+                              </span>
+                            </>
+                          )}
+                        </h2>
+
+                        <p className="text-[15px] text-[#4B5063] dark:text-[#B4BBD0] leading-relaxed">
+                          {is3DStudio
+                            ? isEn
+                              ? 'Real-time interactive 3D molecular simulation studio by BWAN CLUB Gen 6: rotate organic compounds freely in 360° Quaternion space, query PubChem 3D & RCSB PDB, and inspect sp/sp²/sp³ hybridization, bond lengths (Å), and bond angles (°).'
+                              : 'Không gian mô phỏng phân tử 3D tương tác thời gian thực của BWAN CLUB Gen 6: xoay tự do 360° Quaternion, tra cứu hàng triệu hợp chất từ PubChem 3D & RCSB PDB, đo lai hóa sp/sp²/sp³, độ dài (Å) và góc liên kết (°).'
+                            : isBwanDraw
+                            ? isEn
+                              ? 'ACS/ChemDraw-grade 2D chemical structure editor & document suite by BWAN CLUB: draw with 118 elements and 150+ templates, predict ¹H/¹³C NMR & EI-MS spectra, compute stoichiometry, compose multi-page A4 PDF (300 DPI) / SVG / CDXML documents, and switch seamlessly to 3D.'
+                              : 'Phần mềm vẽ cấu trúc hóa học 2D & soạn thảo tài liệu chuẩn ACS/ChemDraw của BWAN CLUB: hỗ trợ 118 nguyên tố, 150+ hợp chất mẫu, dự đoán phổ ¹H/¹³C NMR & EI-MS, bảng tính mol, xuất PDF 300 DPI (hỗ trợ A4 nhiều trang) / SVG / CDXML và chuyển 3D trực tiếp.'
+                            : isEn
+                            ? 'The flagship interactive project opening BWAN CLUB Gen 6: discover which of 18 chemical elements mirrors your identity across 5 dimensions — personality, thinking style, teamwork, pressure handling, and creative style.'
+                            : 'Chiến dịch trực tuyến mở đầu nhiệm kỳ BWAN CLUB Gen 6: khám phá nguyên tố hóa học đại diện cho bản sắc của bạn qua 5 chiều sâu tính cách, tư duy, làm việc nhóm, xử lý áp lực và phong cách sáng tạo.'}
+                        </p>
+
+                        <p className="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-slate-100/85 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-sm font-medium text-[#11131D]/85 dark:text-[#CBD5E1] tabular-nums">
+                          {displayTheme}
+                        </p>
+
+                        {/* 1 Primary Button + 1 Clean Fullscreen Link */}
+                        <div className="pt-1 flex flex-wrap items-center gap-5">
+                          <button
+                            type="button"
+                            data-testid={
+                              is3DStudio
+                                ? 'open-3d-molecular-studio-btn'
+                                : isBwanDraw
+                                ? 'open-bwan-draw-btn'
+                                : 'flagship-project-experience-btn'
+                            }
+                            onClick={() => onOpenProjectExperience?.(proj.slug)}
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full google-one-chem-btn text-sm font-semibold cursor-pointer whitespace-nowrap"
+                          >
+                            <span>
+                              {lang === 'vi'
+                                ? 'Trải nghiệm ngay'
+                                : 'Experience now'}
+                            </span>
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
+
+                          <a
+                            href={fullscreenHref}
+                            data-testid={
+                              is3DStudio
+                                ? 'fullscreen-link-project-2-btn'
+                                : isBwanDraw
+                                ? 'fullscreen-link-project-3-btn'
+                                : 'fullscreen-link-project-1-btn'
+                            }
+                            className="inline-flex items-center gap-1 text-sm font-semibold text-[#4B5063] dark:text-[#A6ADC4] hover:text-[#6C63FF] dark:hover:text-[#8B85FF] transition-colors whitespace-nowrap"
+                          >
+                            <span>
+                              {lang === 'vi'
+                                ? 'Mở toàn màn hình'
+                                : 'Open fullscreen'}
+                            </span>
+                            <ArrowUpRight className="w-4 h-4" />
+                          </a>
+                        </div>
+                      </div>
+
+                      {/* Visual Preview Column (50%) — Right for Project 1, Left for Project 2 */}
+                      <div
+                        className={`relative z-10 ${isReversed ? 'lg:order-1' : 'lg:order-2'}`}
+                      >
+                        {is3DStudio ? (
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => onOpenProjectExperience?.(proj.slug)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                onOpenProjectExperience?.(proj.slug);
+                              }
+                            }}
+                            title={
+                              isEn
+                                ? 'Open BWAN 3D Organic Molecular Studio'
+                                : 'Mở trải nghiệm BWAN 3D Organic Molecular Studio'
+                            }
+                            className="rounded-2xl overflow-hidden bg-[#0B0A16] border border-slate-200 dark:border-white/12 shadow-[0_20px_50px_-24px_rgba(17,19,29,0.28)] dark:shadow-[0_20px_50px_-24px_rgba(0,0,0,0.75)] cursor-pointer group"
+                          >
+                            <div className="px-4 py-3 bg-[#111022] border-b border-white/10 flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="w-2.5 h-2.5 rounded-full bg-[#6C63FF]" />
+                                <span className="text-[11px] font-semibold text-white tracking-wide">
+                                  BWAN GEN 6 — 3D MOLECULAR STUDIO
+                                </span>
+                              </div>
+                              <span className="font-chem text-[11px] text-[#A6ADC4]">
+                                WebGL 60FPS · Three.js
+                              </span>
+                            </div>
+
+                            <div className="p-6 sm:p-8 flex flex-col items-center justify-between min-h-[280px] sm:min-h-[320px] bg-[#0B0A16]">
+                              <span className="text-xs font-semibold text-[#A39DFF]">
+                                {isEn
+                                  ? '3D Organic Molecules & Coordination Complexes'
+                                  : 'Mô phỏng Phân tử Hữu cơ & Phức chất 3D'}
+                              </span>
+
+                              <svg
+                                viewBox="0 0 340 140"
+                                className="w-full max-w-[330px] h-auto my-3 transition-transform duration-300 group-hover:scale-[1.03]"
+                              >
+                                <defs>
+                                  <radialGradient
+                                    id="cpk-c"
+                                    cx="35%"
+                                    cy="30%"
+                                    r="65%"
+                                  >
+                                    <stop offset="0%" stopColor="#94A3B8" />
+                                    <stop offset="55%" stopColor="#475569" />
+                                    <stop offset="100%" stopColor="#1E293B" />
+                                  </radialGradient>
+                                  <radialGradient
+                                    id="cpk-o"
+                                    cx="35%"
+                                    cy="30%"
+                                    r="65%"
+                                  >
+                                    <stop offset="0%" stopColor="#FCA5A5" />
+                                    <stop offset="55%" stopColor="#EF4444" />
+                                    <stop offset="100%" stopColor="#991B1B" />
+                                  </radialGradient>
+                                  <radialGradient
+                                    id="cpk-n"
+                                    cx="35%"
+                                    cy="30%"
+                                    r="65%"
+                                  >
+                                    <stop offset="0%" stopColor="#A5B4FC" />
+                                    <stop offset="55%" stopColor="#6C63FF" />
+                                    <stop offset="100%" stopColor="#3730A3" />
+                                  </radialGradient>
+                                  <radialGradient
+                                    id="cpk-h"
+                                    cx="35%"
+                                    cy="30%"
+                                    r="65%"
+                                  >
+                                    <stop offset="0%" stopColor="#FFFFFF" />
+                                    <stop offset="70%" stopColor="#E2E8F0" />
+                                    <stop offset="100%" stopColor="#94A3B8" />
+                                  </radialGradient>
+                                </defs>
+                                <path
+                                  d="M 142 62 A 30 30 0 0 1 198 62"
+                                  fill="none"
+                                  stroke="#8B85FF"
+                                  strokeWidth="2"
+                                  strokeDasharray="4 3"
+                                />
+                                <text
+                                  x="170"
+                                  y="40"
+                                  textAnchor="middle"
+                                  fill="#C4B5FD"
+                                  fontSize="11"
+                                  fontFamily="JetBrains Mono, monospace"
+                                  fontWeight="bold"
+                                >
+                                  ∠C-C-C = 109.5° · sp³
+                                </text>
+                                <line
+                                  x1="115"
+                                  y1="88"
+                                  x2="170"
+                                  y2="62"
+                                  stroke="#94A3B8"
+                                  strokeWidth="7"
+                                  strokeLinecap="round"
+                                />
+                                <line
+                                  x1="170"
+                                  y1="62"
+                                  x2="225"
+                                  y2="88"
+                                  stroke="#94A3B8"
+                                  strokeWidth="7"
+                                  strokeLinecap="round"
+                                />
+                                <line
+                                  x1="225"
+                                  y1="84"
+                                  x2="272"
+                                  y2="60"
+                                  stroke="#CBD5E1"
+                                  strokeWidth="4"
+                                  strokeLinecap="round"
+                                />
+                                <line
+                                  x1="225"
+                                  y1="92"
+                                  x2="272"
+                                  y2="68"
+                                  stroke="#CBD5E1"
+                                  strokeWidth="4"
+                                  strokeLinecap="round"
+                                />
+                                <line
+                                  x1="115"
+                                  y1="88"
+                                  x2="70"
+                                  y2="64"
+                                  stroke="#94A3B8"
+                                  strokeWidth="5"
+                                  strokeLinecap="round"
+                                />
+                                <line
+                                  x1="115"
+                                  y1="88"
+                                  x2="92"
+                                  y2="122"
+                                  stroke="#CBD5E1"
+                                  strokeWidth="3.5"
+                                  strokeLinecap="round"
+                                />
+                                <circle cx="70" cy="64" r="14" fill="url(#cpk-n)" />
+                                <circle
+                                  cx="115"
+                                  cy="88"
+                                  r="17"
+                                  fill="url(#cpk-c)"
+                                />
+                                <circle
+                                  cx="170"
+                                  cy="62"
+                                  r="17"
+                                  fill="url(#cpk-c)"
+                                />
+                                <circle
+                                  cx="225"
+                                  cy="88"
+                                  r="17"
+                                  fill="url(#cpk-c)"
+                                />
+                                <circle
+                                  cx="272"
+                                  cy="64"
+                                  r="15"
+                                  fill="url(#cpk-o)"
+                                />
+                                <circle
+                                  cx="92"
+                                  cy="122"
+                                  r="10"
+                                  fill="url(#cpk-h)"
+                                />
+                              </svg>
+
+                              <div className="w-full pt-4 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#CBD5E1] tabular-nums">
+                                {(isEn
+                                  ? [
+                                      '01 360° Orbit',
+                                      '02 PubChem & PDB',
+                                      '03 Angles & Hybridization',
+                                      '04 .SDF / .MOL / .XYZ',
+                                    ]
+                                  : [
+                                      '01 Xoay 360°',
+                                      '02 PubChem & PDB',
+                                      '03 Đo góc & Lai hóa',
+                                      '04 .SDF / .MOL / .XYZ',
+                                    ]
+                                ).map((tag) => (
+                                  <span key={tag}>
+                                    <strong className="text-[#8B85FF]">
+                                      {tag.slice(0, 2)}
+                                    </strong>
+                                    {tag.slice(2)}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        ) : isBwanDraw ? (
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => onOpenProjectExperience?.(proj.slug)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                onOpenProjectExperience?.(proj.slug);
+                              }
+                            }}
+                            title={
+                              isEn
+                                ? 'Open BWAN Draw — 2D Chemical Structure Editor'
+                                : 'Mở trải nghiệm BWAN Draw — Vẽ Cấu Trúc Hóa Học 2D & 3D'
+                            }
+                            className="rounded-2xl overflow-hidden bg-[#0B0A16] border border-slate-200 dark:border-white/12 shadow-[0_20px_50px_-24px_rgba(17,19,29,0.28)] dark:shadow-[0_20px_50px_-24px_rgba(0,0,0,0.75)] cursor-pointer group"
+                          >
+                            <div className="px-4 py-3 bg-[#111022] border-b border-white/10 flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8]" />
+                                <span className="text-[11px] font-semibold text-white tracking-wide">
+                                  BWAN DRAW — 2D ACS EDITOR &amp; PDF SUITE
+                                </span>
+                              </div>
+                              <span className="font-chem text-[11px] text-[#A6ADC4]">
+                                SVG · PDF 300 DPI · CDXML
+                              </span>
+                            </div>
+
+                            <div className="p-6 sm:p-8 flex flex-col items-center justify-between min-h-[280px] sm:min-h-[320px] bg-[#0B0A16]">
+                              <span className="text-xs font-semibold text-[#7DD3FC]">
+                                {isEn
+                                  ? 'ACS 2D Drawing · NMR / EI-MS · Multi-Page A4 PDF'
+                                  : 'Vẽ chuẩn ACS 2D · Phổ NMR / MS · Xuất PDF A4 đa trang'}
+                              </span>
+
+                              <svg
+                                viewBox="0 0 340 140"
+                                className="w-full max-w-[330px] h-auto my-3 transition-transform duration-300 group-hover:scale-[1.03]"
+                              >
+                                {/* Benzene ring (Aspirin core) */}
+                                <polygon
+                                  points="126,46 156,29 186,46 186,80 156,97 126,80"
+                                  fill="none"
+                                  stroke="#E2E8F0"
+                                  strokeWidth="2.5"
+                                  strokeLinejoin="round"
+                                />
+                                <line x1="133" y1="50" x2="156" y2="37" stroke="#8B85FF" strokeWidth="2.2" strokeLinecap="round" />
+                                <line x1="179" y1="50" x2="179" y2="76" stroke="#8B85FF" strokeWidth="2.2" strokeLinecap="round" />
+                                <line x1="156" y1="89" x2="133" y2="76" stroke="#8B85FF" strokeWidth="2.2" strokeLinecap="round" />
+                                {/* Carboxylic acid group (-COOH) */}
+                                <line x1="186" y1="46" x2="218" y2="28" stroke="#E2E8F0" strokeWidth="2.5" strokeLinecap="round" />
+                                <line x1="215" y1="26" x2="215" y2="8" stroke="#F87171" strokeWidth="2.2" strokeLinecap="round" />
+                                <line x1="221" y1="26" x2="221" y2="8" stroke="#F87171" strokeWidth="2.2" strokeLinecap="round" />
+                                <line x1="218" y1="28" x2="246" y2="44" stroke="#E2E8F0" strokeWidth="2.5" strokeLinecap="round" />
+                                <text x="218" y="6" textAnchor="middle" fill="#FCA5A5" fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="bold">O</text>
+                                <text x="256" y="50" textAnchor="start" fill="#FCA5A5" fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="bold">OH</text>
+                                {/* Ester group (-OCOCH3) with wedge accent */}
+                                <polygon points="186,80 215,93 211,100" fill="#38BDF8" />
+                                <text x="220" y="102" textAnchor="start" fill="#FCA5A5" fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="bold">O</text>
+                                <line x1="234" y1="97" x2="262" y2="82" stroke="#E2E8F0" strokeWidth="2.5" strokeLinecap="round" />
+                                <line x1="259" y1="84" x2="259" y2="110" stroke="#F87171" strokeWidth="2.2" strokeLinecap="round" />
+                                <line x1="265" y1="84" x2="265" y2="110" stroke="#F87171" strokeWidth="2.2" strokeLinecap="round" />
+                                <text x="262" y="124" textAnchor="middle" fill="#FCA5A5" fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="bold">O</text>
+                                <line x1="262" y1="82" x2="292" y2="99" stroke="#E2E8F0" strokeWidth="2.5" strokeLinecap="round" />
+                                {/* Left badge pill */}
+                                <rect x="22" y="45" width="84" height="46" rx="10" fill="#13162B" stroke="#38BDF8" strokeOpacity="0.45" strokeWidth="1.2" />
+                                <text x="64" y="64" textAnchor="middle" fill="#7DD3FC" fontSize="10.5" fontFamily="JetBrains Mono, monospace" fontWeight="bold">C9H8O4</text>
+                                <text x="64" y="80" textAnchor="middle" fill="#CBD5E1" fontSize="9.5" fontFamily="JetBrains Mono, monospace">Aspirin · 2D→3D</text>
+                              </svg>
+
+                              <div className="w-full pt-4 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#CBD5E1] tabular-nums">
+                                {(isEn
+                                  ? [
+                                      '01 118 Elements',
+                                      '02 NMR & EI-MS',
+                                      '03 A4 PDF (300 DPI)',
+                                      '04 Live 3D Mode',
+                                    ]
+                                  : [
+                                      '01 118 Nguyên tố',
+                                      '02 Phổ NMR & MS',
+                                      '03 PDF A4 (300 DPI)',
+                                      '04 Xoay 3D & Studio',
+                                    ]
+                                ).map((tag) => (
+                                  <span key={tag}>
+                                    <strong className="text-[#38BDF8]">
+                                      {tag.slice(0, 2)}
+                                    </strong>
+                                    {tag.slice(2)}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => onOpenProjectExperience?.(proj.slug)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                onOpenProjectExperience?.(proj.slug);
+                              }
+                            }}
+                            title={
+                              isEn
+                                ? 'Open PROJECT Which Element Are You?'
+                                : 'Mở trải nghiệm PROJECT Bạn là nguyên tố nào?'
+                            }
+                            className="rounded-2xl overflow-hidden bg-[#0D0B18] border border-slate-200 dark:border-white/12 shadow-[0_20px_50px_-24px_rgba(17,19,29,0.28)] dark:shadow-[0_20px_50px_-24px_rgba(0,0,0,0.75)] cursor-pointer group"
+                          >
+                            <img
+                              src="/assets/aistudio/image_f5fb4f1c.png"
+                              alt={
+                                isEn
+                                  ? '18 Personality Elements Decoding System — BWAN CLUB Gen 6'
+                                  : 'Giao diện Hệ thống giải mã 18 Nguyên tố Nhân cách — BWAN CLUB Gen 6'
+                              }
+                              referrerPolicy="no-referrer"
+                              className="w-full h-auto block object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </motion.article>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* TIER 2: REMAINING 3 PROJECTS — 3-COLUMN HORIZONTAL COSMIC GLASS GRID */}
+            {editorialListProjects.length > 0 && (
+              <div
+                className={
+                  flagshipProjects.length > 0
+                    ? 'mt-14 sm:mt-16'
+                    : 'mt-8 sm:mt-10'
+                }
+              >
+                {flagshipProjects.length > 0 && (
+                  <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#4B5063] dark:text-[#A6ADC4] text-left">
+                    {lang === 'vi'
+                      ? 'Chuỗi dự án học thuật & chiến dịch Gen 6'
+                      : 'Gen 6 Academic Projects & Campaigns'}
+                  </p>
+                )}
+
+                <div
+                  data-testid="club-projects-grid"
+                  className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch"
+                >
+                  {editorialListProjects.map((proj, index) => {
+                    const elementMeta = getProjectElementBadge(
+                      proj.slug,
+                      index
+                    );
+                    const displayTitle =
+                      isEn && proj.titleEn ? proj.titleEn : proj.title;
+                    const displayCategoryLabel =
+                      isEn && proj.categoryLabelEn
+                        ? proj.categoryLabelEn
+                        : proj.categoryLabel;
+                    const displaySemester =
+                      isEn && proj.semesterEn
+                        ? proj.semesterEn
+                        : proj.semester;
+                    const displaySummary =
+                      isEn && proj.summaryEn ? proj.summaryEn : proj.summary;
+
+                    return (
+                      <article
+                        key={proj.id}
+                        className="group relative overflow-hidden rounded-2xl p-6 bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] hover:border-[#6C63FF]/40 dark:hover:border-[#8B85FF]/40 shadow-sm dark:shadow-[0_18px_46px_-24px_rgba(0,0,0,0.75)] hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between text-left h-full"
+                      >
+                        <Spotlight
+                          size={180}
+                          className="from-indigo-500/10 via-sky-400/6 to-transparent dark:from-indigo-400/12 dark:via-violet-400/8 dark:to-transparent blur-2xl"
+                        />
+                        <div className="relative z-10">
+                          <div className="flex items-start justify-between gap-3">
+                            <ElementSquareTile
+                              symbol={elementMeta.symbol}
+                              number={elementMeta.number}
+                            />
+                            <span className="px-2.5 py-1 rounded-full bg-[#6C63FF]/10 dark:bg-white/[0.06] border border-[#6C63FF]/15 dark:border-white/[0.08] text-xs font-semibold text-[#6C63FF] dark:text-[#C4B5FD] tabular-nums">
+                              {displaySemester}
+                            </span>
+                          </div>
+
+                          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#6C63FF] dark:text-[#A5A0FF]">
+                            {displayCategoryLabel}
+                          </p>
+
+                          <h3 className="mt-1.5 font-display text-lg sm:text-[19px] font-bold text-[#11131D] dark:text-white leading-snug group-hover:text-[#6C63FF] dark:group-hover:text-[#A5A0FF] transition-colors">
+                            {displayTitle}
+                          </h3>
+
+                          <p className="mt-2.5 text-[15px] text-[#4B5063] dark:text-[#A6ADC4] leading-relaxed line-clamp-3">
+                            {displaySummary}
+                          </p>
+                        </div>
+
+                        <div className="relative z-10 mt-6 pt-4 border-t border-slate-200/75 dark:border-white/[0.08] flex items-center justify-end">
+                          <button
+                            type="button"
+                            data-testid={`open-project-btn-${proj.slug}`}
+                            onClick={() => onOpenProjectExperience?.(proj.slug)}
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#6C63FF]/10 dark:bg-[#7C73FF]/18 text-[#6C63FF] dark:text-[#C4B5FD] border border-[#6C63FF]/20 dark:border-[#8B85FF]/30 hover:bg-[#6C63FF] hover:text-white hover:border-[#6C63FF] dark:hover:bg-[#7C73FF] dark:hover:text-white dark:hover:border-[#A5A0FF] text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
+                          >
+                            <span>
+                              {lang === 'vi'
+                                ? 'Chi tiết dự án'
+                                : 'Project details'}
+                            </span>
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* SECTION: 12-MONTH CONSTELLATION TIMELINE ROADMAP + FEATURED EVENTS */}
+      {showEvents && (
         <>
           <section
-            id="du-an"
-            className="google-one-chem-section-wash py-16 sm:py-20 px-4 sm:px-6 lg:px-8 transition-colors duration-300"
+            id="lo-trinh-gen6"
+            data-testid="gen6-roadmap-section"
+            className="pt-10 pb-16 lg:pt-12 lg:pb-20"
           >
-            <div className="max-w-7xl mx-auto">
-              {/* Header & Filter Bar */}
-              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                <div className="max-w-3xl">
-                  <p className="text-xs font-bold text-[#6C63FF] dark:text-[#A39DFF] uppercase tracking-wider">
-                    {lang === 'vi'
-                      ? 'DỰ ÁN & KHÔNG GIAN TRẢI NGHIỆM DÀNH CHO NGƯỜI THAM GIA'
-                      : 'INTERACTIVE PROJECTS FOR PARTICIPANTS · BWAN CLUB GEN 6'}
-                  </p>
-                  <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#1F1F2E] dark:text-white tracking-tight text-balance">
-                    {lang === 'vi'
-                      ? 'Trải Nghiệm Trực Tiếp '
-                      : 'Interactive Experience: '}
-                    <span className="google-one-chem-gradient-text">
-                      {lang === 'vi'
-                        ? 'Các Dự Án Của BWAN CLUB'
-                        : 'BWAN CLUB Projects'}
-                    </span>
-                  </h2>
-                  <p className="mt-3 text-base text-[#4A4A68] dark:text-[#CBD5E1] leading-relaxed">
-                    {lang === 'vi'
-                      ? 'Mỗi dự án là một không gian tương tác dành riêng cho người tham gia trải nghiệm. Hãy bấm vào nút trên từng dự án hoặc truy cập đường link riêng để khám phá ngay!'
-                      : 'Each project is an interactive experience built for participants. Click any project button below or open its dedicated link.'}
-                  </p>
-                </div>
-
-                {/* Interactive Category Filter Buttons */}
+            <div className="max-w-7xl mx-auto px-6 lg:px-10">
+              {/* Left-Aligned Phase Filter Bar */}
+              <div className="text-left">
                 <div
                   role="group"
                   aria-label={
-                    isEn ? 'Filter projects by category' : 'Lọc dự án theo danh mục'
+                    isEn
+                      ? 'Filter roadmap by semester and phase'
+                      : 'Lọc lộ trình theo học kỳ và giai đoạn'
                   }
-                  className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#EAE7E0] dark:bg-[#191632] rounded-2xl shrink-0"
+                  className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-2xl bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] shadow-sm"
                 >
                   {[
-                    { id: 'all', label: lang === 'vi' ? 'Tất cả' : 'All' },
                     {
-                      id: 'ung-dung',
-                      label: lang === 'vi' ? 'Ứng dụng số' : 'Digital App',
+                      id: 'all',
+                      label: isEn ? 'All 12 Months' : 'Tất cả 12 tháng',
                     },
                     {
-                      id: 'du-an',
-                      label: lang === 'vi' ? 'Thực nghiệm' : 'Lab Project',
+                      id: 'hk1-2026',
+                      label: isEn ? 'Sem 1' : 'HK1',
                     },
                     {
-                      id: 'nghien-cuu',
-                      label: lang === 'vi' ? 'Nghiên cứu' : 'Research',
+                      id: 'xuan-2027',
+                      label: isEn ? 'Spring & Valentine' : 'Xuân & Valentine',
                     },
                     {
-                      id: 'su-kien',
-                      label: lang === 'vi' ? 'Chiến dịch lớn' : 'Campaign',
+                      id: 'hk2-2027',
+                      label: isEn ? 'Sem 2 & Club Fair' : 'HK2 & Club Fair',
+                    },
+                    {
+                      id: 'he-camp-2027',
+                      label: isEn ? 'Summer & BWAN CAMP' : 'Hè & BWAN CAMP',
                     },
                   ].map((tab) => {
-                    const isSelected = activeFilter === tab.id;
+                    const isSelected = roadmapPhase === tab.id;
                     return (
                       <button
                         key={tab.id}
                         type="button"
                         onClick={() =>
-                          setActiveFilter(tab.id as typeof activeFilter)
+                          setRoadmapPhase(tab.id as typeof roadmapPhase)
                         }
-                        className={`relative px-4 py-2 text-xs font-semibold rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        className={`relative px-4 py-2 rounded-xl text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                           isSelected
                             ? 'text-white'
-                            : 'text-[#4A4A68] dark:text-[#CBD5E1] hover:text-[#1F1F2E] dark:hover:text-white hover:bg-white/60 dark:hover:bg-[#231F44]'
+                            : 'text-[#4B5063] dark:text-[#A6ADC4] hover:text-[#11131D] dark:hover:text-white'
                         }`}
                       >
                         {isSelected && (
                           <motion.span
-                            layoutId="project-filter-pill"
-                            className="absolute inset-0 rounded-xl bg-[#6C63FF] shadow-xs"
+                            layoutId="roadmap-phase-pill"
+                            className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#6C63FF] to-[#7C73FF] shadow-[0_6px_18px_-4px_rgba(108,99,255,0.65)]"
                             transition={{
                               type: 'spring',
-                              stiffness: 380,
+                              stiffness: 400,
                               damping: 30,
                             }}
                           />
@@ -267,1034 +944,80 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                 </div>
               </div>
 
-              {/* SPOTLIGHT 01 (DỰ ÁN SỐ 1): PROJECT 18 PERSONALITY ELEMENTS */}
+              {/* Constellation Timeline: Single Left Orbital Axis + Glowing #7C73FF Nodes + Airy Cosmic Glass Month Cards */}
               <motion.div
-                initial={{ opacity: 0, y: 18 }}
+                key={roadmapPhase}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-10 bg-white dark:bg-[#16142E] rounded-[32px] p-6 sm:p-8 lg:p-10 border border-[#E5E2DC] dark:border-[#6C63FF]/35 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-8 sm:mt-10 relative ml-2 sm:ml-3 pl-7 sm:pl-10 border-l border-slate-200 dark:border-white/15 space-y-5"
               >
-                <div className="lg:col-span-6 space-y-4">
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono font-semibold">
-                    <span className="text-[#6C63FF] dark:text-[#A39DFF]">
-                      {lang === 'vi'
-                        ? 'DỰ ÁN SỐ 1 · PROJECT MỞ MÀN GEN 6 (10 – 11/2026)'
-                        : 'PROJECT #1 · GEN 6 OPENING PROJECT (10 – 11/2026)'}
-                    </span>
-                    <span aria-hidden="true" className="text-[#9CA3AF]">
-                      ·
-                    </span>
-                    <span className="text-[#0284C7] dark:text-[#38BDF8]">
-                      {lang === 'vi'
-                        ? '18 NGUYÊN TỐ NHÂN CÁCH'
-                        : '18 PERSONALITY ELEMENTS'}
-                    </span>
-                    <span aria-hidden="true" className="text-[#9CA3AF]">
-                      ·
-                    </span>
-                    <span className="text-[#0D9488] dark:text-[#34D399]">
-                      {lang === 'vi'
-                        ? '● ĐANG MỞ CỔNG TRẢI NGHIỆM'
-                        : '● LIVE EXPERIENCE OPEN'}
-                    </span>
-                  </div>
-
-                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#1F1F2E] dark:text-white leading-tight text-balance">
-                    {lang === 'vi'
-                      ? 'PROJECT “Bạn là nguyên tố nào?” — '
-                      : 'PROJECT “Which Element Are You?” — '}
-                    <span className="google-one-chem-gradient-text">
-                      {lang === 'vi'
-                        ? 'Giải Mã Bản Sắc Hóa học'
-                        : 'Decode Your Chemical Identity'}
-                    </span>
-                  </h3>
-
-                  <p className="text-sm sm:text-base text-[#4A4A68] dark:text-[#CBD5E1] leading-relaxed">
-                    {isEn ? (
-                      <>
-                        The flagship interactive campaign kicking off{' '}
-                        <strong className="text-[#1F1F2E] dark:text-white">
-                          BWAN CLUB Gen 6
-                        </strong>
-                        : discover the chemical element that best represents you
-                        across 5 dimensions — personality, thinking style,
-                        teamwork, pressure handling, and creative style.
-                      </>
-                    ) : (
-                      <>
-                        Chiến dịch trực tuyến mở đầu nhiệm kỳ{' '}
-                        <strong className="text-[#1F1F2E] dark:text-white">
-                          BWAN CLUB Gen 6
-                        </strong>{' '}
-                        dành cho người tham gia trải nghiệm trực tiếp: khám phá
-                        nguyên tố đại diện của chính bạn qua 5 chiều sâu tính
-                        cách, tư duy, làm việc nhóm, xử lý áp lực và phong cách
-                        sáng tạo.
-                      </>
-                    )}
-                  </p>
-
-                  <div className="pt-1 flex flex-wrap items-center gap-3 text-xs font-mono font-semibold text-[#D97706] dark:text-[#FBBF24]">
-                    <span>
-                      {isEn
-                        ? 'Ne · 10 (Creative Noble Gas)'
-                        : 'Ne · 10 (Khí hiếm Sáng tạo)'}
-                    </span>
-                    <span>·</span>
-                    <span>
-                      {isEn ? 'Fe · 26 (Iron Resilience)' : 'Fe · 26 (Bản lĩnh Thép)'}
-                    </span>
-                    <span>·</span>
-                    <span>
-                      {isEn ? 'Au · 79 (Enduring Bond)' : 'Au · 79 (Kết nối Bền vững)'}
-                    </span>
-                  </div>
-
-                  <div className="pt-3 flex flex-wrap items-center gap-3">
-                    <motion.button
-                      type="button"
-                      data-testid="flagship-project-experience-btn"
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.96 }}
-                      onClick={() =>
-                        onOpenProjectExperience?.(
-                          'giai-ma-18-nguyen-to-nhan-cach'
-                        )
-                      }
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full google-one-chem-btn text-sm font-semibold text-white cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <span>
-                        {lang === 'vi'
-                          ? 'Trải Nghiệm Dự Án Ngay'
-                          : 'Experience Project Now'}
-                      </span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </motion.button>
-
-                    <a
-                      href="/18-nguyen-to-nhan-cach.html"
-                      data-testid="fullscreen-link-project-1-btn"
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#6C63FF]/12 dark:bg-[#6C63FF]/25 border border-[#6C63FF]/30 text-xs font-semibold text-[#6C63FF] dark:text-[#A39DFF] hover:bg-[#6C63FF]/20 transition-colors cursor-pointer"
-                    >
-                      <Maximize2 className="w-3.5 h-3.5" />
-                      <span>
-                        {lang === 'vi'
-                          ? 'Mở Toàn Màn Hình'
-                          : 'Open Fullscreen'}
-                      </span>
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleCopyProjectLink('giai-ma-18-nguyen-to-nhan-cach')
-                      }
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full google-one-subcard-pill text-xs font-mono font-semibold text-[#4A4A68] dark:text-[#CBD5E1] hover:text-[#6C63FF] dark:hover:text-white transition-colors cursor-pointer"
-                    >
-                      {copiedSlug === 'giai-ma-18-nguyen-to-nhan-cach' ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#34D399]" />
-                          <span className="text-[#0D9488] dark:text-[#34D399]">
-                            {isEn ? 'Link copied!' : 'Đã sao chép link!'}
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <Link2 className="w-3.5 h-3.5 text-[#6C63FF] dark:text-[#A39DFF]" />
-                          <span>/du-an/giai-ma-18-nguyen-to-nhan-cach</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-6">
-                  <div
-                    onClick={() =>
-                      onOpenProjectExperience?.(
-                        'giai-ma-18-nguyen-to-nhan-cach'
-                      )
-                    }
-                    title={
-                      isEn
-                        ? 'Click to open PROJECT Which Element Are You?'
-                        : 'Bấm để mở trang trải nghiệm PROJECT Bạn là nguyên tố nào?'
-                    }
-                    className="rounded-2xl overflow-hidden border border-[#E5E2DC] dark:border-[#6C63FF]/40 shadow-md bg-[#0B0A16] cursor-pointer group relative"
-                  >
-                    <img
-                      src="/assets/aistudio/image_f5fb4f1c.png"
-                      alt={
-                        isEn
-                          ? '18 Personality Elements Decoding System — BWAN CLUB Gen 6'
-                          : 'Giao diện Hệ thống giải mã 18 Nguyên tố Nhân cách — BWAN CLUB Gen 6'
-                      }
-                      referrerPolicy="no-referrer"
-                      className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                    />
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* SPOTLIGHT 02 (DỰ ÁN SỐ 2): BWAN 3D ORGANIC MOLECULAR STUDIO */}
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                data-testid="spotlight-3d-molecular-studio"
-                className="mt-8 bg-white dark:bg-[#16142E] rounded-[32px] p-6 sm:p-8 lg:p-10 border border-[#E5E2DC] dark:border-[#6C63FF]/35 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
-              >
-                <div className="lg:col-span-6 space-y-4">
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono font-semibold">
-                    <span className="text-[#6C63FF] dark:text-[#A39DFF]">
-                      {lang === 'vi'
-                        ? 'DỰ ÁN SỐ 2 · MỚI RA MẮT (GEN 6 · 2026)'
-                        : 'PROJECT #2 · NEW GEN 6 FLAGSHIP STUDIO'}
-                    </span>
-                    <span aria-hidden="true" className="text-[#9CA3AF]">
-                      ·
-                    </span>
-                    <span className="text-[#0284C7] dark:text-[#38BDF8]">
-                      {lang === 'vi'
-                        ? 'MÔ PHỎNG PHÂN TỬ 3D'
-                        : '3D MOLECULAR ENGINE'}
-                    </span>
-                    <span aria-hidden="true" className="text-[#9CA3AF]">
-                      ·
-                    </span>
-                    <span className="text-[#0D9488] dark:text-[#34D399]">
-                      {lang === 'vi'
-                        ? '● ĐANG MỞ CỔNG TRẢI NGHIỆM'
-                        : '● LIVE EXPERIENCE OPEN'}
-                    </span>
-                  </div>
-
-                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#1F1F2E] dark:text-white leading-tight text-balance">
-                    BWAN 3D Organic Molecular Studio —{' '}
-                    <span className="google-one-chem-gradient-text">
-                      {lang === 'vi'
-                        ? 'Phòng Thí Nghiệm Phân Tử Hữu Cơ 3D'
-                        : 'Interactive 3D Organic Molecular Lab'}
-                    </span>
-                  </h3>
-
-                  <p className="text-sm sm:text-base text-[#4A4A68] dark:text-[#CBD5E1] leading-relaxed">
-                    {isEn ? (
-                      <>
-                        Real-time interactive 3D molecular simulation studio by{' '}
-                        <strong className="text-[#1F1F2E] dark:text-white">
-                          BWAN CLUB Gen 6
-                        </strong>
-                        : rotate molecules freely in 360° Quaternion space,
-                        query millions of compounds from{' '}
-                        <strong className="text-[#0284C7] dark:text-[#38BDF8]">
-                          PubChem 3D, NIH Cactus, RCSB PDB &amp; ChEMBL
-                        </strong>
-                        , and measure sp/sp²/sp³ hybridization, bond lengths
-                        (Å), and bond angles (°).
-                      </>
-                    ) : (
-                      <>
-                        Không gian mô phỏng cấu trúc phân tử 3D tương tác thời
-                        gian thực của{' '}
-                        <strong className="text-[#1F1F2E] dark:text-white">
-                          BWAN CLUB Gen 6
-                        </strong>{' '}
-                        dành cho người tham gia trải nghiệm trực tiếp: xoay tự
-                        do 360° Quaternion, tra cứu hàng triệu hợp chất từ{' '}
-                        <strong className="text-[#0284C7] dark:text-[#38BDF8]">
-                          PubChem 3D, NIH Cactus, RCSB PDB &amp; ChEMBL
-                        </strong>
-                        , đo lai hóa sp/sp²/sp³, độ dài (Å) và góc liên kết (°).
-                      </>
-                    )}
-                  </p>
-
-                  <div className="pt-1 flex flex-wrap items-center gap-3 text-xs font-mono font-semibold text-[#D97706] dark:text-[#FBBF24]">
-                    <span>
-                      {isEn
-                        ? 'Three.js 3D (360° Quaternion)'
-                        : 'Three.js 3D (Xoay 360° Quaternion)'}
-                    </span>
-                    <span>·</span>
-                    <span>PubChem &amp; PDB Cloud</span>
-                    <span>·</span>
-                    <span>
-                      {isEn
-                        ? 'Bond Angle & sp/sp²/sp³ Hybridization'
-                        : 'Đo góc & Lai hóa sp/sp²/sp³'}
-                    </span>
-                  </div>
-
-                  <div className="pt-3 flex flex-wrap items-center gap-3">
-                    <motion.button
-                      type="button"
-                      data-testid="open-3d-molecular-studio-btn"
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.96 }}
-                      onClick={() =>
-                        onOpenProjectExperience?.('3d-molecular-studio')
-                      }
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full google-one-chem-btn text-sm font-semibold text-white cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <span>
-                        {lang === 'vi'
-                          ? 'Trải Nghiệm Dự Án Ngay'
-                          : 'Experience Project Now'}
-                      </span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </motion.button>
-
-                    <a
-                      href="/3d-molecular-studio.html"
-                      data-testid="fullscreen-link-project-2-btn"
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#6C63FF]/12 dark:bg-[#6C63FF]/25 border border-[#6C63FF]/30 text-xs font-semibold text-[#6C63FF] dark:text-[#A39DFF] hover:bg-[#6C63FF]/20 transition-colors cursor-pointer"
-                    >
-                      <Maximize2 className="w-3.5 h-3.5" />
-                      <span>
-                        {lang === 'vi'
-                          ? 'Mở Toàn Màn Hình'
-                          : 'Open Fullscreen'}
-                      </span>
-                    </a>
-
-                    <button
-                      type="button"
-                      data-testid="copy-link-3d-studio-btn"
-                      onClick={() =>
-                        handleCopyProjectLink('3d-molecular-studio')
-                      }
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full google-one-subcard-pill text-xs font-mono font-semibold text-[#4A4A68] dark:text-[#CBD5E1] hover:text-[#6C63FF] dark:hover:text-white transition-colors cursor-pointer"
-                    >
-                      {copiedSlug === '3d-molecular-studio' ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#34D399]" />
-                          <span className="text-[#0D9488] dark:text-[#34D399]">
-                            {isEn ? 'Link copied!' : 'Đã sao chép link!'}
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <Link2 className="w-3.5 h-3.5 text-[#6C63FF] dark:text-[#A39DFF]" />
-                          <span>/du-an/3d-molecular-studio</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-6">
-                  <div
-                    onClick={() =>
-                      onOpenProjectExperience?.('3d-molecular-studio')
-                    }
-                    title={
-                      isEn
-                        ? 'Click to open BWAN 3D Organic Molecular Studio'
-                        : 'Bấm để mở trang trải nghiệm BWAN 3D Organic Molecular Studio'
-                    }
-                    className="rounded-2xl overflow-hidden border border-[#E5E2DC] dark:border-[#6C63FF]/40 shadow-md bg-[#0B0A16] cursor-pointer group relative"
-                  >
-                    <div className="px-4 py-3 bg-[#121026] border-b border-[#6C63FF]/30 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#6C63FF]" />
-                        <span className="font-mono text-[11px] font-bold text-white tracking-wide">
-                          BWAN GEN 6 — 3D MOLECULAR STUDIO
-                        </span>
-                      </div>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#1E1B3D] border border-[#6C63FF]/40 font-mono text-[10px] font-semibold text-[#A39DFF]">
-                        WebGL 60FPS · Three.js r128
-                      </span>
-                    </div>
-
-                    <div className="p-5 sm:p-6 flex flex-col items-center justify-between min-h-[250px] bg-gradient-to-b from-[#0B0A16] via-[#111026] to-[#0B0A16]">
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E1B3D] border border-[#6C63FF]/35 text-[11px] font-mono text-[#A39DFF]">
-                        <span>
-                          {isEn
-                            ? '✦ 3D Organic Molecules & Coordination Complexes'
-                            : '✦ Mô phỏng Phân tử Hữu cơ & Phức chất 3D'}
-                        </span>
-                      </div>
-
-                      <svg
-                        viewBox="0 0 340 140"
-                        className="w-full max-w-[310px] h-auto my-2 transition-transform duration-300 group-hover:scale-[1.03]"
-                      >
-                        <defs>
-                          <radialGradient id="cpk-c" cx="35%" cy="30%" r="65%">
-                            <stop offset="0%" stopColor="#94A3B8" />
-                            <stop offset="55%" stopColor="#475569" />
-                            <stop offset="100%" stopColor="#1E293B" />
-                          </radialGradient>
-                          <radialGradient id="cpk-o" cx="35%" cy="30%" r="65%">
-                            <stop offset="0%" stopColor="#FCA5A5" />
-                            <stop offset="55%" stopColor="#EF4444" />
-                            <stop offset="100%" stopColor="#991B1B" />
-                          </radialGradient>
-                          <radialGradient id="cpk-n" cx="35%" cy="30%" r="65%">
-                            <stop offset="0%" stopColor="#93C5FD" />
-                            <stop offset="55%" stopColor="#3B82F6" />
-                            <stop offset="100%" stopColor="#1D4ED8" />
-                          </radialGradient>
-                          <radialGradient id="cpk-h" cx="35%" cy="30%" r="65%">
-                            <stop offset="0%" stopColor="#FFFFFF" />
-                            <stop offset="70%" stopColor="#E2E8F0" />
-                            <stop offset="100%" stopColor="#94A3B8" />
-                          </radialGradient>
-                        </defs>
-                        <path
-                          d="M 142 62 A 30 30 0 0 1 198 62"
-                          fill="none"
-                          stroke="#F59E0B"
-                          strokeWidth="2"
-                          strokeDasharray="4 3"
-                        />
-                        <text
-                          x="170"
-                          y="40"
-                          textAnchor="middle"
-                          fill="#FBBF24"
-                          fontSize="11"
-                          fontFamily="monospace"
-                          fontWeight="bold"
-                        >
-                          ∠C-C-C = 109.5° · sp³
-                        </text>
-                        <line
-                          x1="115"
-                          y1="88"
-                          x2="170"
-                          y2="62"
-                          stroke="#94A3B8"
-                          strokeWidth="7"
-                          strokeLinecap="round"
-                        />
-                        <line
-                          x1="170"
-                          y1="62"
-                          x2="225"
-                          y2="88"
-                          stroke="#94A3B8"
-                          strokeWidth="7"
-                          strokeLinecap="round"
-                        />
-                        <line
-                          x1="225"
-                          y1="84"
-                          x2="272"
-                          y2="60"
-                          stroke="#CBD5E1"
-                          strokeWidth="4"
-                          strokeLinecap="round"
-                        />
-                        <line
-                          x1="225"
-                          y1="92"
-                          x2="272"
-                          y2="68"
-                          stroke="#CBD5E1"
-                          strokeWidth="4"
-                          strokeLinecap="round"
-                        />
-                        <line
-                          x1="115"
-                          y1="88"
-                          x2="70"
-                          y2="64"
-                          stroke="#94A3B8"
-                          strokeWidth="5"
-                          strokeLinecap="round"
-                        />
-                        <line
-                          x1="115"
-                          y1="88"
-                          x2="92"
-                          y2="122"
-                          stroke="#CBD5E1"
-                          strokeWidth="3.5"
-                          strokeLinecap="round"
-                        />
-                        <circle cx="70" cy="64" r="14" fill="url(#cpk-n)" />
-                        <circle cx="115" cy="88" r="17" fill="url(#cpk-c)" />
-                        <circle cx="170" cy="62" r="17" fill="url(#cpk-c)" />
-                        <circle cx="225" cy="88" r="17" fill="url(#cpk-c)" />
-                        <circle cx="272" cy="64" r="15" fill="url(#cpk-o)" />
-                        <circle cx="92" cy="122" r="10" fill="url(#cpk-h)" />
-                      </svg>
-
-                      <div className="flex flex-wrap items-center justify-center gap-2">
-                        {(isEn
-                          ? [
-                              '01 360° Orbit',
-                              '02 PubChem & PDB',
-                              '03 Angles & Hybridization',
-                              '04 .SDF / .MOL / .XYZ',
-                            ]
-                          : [
-                              '01 Xoay 360°',
-                              '02 PubChem & PDB',
-                              '03 Đo góc & Lai hóa',
-                              '04 .SDF / .MOL / .XYZ',
-                            ]
-                        ).map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-2.5 py-1 rounded-full bg-[#1E1B3D] border border-[#6C63FF]/30 text-[11px] font-mono text-[#E2E8F0]"
-                          >
-                            <strong className="text-[#A39DFF]">
-                              {tag.slice(0, 2)}
-                            </strong>
-                            {tag.slice(2)}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* All Registered Projects Grid */}
-              <motion.div
-                layout
-                data-testid="club-projects-grid"
-                className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch"
-              >
-                <AnimatePresence mode="popLayout">
-                  {filteredProjects.map((proj, index) => {
-                    const displayTitle =
-                      isEn && proj.titleEn ? proj.titleEn : proj.title;
-                    const displayCategoryLabel =
-                      isEn && proj.categoryLabelEn
-                        ? proj.categoryLabelEn
-                        : proj.categoryLabel;
-                    const displayStatusLabel =
-                      isEn && proj.statusLabelEn
-                        ? proj.statusLabelEn
-                        : proj.statusLabel;
-                    const displaySummary =
-                      isEn && proj.summaryEn ? proj.summaryEn : proj.summary;
-                    const displayMetric =
-                      isEn && proj.highlightMetricEn
-                        ? proj.highlightMetricEn
-                        : proj.highlightMetric;
-                    const displayTheme =
-                      isEn && proj.chemicalThemeEn
-                        ? proj.chemicalThemeEn
-                        : proj.chemicalTheme;
-
-                    return (
-                      <motion.article
-                        layout
-                        key={proj.id}
-                        initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{
-                          duration: 0.32,
-                          delay: index * 0.04,
-                          ease: [0.16, 1, 0.3, 1],
-                        }}
-                        whileHover={{ y: -4 }}
-                        className="google-one-tonal-card rounded-[28px] p-6 sm:p-7 flex flex-col justify-between"
-                      >
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2 text-xs font-mono font-semibold">
-                            <span className="text-[#6C63FF] dark:text-[#A39DFF]">
-                              {displayCategoryLabel}
-                            </span>
-                            <span aria-hidden="true" className="text-[#9CA3AF]">
-                              ·
-                            </span>
-                            <span className="text-[#5F6368] dark:text-[#94A3B8]">
-                              {proj.semester}
-                            </span>
-                            <span aria-hidden="true" className="text-[#9CA3AF]">
-                              ·
-                            </span>
-                            <span
-                              className={
-                                proj.status === 'ACTIVE'
-                                  ? 'text-[#0D9488] dark:text-[#34D399]'
-                                  : proj.status === 'UPCOMING'
-                                  ? 'text-[#D97706] dark:text-[#FBBF24]'
-                                  : 'text-[#0284C7] dark:text-[#38BDF8]'
-                              }
-                            >
-                              {displayStatusLabel}
-                            </span>
-                          </div>
-
-                          <h3 className="mt-3 font-display text-xl font-bold text-[#1F1F2E] dark:text-white leading-snug">
-                            {displayTitle}
-                          </h3>
-
-                          <p className="mt-2.5 text-sm text-[#4A4A68] dark:text-[#CBD5E1] leading-relaxed">
-                            {displaySummary}
-                          </p>
-                        </div>
-
-                        <div className="mt-6 pt-4 border-t border-[#DFDBD2] dark:border-[#6C63FF]/20 space-y-3.5">
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono font-semibold">
-                            <span className="text-[#0284C7] dark:text-[#38BDF8]">
-                              {displayTheme}
-                            </span>
-                            <span className="text-[#D97706] dark:text-[#FBBF24] tabular-nums">
-                              {displayMetric}
-                            </span>
-                          </div>
-
-                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => handleCopyProjectLink(proj.slug)}
-                                title={
-                                  isEn
-                                    ? `Copy direct link: /du-an/${proj.slug}`
-                                    : `Sao chép link riêng: /du-an/${proj.slug}`
-                                }
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full google-one-subcard-pill text-[11px] font-mono font-semibold text-[#4A4A68] dark:text-[#CBD5E1] hover:text-[#6C63FF] dark:hover:text-white transition-colors cursor-pointer"
-                              >
-                                {copiedSlug === proj.slug ? (
-                                  <>
-                                    <Check className="w-3.5 h-3.5 text-[#0D9488] dark:text-[#34D399]" />
-                                    <span className="text-[#0D9488] dark:text-[#34D399]">
-                                      {isEn ? 'Copied' : 'Đã chép link'}
-                                    </span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Link2 className="w-3.5 h-3.5 text-[#6C63FF] dark:text-[#A39DFF]" />
-                                    <span>/du-an/{proj.slug}</span>
-                                  </>
-                                )}
-                              </button>
-
-                              {(proj.slug === 'giai-ma-18-nguyen-to-nhan-cach' ||
-                                proj.slug === '3d-molecular-studio') && (
-                                <a
-                                  href={
-                                    proj.slug === '3d-molecular-studio'
-                                      ? '/3d-molecular-studio.html'
-                                      : '/18-nguyen-to-nhan-cach.html'
-                                  }
-                                  title={
-                                    isEn
-                                      ? 'Open standalone fullscreen link'
-                                      : 'Mở link độc lập toàn màn hình'
-                                  }
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#0284C7]/15 dark:bg-[#38BDF8]/20 text-[11px] font-mono font-semibold text-[#0284C7] dark:text-[#38BDF8] hover:bg-[#0284C7]/25 transition-colors"
-                                >
-                                  <Maximize2 className="w-3 h-3" />
-                                  <span>
-                                    {isEn ? 'Fullscreen' : 'Toàn màn hình'}
-                                  </span>
-                                </a>
-                              )}
-                            </div>
-
-                            <motion.button
-                              type="button"
-                              data-testid={`open-project-btn-${proj.slug}`}
-                              whileHover={{ scale: 1.03 }}
-                              whileTap={{ scale: 0.96 }}
-                              onClick={() => onOpenProjectExperience?.(proj.slug)}
-                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full google-one-chem-btn text-xs font-semibold text-white cursor-pointer whitespace-nowrap shrink-0"
-                            >
-                              <span>
-                                {lang === 'vi'
-                                  ? 'Trải Nghiệm Dự Án'
-                                  : 'Experience Project'}
-                              </span>
-                              <ArrowUpRight className="w-3.5 h-3.5" />
-                            </motion.button>
-                          </div>
-                        </div>
-                      </motion.article>
-                    );
-                  })}
-                </AnimatePresence>
-              </motion.div>
-            </div>
-          </section>
-
-          {/* SECTION 04: DYNAMIC CATEGORY / MODULE SYNC ARCHITECTURE */}
-          <section
-            id="danh-muc"
-            className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#0D0C1D] transition-colors duration-300"
-          >
-            <div className="max-w-5xl mx-auto">
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
-                className="bg-white dark:bg-[#16142E] rounded-[32px] p-6 sm:p-10 border border-[#E5E2DC] dark:border-[#6C63FF]/35 shadow-xs"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#EFECE6] dark:border-[#6C63FF]/20">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[#6C63FF] dark:text-[#A39DFF]">
-                      <FolderGit2 className="w-4 h-4 text-[#6C63FF] dark:text-[#A39DFF]" />
-                      <span>
-                        {isEn
-                          ? 'EXTENSIBLE CATEGORY & MODULE SYNC HUB'
-                          : 'CỔNG ĐỒNG BỘ MÃ NỀN DANH MỤC MỞ RỘNG'}
-                      </span>
-                    </div>
-                    <h2 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-[#1F1F2E] dark:text-white text-balance">
-                      {lang === 'vi'
-                        ? 'Đồng Bộ Hóa Danh Mục & Dự Án Mới Của BWAN CLUB'
-                        : 'Synchronize New BWAN CLUB Categories & Projects'}
-                    </h2>
-                    <p className="mt-1 text-sm text-[#4A4A68] dark:text-[#CBD5E1]">
-                      {isEn ? (
-                        <>
-                          When you upload JSON configuration or descriptions for
-                          new categories, the system automatically normalizes
-                          them with the signature Chemistry palette (
-                          <code className="font-mono font-semibold text-[#6C63FF] dark:text-[#A39DFF]">
-                            #6c63ff
-                          </code>
-                          ) and publishes them immediately.
-                        </>
-                      ) : (
-                        <>
-                          Khi bạn tải mã JSON hoặc nội dung của các danh mục
-                          tiếp theo lên, hệ thống sẽ tự động chuẩn hóa theo tông
-                          màu Hóa học chủ đạo (
-                          <code className="font-mono font-semibold text-[#6C63FF] dark:text-[#A39DFF]">
-                            #6c63ff
-                          </code>
-                          ) và hiển thị tức thì.
-                        </>
-                      )}
-                    </p>
-                  </div>
-
-                  <motion.button
-                    type="button"
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.96 }}
-                    onClick={() => {
-                      setPayloadText(SAMPLE_SYNC_JSON);
-                      setCustomTitle(
-                        isEn
-                          ? '05. Micro-Crystal Art Photography Exhibition'
-                          : '05. Triển Lãm Nhiếp Ảnh Vi Tinh Thể Hóa học (Micro-Crystal Art)'
-                      );
-                      setSyncError(null);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F1F0FF] dark:bg-[#6C63FF]/25 hover:bg-[#E5E3FF] dark:hover:bg-[#6C63FF]/40 text-xs font-semibold text-[#6C63FF] dark:text-[#A39DFF] cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-auto"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>
-                      {isEn
-                        ? 'Load Sample JSON Category'
-                        : 'Nạp mã JSON danh mục mẫu'}
-                    </span>
-                  </motion.button>
-                </div>
-
-                <form onSubmit={handleSyncSubmit} className="mt-6 space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="sync-category-title"
-                        className="block text-xs font-semibold text-[#3C4043] dark:text-[#E2E8F0] mb-1.5"
-                      >
-                        {isEn
-                          ? 'New Category / Project Title'
-                          : 'Tên danh mục / Dự án bổ sung'}
-                      </label>
-                      <input
-                        id="sync-category-title"
-                        type="text"
-                        value={customTitle}
-                        onChange={(e) => setCustomTitle(e.target.value)}
-                        placeholder={
-                          isEn
-                            ? 'e.g., 05. Crystallography Special Project...'
-                            : 'VD: 05. Chuyên đề Tinh thể học...'
-                        }
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#F8F9FA] dark:bg-[#0D0C1D] border border-[#DBD8D0] dark:border-[#6C63FF]/35 text-sm text-[#1F1F2E] dark:text-white placeholder-[#9CA3AF] focus:outline-none focus:border-[#6C63FF]"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="sync-category-group"
-                        className="block text-xs font-semibold text-[#3C4043] dark:text-[#E2E8F0] mb-1.5"
-                      >
-                        {isEn
-                          ? 'Display Category Group'
-                          : 'Nhóm danh mục hiển thị'}
-                      </label>
-                      <select
-                        id="sync-category-group"
-                        value={customCategory}
-                        onChange={(e) =>
-                          setCustomCategory(
-                            e.target.value as typeof customCategory
-                          )
-                        }
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#F8F9FA] dark:bg-[#0D0C1D] border border-[#DBD8D0] dark:border-[#6C63FF]/35 text-sm text-[#1F1F2E] dark:text-white focus:outline-none focus:border-[#6C63FF]"
-                      >
-                        <option value="du-an">
-                          {isEn ? 'Experimental Project' : 'Dự Án Thực Nghiệm'}
-                        </option>
-                        <option value="su-kien">
-                          {isEn ? 'Annual Event' : 'Sự Kiện Thường Niên'}
-                        </option>
-                        <option value="nghien-cuu">
-                          {isEn ? 'Scientific Research' : 'Nghiên Cứu Khoa Học'}
-                        </option>
-                        <option value="ung-dung">
-                          {isEn ? 'Applied Chemistry App' : 'Ứng Dụng Hóa học'}
-                        </option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="sync-code-payload"
-                      className="block text-xs font-semibold text-[#3C4043] dark:text-[#E2E8F0] mb-1.5"
-                    >
-                      {isEn
-                        ? 'JSON Configuration Payload or Detailed Description'
-                        : 'Mã cấu hình JSON hoặc mô tả chi tiết danh mục'}
-                    </label>
-                    <textarea
-                      id="sync-code-payload"
-                      rows={4}
-                      value={payloadText}
-                      onChange={(e) => setPayloadText(e.target.value)}
-                      placeholder={
-                        isEn
-                          ? 'Paste JSON payload or project description for BWAN CLUB here to synchronize...'
-                          : 'Dán mã JSON hoặc nội dung mô tả danh mục mới của BWAN CLUB vào đây để đồng bộ...'
-                      }
-                      className="w-full rounded-2xl bg-[#F8F9FA] dark:bg-[#0D0C1D] border border-[#DBD8D0] dark:border-[#6C63FF]/35 p-3.5 font-mono text-xs text-[#1F1F2E] dark:text-white placeholder-[#9CA3AF] focus:outline-none focus:border-[#6C63FF]"
-                    />
-                  </div>
-
-                  {syncError && (
-                    <p
-                      role="alert"
-                      className="text-xs text-[#DC2626] dark:text-[#F87171] font-semibold"
-                    >
-                      {syncError}
-                    </p>
-                  )}
-
-                  {syncSuccess && (
-                    <div
-                      role="status"
-                      className="flex items-center gap-2 text-xs text-[#0D9488] dark:text-[#34D399] bg-[#F0FDFA] dark:bg-[#064E3B]/40 border border-[#99F6E4] dark:border-[#34D399]/40 px-4 py-3 rounded-xl font-semibold"
-                    >
-                      <CheckCircle className="w-4 h-4 shrink-0" />
-                      <span>{syncSuccess}</span>
-                    </div>
-                  )}
-
-                  <div className="pt-2">
-                    <motion.button
-                      type="submit"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.96 }}
-                      className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full google-one-chem-btn text-sm font-semibold cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <UploadCloud className="w-4 h-4" />
-                      <span>
-                        {isEn
-                          ? 'Synchronize Category to Website'
-                          : 'Đồng Bộ Danh Mục Lên Website'}
-                      </span>
-                    </motion.button>
-                  </div>
-                </form>
-              </motion.div>
-            </div>
-          </section>
-        </>
-      )}
-
-      {/* SECTION 03: "GEN 6 SẼ CÓ GÌ??" FULL 12-MONTH MASTER ROADMAP + FEATURED EVENTS */}
-      {showEvents && (
-        <>
-          <section
-            id="lo-trinh-gen6"
-            data-testid="gen6-roadmap-section"
-            className="google-one-chem-section-wash py-16 sm:py-20 px-4 sm:px-6 lg:px-8 transition-colors duration-300"
-          >
-            <div className="max-w-7xl mx-auto">
-              {/* Header */}
-              <div className="max-w-3xl">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F1F0FF] dark:bg-[#6C63FF]/25 border border-[#6C63FF]/30 text-xs font-mono font-bold text-[#6C63FF] dark:text-[#A39DFF]">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>
-                    {isEn
-                      ? 'FULL ACADEMIC YEAR MASTER PLAN (10/2026 – 09/2027)'
-                      : 'KẾ HOẠCH HOẠT ĐỘNG TOÀN NIÊN KHÓA (10/2026 – 09/2027)'}
-                  </span>
-                </div>
-
-                <h2 className="mt-3 font-display text-3xl sm:text-4xl font-extrabold text-[#1F1F2E] dark:text-white tracking-tight text-balance">
-                  {isEn ? '“WHAT’S IN GEN 6??” — ' : '“GEN 6 SẼ CÓ GÌ??” — '}
-                  <span className="google-one-chem-gradient-text">
-                    {isEn
-                      ? 'BWAN CLUB 12-Month Roadmap'
-                      : 'Lộ Trình 12 Tháng BWAN CLUB'}
-                  </span>
-                </h2>
-
-                <p className="mt-2.5 text-sm sm:text-base text-[#4A4A68] dark:text-[#CBD5E1] leading-relaxed">
-                  {isEn ? (
-                    <>
-                      Complete overview of Generation 6 milestones at Le Quy Don
-                      High School for the Gifted, Da Nang: from First Meeting
-                      (01/11/2026), internal Lab Tours, Website Launch,
-                      Valentine Preorder, BWAN 6th Birthday, Gen 6 Workshop, and
-                      Club Fair to <strong>BWAN CAMP 2027 (22/08)</strong>.
-                    </>
-                  ) : (
-                    <>
-                      Toàn cảnh chuỗi hoạt động xuyên suốt nhiệm kỳ Gen 6 tại
-                      THPT Chuyên Lê Quý Đôn Đà Nẵng: từ First Meeting
-                      (01/11/2026), chuỗi Lab Tour nội bộ, Ra mắt Website,
-                      Preorder Valentine, Sinh nhật BWAN 6 tuổi, Workshop Gen 6,
-                      Club Fair đến đại sự kiện{' '}
-                      <strong>BWAN CAMP 2027 (22/08)</strong>.
-                    </>
-                  )}
-                </p>
-              </div>
-
-              {/* Phase Filter Bar */}
-              <div
-                role="group"
-                aria-label={
-                  isEn
-                    ? 'Filter roadmap by semester and phase'
-                    : 'Lọc lộ trình theo học kỳ và giai đoạn'
-                }
-                className="mt-7 flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-[#EAE7E0] dark:bg-[#191632] w-fit"
-              >
-                {[
-                  {
-                    id: 'all',
-                    label: isEn ? 'All 12 Months' : 'Tất cả 12 mốc tháng',
-                  },
-                  {
-                    id: 'hk1-2026',
-                    label: isEn
-                      ? 'Sem I (10 – 12/2026)'
-                      : 'HK I (10 – 12/2026)',
-                  },
-                  {
-                    id: 'xuan-2027',
-                    label: isEn
-                      ? 'Spring & Valentine (01 – 03/2027)'
-                      : 'Xuân & Valentine (01 – 03/2027)',
-                  },
-                  {
-                    id: 'hk2-2027',
-                    label: isEn
-                      ? 'Sem II & Club Fair (04 – 06/2027)'
-                      : 'HK II & Club Fair (04 – 06/2027)',
-                  },
-                  {
-                    id: 'he-camp-2027',
-                    label: isEn
-                      ? 'Summer & BWAN CAMP (07 – 09/2027)'
-                      : 'Hè & BWAN CAMP (07 – 09/2027)',
-                  },
-                ].map((tab) => {
-                  const isSelected = roadmapPhase === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() =>
-                        setRoadmapPhase(tab.id as typeof roadmapPhase)
-                      }
-                      className={`relative px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                        isSelected
-                          ? 'text-white'
-                          : 'text-[#4A4A68] dark:text-[#CBD5E1] hover:text-[#1F1F2E] dark:hover:text-white'
-                      }`}
-                    >
-                      {isSelected && (
-                        <motion.span
-                          layoutId="roadmap-phase-pill"
-                          className="absolute inset-0 rounded-xl bg-[#6C63FF]"
-                          transition={{
-                            type: 'spring',
-                            stiffness: 400,
-                            damping: 30,
-                          }}
-                        />
-                      )}
-                      <span className="relative z-10">{tab.label}</span>
-                    </button>
+                {filteredRoadmap.map((month) => {
+                  const isKeyMonth = KEY_MILESTONE_MONTH_IDS.has(month.id);
+                  const displayPhaseLabel =
+                    isEn && month.phaseLabelEn
+                      ? month.phaseLabelEn
+                      : month.phaseLabel;
+                  const rawMonthLabel =
+                    isEn && month.monthLabelEn
+                      ? month.monthLabelEn
+                      : month.monthLabel;
+                  const displayMonthLabel = rawMonthLabel.replace(
+                    /(\d+)\/(\d+)/,
+                    '$1 / $2'
                   );
-                })}
-              </div>
+                  const displayBadge =
+                    isEn && month.highlightBadgeEn
+                      ? month.highlightBadgeEn
+                      : month.highlightBadge;
 
-              {/* 12-Month Timeline Cards Grid */}
-              <motion.div
-                layout
-                className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"
-              >
-                <AnimatePresence mode="popLayout">
-                  {filteredRoadmap.map((month, idx) => {
-                    const displayPhaseLabel =
-                      isEn && month.phaseLabelEn
-                        ? month.phaseLabelEn
-                        : month.phaseLabel;
-                    const displayMonthLabel =
-                      isEn && month.monthLabelEn
-                        ? month.monthLabelEn
-                        : month.monthLabel;
-                    const displayBadge =
-                      isEn && month.highlightBadgeEn
-                        ? month.highlightBadgeEn
-                        : month.highlightBadge;
+                  return (
+                    <div key={month.id} className="relative">
+                      {/* Glowing Violet Orbit Dot on the Left Axis */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute -left-7 sm:-left-10 top-8 -translate-x-1/2 rounded-full bg-[#7C73FF] border-2 border-white dark:border-[#070812] ${
+                          isKeyMonth
+                            ? 'w-3.5 h-3.5 shadow-[0_0_16px_rgba(124,115,255,0.9)] ring-4 ring-[#7C73FF]/20 dark:ring-[#7C73FF]/25'
+                            : 'w-3 h-3 shadow-[0_0_10px_rgba(124,115,255,0.65)]'
+                        }`}
+                      />
 
-                    return (
-                      <motion.article
-                        layout
-                        key={month.id}
-                        initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        transition={{ duration: 0.3, delay: idx * 0.03 }}
-                        whileHover={{ y: -4 }}
-                        className="google-one-tonal-card rounded-[28px] p-6 flex flex-col justify-between relative overflow-hidden"
+                      <article
+                        className={`rounded-2xl p-6 lg:p-7 bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border shadow-sm dark:shadow-[0_18px_46px_-24px_rgba(0,0,0,0.75)] transition-all duration-300 text-left ${
+                          isKeyMonth
+                            ? 'border-[#6C63FF]/35 dark:border-[#8B85FF]/35 hover:border-[#6C63FF]/50 dark:hover:border-[#8B85FF]/55'
+                            : 'border-slate-200/80 dark:border-white/[0.08] hover:border-[#6C63FF]/35 dark:hover:border-[#8B85FF]/40'
+                        }`}
                       >
-                        <div>
-                          {/* Top Month Header */}
-                          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#DFDBD2] dark:border-[#6C63FF]/25">
-                            <div>
-                              <span className="block text-[11px] font-mono font-semibold text-[#5F6368] dark:text-[#94A3B8]">
-                                {displayPhaseLabel}
-                              </span>
-                              <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#1F1F2E] dark:text-white mt-0.5">
-                                {displayMonthLabel}
-                              </h3>
-                            </div>
-
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+                          {/* Left Region (4 cols): Large Month Milestone + Stage Name */}
+                          <div className="lg:col-span-4 space-y-2.5">
+                            <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#11131D] dark:text-white tracking-[-0.02em] leading-snug tabular-nums">
+                              {displayMonthLabel}
+                            </h2>
+                            <p className="text-sm font-medium text-[#4B5063] dark:text-[#A6ADC4] leading-relaxed">
+                              {displayPhaseLabel}
+                            </p>
                             {displayBadge && (
-                              <span className="px-2.5 py-1 rounded-full bg-[#6C63FF]/15 dark:bg-[#6C63FF]/30 text-[#6C63FF] dark:text-[#A39DFF] font-mono text-[10px] font-bold shrink-0">
-                                {displayBadge}
-                              </span>
+                              <div className="pt-0.5">
+                                <span
+                                  className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide ${
+                                    isKeyMonth
+                                      ? 'bg-[#6C63FF]/12 dark:bg-[#7C73FF]/20 border border-[#6C63FF]/25 dark:border-[#8B85FF]/35 text-[#6C63FF] dark:text-[#C4B5FD]'
+                                      : 'bg-slate-100/90 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.08] text-[#4B5063] dark:text-[#CBD5E1]'
+                                  }`}
+                                >
+                                  {displayBadge}
+                                </span>
+                              </div>
                             )}
                           </div>
 
-                          {/* Monthly Bullet Items */}
-                          <div className="mt-4 space-y-3">
+                          {/* Right Region (8 cols): Clean Activity Rows with Soft Hover + Refined Type Badges */}
+                          <div className="lg:col-span-8 space-y-2">
                             {month.items.map((item, itemIdx) => {
-                              const badge = getRoadmapItemBadge(item.type);
+                              const meta = getRoadmapItemMeta(item.type);
                               const itemTitle =
                                 isEn && item.titleEn
                                   ? item.titleEn
@@ -1303,78 +1026,77 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                                 isEn && item.dateNoteEn
                                   ? item.dateNoteEn
                                   : item.dateNote;
+
                               return (
                                 <div
                                   key={itemIdx}
-                                  className="google-one-subcard rounded-2xl p-3.5 space-y-1.5"
+                                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-4 py-3 rounded-xl bg-slate-50/75 dark:bg-white/[0.025] border border-transparent hover:bg-[#6C63FF]/[0.05] dark:hover:bg-white/[0.06] hover:border-slate-200/80 dark:hover:border-white/[0.09] transition-colors duration-200"
                                 >
-                                  <div className="flex items-center justify-between gap-2">
+                                  <div className="flex items-start gap-3 min-w-0">
                                     <span
-                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold ${badge.color}`}
-                                    >
-                                      {badge.icon}
-                                      <span>{badge.tag}</span>
-                                    </span>
-
-                                    {itemDate && (
-                                      <span className="text-[11px] font-mono font-semibold text-[#5F6368] dark:text-[#94A3B8]">
-                                        {itemDate}
-                                      </span>
-                                    )}
+                                      aria-hidden="true"
+                                      className={`mt-2 w-2 h-2 rounded-full shrink-0 ${meta.dotColor}`}
+                                    />
+                                    <div className="min-w-0">
+                                      <p className="text-[15px] font-semibold text-[#11131D] dark:text-white leading-snug">
+                                        {itemTitle}
+                                      </p>
+                                      <p className="mt-0.5 text-xs font-medium text-[#4B5063] dark:text-[#A6ADC4] tabular-nums">
+                                        {itemDate ||
+                                          (isEn ? 'All month' : 'Trong tháng')}
+                                      </p>
+                                    </div>
                                   </div>
 
-                                  <p className="font-display text-sm font-bold text-[#1F1F2E] dark:text-white leading-snug">
-                                    {itemTitle}
-                                  </p>
+                                  <span
+                                    className={`inline-flex items-center self-start sm:self-center ml-5 sm:ml-0 px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 ${meta.badgeClass}`}
+                                  >
+                                    {meta.tag}
+                                  </span>
                                 </div>
                               );
                             })}
                           </div>
                         </div>
-
-                        <div className="mt-5 pt-3 border-t border-[#DFDBD2] dark:border-[#6C63FF]/20 flex items-center justify-between text-[11px] font-mono text-[#5F6368] dark:text-[#94A3B8]">
-                          <span>BWAN CLUB Gen 6</span>
-                          <span className="font-bold text-[#6C63FF] dark:text-[#A39DFF]">
-                            {isEn
-                              ? `${month.items.length} key milestones`
-                              : `${month.items.length} đầu việc trọng tâm`}
-                          </span>
-                        </div>
-                      </motion.article>
-                    );
-                  })}
-                </AnimatePresence>
+                      </article>
+                    </div>
+                  );
+                })}
               </motion.div>
             </div>
           </section>
 
+          {/* Subtle Aligned Separator */}
+          <div aria-hidden="true" className="max-w-7xl mx-auto px-6 lg:px-10">
+            <div className="border-t border-slate-200/80 dark:border-white/[0.08]" />
+          </div>
+
           {/* FEATURED EVENTS REGISTRATION CARDS */}
-          <section
-            id="su-kien"
-            className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#0D0C1D] transition-colors duration-300"
-          >
-            <div className="max-w-7xl mx-auto">
-              <div className="text-center max-w-3xl mx-auto">
-                <p className="text-xs font-mono font-semibold text-[#D97706] dark:text-[#FBBF24] tracking-wide">
+          <section id="su-kien" className="py-16 lg:py-20">
+            <div className="max-w-7xl mx-auto px-6 lg:px-10">
+              {/* Left-Aligned Header */}
+              <div className="max-w-2xl text-left">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#6C63FF] dark:text-[#A5A0FF]">
                   {lang === 'vi'
                     ? 'ĐĂNG KÝ THAM DỰ CÁC HOẠT ĐỘNG TRỌNG TÂM'
                     : 'REGISTER FOR FEATURED GEN 6 EVENTS'}
                 </p>
-                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#1F1F2E] dark:text-white tracking-tight text-balance">
+                <h2 className="mt-2.5 font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#11131D] dark:text-white tracking-[-0.025em] leading-[1.18]">
                   {lang === 'vi'
                     ? 'Tiêu Điểm Sự Kiện Tại '
                     : 'Featured Events at '}
-                  <span className="text-[#6C63FF] dark:text-[#A39DFF]">
+                  <span className="cosmic-gradient-text">
                     BWAN CLUB
                   </span>
                 </h2>
-                <p className="mt-3 text-base text-[#4A4A68] dark:text-[#CBD5E1] leading-relaxed">
+                <p className="mt-3 text-[15px] text-[#4B5063] dark:text-[#A6ADC4] leading-relaxed">
                   {lang === 'vi'
                     ? 'Đăng ký tham gia trực tiếp các chuỗi hoạt động nổi bật của BWAN CLUB Gen 6 tại Trường THPT Chuyên Lê Quý Đôn Đà Nẵng.'
                     : 'Register for BWAN CLUB Gen 6 flagship activities at Le Quy Don High School for the Gifted, Da Nang.'}
                 </p>
               </div>
 
+              {/* 3 Sharp Cosmic Glass Event Columns */}
               <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
                 {events.map((evt, index) => {
                   const displayTitle =
@@ -1392,52 +1114,49 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                   return (
                     <motion.article
                       key={evt.id}
-                      initial={{ opacity: 0, y: 20 }}
+                      initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{
-                        duration: 0.4,
-                        delay: index * 0.08,
-                        ease: [0.16, 1, 0.3, 1],
+                        duration: 0.34,
+                        delay: index * 0.06,
+                        ease: [0.22, 1, 0.36, 1],
                       }}
-                      whileHover={{ y: -5 }}
-                      className="google-one-tonal-card rounded-[28px] p-6 sm:p-7 flex flex-col justify-between"
+                      className="rounded-2xl p-6 lg:p-7 bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] hover:border-[#6C63FF]/40 dark:hover:border-[#8B85FF]/40 shadow-sm dark:shadow-[0_18px_46px_-24px_rgba(0,0,0,0.75)] hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between text-left"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2 text-xs font-mono font-semibold">
-                          <span className="inline-flex items-center gap-1.5 text-[#D97706] dark:text-[#FBBF24]">
-                            <Calendar className="w-3.5 h-3.5" />
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+                          <span className="inline-flex items-center gap-1.5 text-[#6C63FF] dark:text-[#A5A0FF] tabular-nums">
+                            <Calendar className="w-4 h-4 shrink-0" />
                             <span>{displayDate}</span>
                           </span>
-                          <span className="text-[#0284C7] dark:text-[#38BDF8]">
+                          <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100/85 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] text-[#4B5063] dark:text-[#C4B5FD] tabular-nums">
                             {displayFormula}
                           </span>
                         </div>
 
-                        <h3 className="mt-3 font-display text-xl font-bold text-[#1F1F2E] dark:text-white leading-snug">
+                        <h3 className="mt-4 font-display text-xl font-bold text-[#11131D] dark:text-white leading-snug">
                           {displayTitle}
                         </h3>
 
-                        <p className="mt-2.5 text-sm text-[#4A4A68] dark:text-[#CBD5E1] leading-relaxed">
+                        <p className="mt-3 text-[15px] text-[#4B5063] dark:text-[#A6ADC4] leading-relaxed">
                           {displayDesc}
                         </p>
                       </div>
 
-                      <div className="mt-6 pt-4 border-t border-[#DFDBD2] dark:border-[#6C63FF]/20 space-y-3">
-                        <div className="flex items-center gap-2 text-xs font-medium text-[#3C4043] dark:text-[#E2E8F0]">
-                          <MapPin className="w-4 h-4 text-[#6C63FF] dark:text-[#A39DFF] shrink-0" />
+                      <div className="mt-6 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] space-y-4">
+                        <div className="flex items-start gap-2 text-sm font-medium text-[#11131D] dark:text-[#E2E8F0]">
+                          <MapPin className="w-4 h-4 text-[#6C63FF] dark:text-[#8B85FF] shrink-0 mt-0.5" />
                           <span>{displayLoc}</span>
                         </div>
 
-                        <div className="flex items-center justify-between pt-1">
-                          <span className="text-xs font-mono font-semibold text-[#0D9488] dark:text-[#34D399] tabular-nums">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-sm font-semibold text-[#047857] dark:text-emerald-400 tabular-nums">
                             {isEn
-                              ? `${evt.spotsRemaining} spots remaining`
-                              : `Còn ${evt.spotsRemaining} suất tham dự`}
+                              ? `${evt.spotsRemaining} spots left`
+                              : `Còn ${evt.spotsRemaining} suất`}
                           </span>
-                          <motion.button
+                          <button
                             type="button"
-                            whileHover={{ scale: 1.04 }}
-                            whileTap={{ scale: 0.95 }}
                             onClick={() =>
                               onOpenJoinModal(
                                 isEn
@@ -1445,10 +1164,10 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                                   : 'Ban Đối Ngoại'
                               )
                             }
-                            className="px-4 py-2 rounded-full google-one-chem-btn text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                            className="px-4 py-2.5 rounded-full google-one-chem-btn text-sm font-semibold cursor-pointer whitespace-nowrap shrink-0"
                           >
                             {lang === 'vi' ? 'Đăng ký tham dự' : 'Register'}
-                          </motion.button>
+                          </button>
                         </div>
                       </div>
                     </motion.article>

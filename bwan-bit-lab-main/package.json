@@ -1,0 +1,27 @@
+{
+  "name": "bwan-bit-lab",
+  "private": true,
+  "version": "10.1.0",
+  "scripts": {
+    "dev": "node preview.cjs",
+    "dev:express": "tsx server.ts",
+    "build": "node -e \"const fs=require('node:fs');fs.rmSync('dist',{recursive:true,force:true});fs.cpSync('bwan-static','dist',{recursive:true});\"",
+    "start": "node preview.cjs",
+    "preview": "node preview.cjs",
+    "test": "node tests.cjs",
+    "test:ts": "node --test src/bwan.test.ts",
+    "test:all": "node tests.cjs && node --test src/bwan.test.ts",
+    "export-data": "node export-data.cjs",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.3"
+  }
+}

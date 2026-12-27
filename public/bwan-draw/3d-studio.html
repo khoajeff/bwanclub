@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BWAN CLUB - 3D Organic Molecular Studio</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/studio3d-De-rhkEu.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="./assets/vendor-three-BkJ4Wssr.js">
+  <link rel="stylesheet" crossorigin href="./assets/studio3d-BmX0mzBW.css">
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="logo-wrap" title="BWAN CLUB">
+        <img id="club-logo" alt="BWAN CLUB Logo" />
+        <svg id="club-logo-fallback" viewBox="0 0 24 24" fill="none" stroke="#6c63ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(30 12 12)"></ellipse>
+          <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-30 12 12)"></ellipse>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <span>BWAN CLUB</span>
+        <span class="brand-badge" data-i18n="studioBadge">3D Organic Molecular Studio</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn" id="btn-open-io" title="Import / Export (.JSON, .SDF, .MOL, .XYZ)">
+        <span>⇄</span>
+        <span data-i18n="ioBtn">Import / Export</span>
+      </button>
+
+      <!-- Language Toggle (VI / EN) -->
+      <div class="seg-toggle" role="group" aria-label="Language Toggle">
+        <button class="seg-btn active" id="lang-vi" onclick="setLanguage('vi')">VI</button>
+        <button class="seg-btn" id="lang-en" onclick="setLanguage('en')">EN</button>
+      </div>
+
+      <!-- Theme Toggle (Light / Dark) -->
+      <button class="btn" id="btn-theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">☀️</span>
+        <span id="theme-label" data-i18n="themeDark">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 3-COLUMN RESIZABLE WORKBENCH -->
+  <main class="workbench" id="workbench">
+    <!-- LEFT PANEL: LIBRARY & PUBCHEM -->
+    <aside class="panel-left" id="panel-left">
+      <div class="search-box">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Tìm công thức, tên IUPAC, CID (vd: C2H6O, Aspirin)..."
+            autocomplete="off"
+          />
+          <button class="clear-search-btn" id="btn-clear-search" title="Clear">✕</button>
+        </div>
+        <div class="pubchem-action-bar" style="flex-direction: column; gap: 6px;">
+          <select id="cloud-source-select" class="search-input" style="padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;">
+            <option value="auto">🌐 Tự động đa nguồn (PubChem → Cactus → PDB → ChEMBL)</option>
+            <option value="pubchem">☁️ PubChem 3D (Tên, Công thức, CID)</option>
+            <option value="cactus">🧪 NIH Cactus 3D (Tên, Số CAS, Chuỗi SMILES)</option>
+            <option value="rcsb">🧬 RCSB PDB Sinh học (Mã 3 ký tự: ATP, HEM, NAD...)</option>
+            <option value="chembl">💊 EBI ChEMBL (Hoạt chất Dược phẩm)</option>
+          </select>
+          <button class="btn btn-primary pubchem-btn" id="btn-pubchem-search">
+            <span>☁️</span>
+            <span data-i18n="searchPubchem">Tải cấu trúc 3D Đa Nguồn</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="category-pills" id="category-pills"></div>
+      <div class="molecule-list" id="molecule-list"></div>
+    </aside>
+
+    <!-- SPLITTER 1 -->
+    <div class="splitter" id="splitter-left" title="Kéo để thay đổi kích thước"></div>
+
+    <!-- CENTER PANEL: THREE.JS 3D VIEWPORT -->
+    <section class="panel-center" id="panel-center">
+      <div id="viewport-canvas-container">
+        <canvas id="three-canvas"></canvas>
+        <div id="labels-overlay"></div>
+
+        <!-- TOP HUD CONTROLS -->
+        <div class="hud-top">
+          <div class="hud-group" id="style-controls">
+            <button class="hud-btn active" data-style="ball-stick" onclick="setRenderStyle('ball-stick')" data-i18n="styleBallStick">Ball & Stick</button>
+            <button class="hud-btn" data-style="space-fill" onclick="setRenderStyle('space-fill')" data-i18n="styleSpaceFill">Space-Filling (CPK)</button>
+            <button class="hud-btn" data-style="wireframe" onclick="setRenderStyle('wireframe')" data-i18n="styleWireframe">Stick / Wireframe</button>
+          </div>
+
+          <div class="hud-group">
+            <button class="hud-btn active" id="btn-toggle-labels" onclick="toggleLabels()" data-i18n="hudLabels">Atom & Hyb Labels</button>
+            <button class="hud-btn" id="btn-toggle-angles" onclick="toggleBondAnglesOverlay()" data-i18n="hudAngles">Bond Angles</button>
+            <button class="hud-btn active" id="btn-toggle-rotate" onclick="toggleAutoRotate()" data-i18n="hudRotate">Auto-Rotate</button>
+            <button class="hud-btn" onclick="resetCameraView()" data-i18n="hudReset">Reset View</button>
+          </div>
+        </div>
+
+        <!-- BOTTOM HUD: RAYCASTER MEASUREMENT & CPK LEGEND -->
+        <div class="hud-bottom">
+          <div class="measure-banner" id="measure-banner">
+            <span data-i18n="measureHint">💡 Nhấp 1 nguyên tử xem lai hóa, 2 nguyên tử đo độ dài liên kết (Å), 3 nguyên tử đo góc liên kết (°).</span>
+          </div>
+
+          <div class="cpk-legend" id="cpk-legend">
+            <div class="cpk-legend-header" onclick="document.getElementById('cpk-legend').classList.toggle('collapsed')">
+              <span data-i18n="cpkLegendTitle">CPK Element Colors</span>
+              <span>▾</span>
+            </div>
+            <div class="cpk-legend-grid" id="cpk-legend-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPLITTER 2 -->
+    <div class="splitter" id="splitter-right" title="Kéo để thay đổi kích thước"></div>
+
+    <!-- RIGHT PANEL: SCIENTIFIC COMPOUND INSPECTOR -->
+    <aside class="panel-right" id="panel-right">
+      <div class="inspector-header">
+        <div>
+          <div class="inspector-title" id="insp-header-title">Methane</div>
+          <div style="font-size: 11.5px; color: var(--text-muted);" id="insp-header-sub">Hydrocarbon • Alkane</div>
+        </div>
+        <button class="btn" id="btn-save-cloud" style="display: none;" onclick="saveCurrentToLocal()">
+          <span>💾</span>
+          <span data-i18n="saveLocal">Save</span>
+        </button>
+      </div>
+
+      <div class="inspector-scroll">
+        <!-- Card 1: Overview & Nomenclature -->
+        <div class="sci-card">
+          <div class="sci-card-title">
+            <span data-i18n="cardOverview">1. Tổng quan & Danh pháp (IUPAC 2018)</span>
+            <a id="insp-cid-link" href="#" target="_blank" rel="noopener" style="color: var(--brand); text-decoration: none; font-size: 11px;">PubChem ↗</a>
+          </div>
+          <div class="kv-grid">
+            <div class="kv-box">
+              <div class="kv-label" data-i18n="lblFormula">Công thức phân tử</div>
+              <div class="kv-val mono" id="insp-formula">CH<sub>4</sub></div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-label" data-i18n="lblMolarMass">Khối lượng mol</div>
+              <div class="kv-val mono" id="insp-mw">16.04 g/mol</div>
+            </div>
+            <div class="kv-box full">
+              <div class="kv-label" data-i18n="lblIupac">Tên IUPAC (GDPT 2018 / Quốc tế)</div>
+              <div class="kv-val" id="insp-iupac">Methane</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-label" data-i18n="lblCommon">Tên thông thường</div>
+              <div class="kv-val" id="insp-common">Khí bùn / Marsh gas</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-label" data-i18n="lblFuncGroup">Nhóm chức / Phân loại</div>
+              <div class="kv-val" id="insp-group">Alkane</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: 3D Geometry, Hybridization & Bonding -->
+        <div class="sci-card">
+          <div class="sci-card-title" data-i18n="cardGeometry">2. Hình học 3D, Lai hóa & Liên kết</div>
+          <div class="kv-box full">
+            <div class="kv-label" data-i18n="lblHybridization">Trạng thái lai hóa nguyên tử</div>
+            <div class="badge-list" id="insp-hyb-badges"></div>
+          </div>
+          <div class="kv-grid">
+            <div class="kv-box full">
+              <div class="kv-label" data-i18n="lblBondAngles">Góc liên kết đặc trưng (VSEPR & Thực nghiệm 3D)</div>
+              <div class="kv-val mono" style="font-size: 12px;" id="insp-angles">∠H-C-H = 109.47° (Tứ diện đều)</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-label" data-i18n="lblBondLengths">Độ dài liên kết (Å)</div>
+              <div class="kv-val mono" style="font-size: 12px;" id="insp-lengths">C–H: 1.09 Å</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-label" data-i18n="lblPolarity">Độ phân cực / XLogP / TPSA</div>
+              <div class="kv-val" style="font-size: 12px;" id="insp-polarity">Không phân cực</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Physical & Chemical Properties -->
+        <div class="sci-card">
+          <div class="sci-card-title" data-i18n="cardPhysical">3. Tính chất Vật lý (Điều kiện chuẩn)</div>
+          <div class="kv-grid">
+            <div class="kv-box full">
+              <div class="kv-label" data-i18n="lblState">Trạng thái (25°C) & Cảm quan</div>
+              <div class="kv-val" id="insp-state">Khí không màu, không mùi</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-label" data-i18n="lblMp">Nhiệt độ nóng chảy</div>
+              <div class="kv-val mono" id="insp-mp">-182.5 °C</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-label" data-i18n="lblBp">Nhiệt độ sôi</div>
+              <div class="kv-val mono" id="insp-bp">-161.5 °C</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-label" data-i18n="lblDensity">Khối lượng riêng</div>
+              <div class="kv-val mono" id="insp-density">0.000656 g/cm³</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-label" data-i18n="lblSolubility">Độ tan trong nước</div>
+              <div class="kv-val" id="insp-solubility">Rất ít tan (22 mg/L)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Characteristic Reactions & Applications -->
+        <div class="sci-card">
+          <div class="sci-card-title" data-i18n="cardReactions">4. Phản ứng Đặc trưng & Ứng dụng</div>
+          <div class="rxn-block" id="insp-reactions"></div>
+          <div class="rxn-block" id="insp-applications" style="border-left-color: var(--success);"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- IMPORT / EXPORT MODAL (.JSON, .SDF, .MOL, .XYZ) -->
+  <div class="modal-backdrop" id="io-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span data-i18n="modalTitle">Nhập / Xuất Dữ liệu Phân tử 3D (.JSON, .SDF, .MOL, .XYZ)</span>
+        <button class="btn" onclick="closeIoModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button class="btn" onclick="exportCurrentMolecule('json')">Export .JSON</button>
+          <button class="btn" onclick="exportCurrentMolecule('xyz')">Export .XYZ</button>
+          <button class="btn" onclick="exportCurrentMolecule('mol')">Export .MOL (V2000)</button>
+          <label class="btn btn-primary" style="cursor: pointer;">
+            <span>📂 Tải tệp lên (.JSON/.SDF/.MOL/.XYZ)</span>
+            <input type="file" id="file-upload-input" accept=".json,.sdf,.mol,.xyz" style="display:none" onchange="handleFileUpload(event)" />
+          </label>
+        </div>
+        <textarea id="io-textarea" class="code-textarea" placeholder="Dán nội dung tệp .XYZ, .MOL/.SDF (V2000) hoặc .JSON vào đây để nạp trực tiếp mô hình 3D..."></textarea>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button class="btn" onclick="closeIoModal()" data-i18n="btnClose">Đóng</button>
+          <button class="btn btn-primary" onclick="importFromTextarea()" data-i18n="btnParseImport">Phân tích & Dựng hình 3D</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST -->
+  <div class="toast-msg" id="toast-msg"></div>
+
+</body>
+</html>

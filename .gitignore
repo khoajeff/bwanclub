@@ -2,7 +2,13 @@ node_modules/
 build/
 dist/
 coverage/
+backups/
+.vercel/
 .DS_Store
 *.log
 .env*
 !.env.example
+chemshield-server/.venv/
+**/__pycache__/
+chemshield-server/*.pt
+bwandraw-temp/

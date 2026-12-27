@@ -1,22 +1,28 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { Navbar, AppLanguage, AppRoute } from './components/Navbar';
-import { HeroSection, PageBannerHeader } from './components/HeroSection';
+import { HeroSection } from './components/HeroSection';
 import { BwanHeritageAndVisionSection } from './components/BwanHeritageAndVisionSection';
 import { ClubDivisionsSection } from './components/ClubDivisionsSection';
 import { CategorySyncHubSection } from './components/CategorySyncHubSection';
 import { ProjectExperiencePage } from './components/ProjectExperiencePage';
+import { VirtualLabPage } from './components/VirtualLabPage';
 import { ChemClubDonationModule } from './modules/chem-donation';
-import { AIAdvisorSection } from './components/AIAdvisorSection';
 import { FloatingAssistantWidget } from './components/FloatingAssistantWidget';
 import { JoinClubModal, MemberRegistration } from './components/JoinClubModal';
-import { BwanHexLogo } from './components/BwanHexLogo';
+import { CosmicFinaleFooter } from './components/CosmicFinaleFooter';
+import { CosmicBackdrop } from './components/CosmicBackdrop';
 import {
   INITIAL_CLUB_PROJECTS,
   INITIAL_CLUB_EVENTS,
   ClubProjectItem,
 } from './utils/chemistryEngine';
-import { ArrowRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { ArrowLeft } from 'lucide-react';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
+import { ScrollProgress } from './components/core/scroll-progress';
+import { KineticHeading } from './components/core/kinetic-heading';
+
+const THEME_STORAGE_KEY = 'bwan_club_theme_v1';
 
 const INITIAL_MEMBERS: MemberRegistration[] = [
   {
@@ -55,11 +61,20 @@ function resolveRouteFromPathname(pathname: string): AppRoute {
     clean === '/du-an' ||
     clean.startsWith('/du-an/') ||
     clean === '/3d-molecular-studio' ||
-    clean === '/molecular-studio'
+    clean === '/molecular-studio' ||
+    clean === '/bwan-draw' ||
+    clean === '/draw'
   ) {
     return '/du-an';
   }
   if (clean === '/su-kien') return '/su-kien';
+  if (
+    clean === '/lab-ao' ||
+    clean === '/bwan-bit-lab' ||
+    clean === '/virtual-lab'
+  ) {
+    return '/lab-ao';
+  }
   if (clean === '/donate' || clean === '/quyen-gop') {
     return '/donate';
   }
@@ -77,6 +92,9 @@ function extractProjectSlugFromPathname(pathname: string): string | null {
   const clean = pathname.replace(/\/+$/, '') || '/';
   if (clean === '/3d-molecular-studio' || clean === '/molecular-studio') {
     return '3d-molecular-studio';
+  }
+  if (clean === '/bwan-draw' || clean === '/draw') {
+    return 'bwan-draw';
   }
   if (clean === '/18-nguyen-to-nhan-cach' || clean === '/giai-ma-18-nguyen-to-nhan-cach') {
     return 'giai-ma-18-nguyen-to-nhan-cach';
@@ -100,6 +118,73 @@ const TAB_TRANSITION = {
   ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
 };
 
+interface SubPageEditorialHeaderProps {
+  kicker: string;
+  titlePrefix: string;
+  titleHighlight: string;
+  subtitle: string;
+  lang: AppLanguage;
+  onNavigate: (route: AppRoute) => void;
+}
+
+const SubPageEditorialHeader: React.FC<SubPageEditorialHeaderProps> = ({
+  kicker,
+  titlePrefix,
+  titleHighlight,
+  subtitle,
+  lang,
+  onNavigate,
+}) => (
+  <header className="bg-transparent">
+    <div className="max-w-7xl mx-auto px-6">
+      <div className="pt-24 sm:pt-28 pb-7 border-b border-slate-200/80 dark:border-white/10 text-left">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#6C63FF] dark:text-[#8B85FF]">
+            {kicker}
+          </p>
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/');
+            }}
+            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#4B5063] dark:text-[#A6ADC4] hover:text-[#6C63FF] dark:hover:text-[#8B85FF] transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4 text-[#6C63FF] dark:text-[#8B85FF] transition-transform group-hover:-translate-x-0.5" />
+            <span>
+              {lang === 'vi' ? 'Quay về Tổng quan' : 'Back to Overview'}
+            </span>
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-6 lg:gap-10">
+          <div className="lg:col-span-7">
+            <KineticHeading
+              key={`subpage-h1-${lang}-${titlePrefix}-${titleHighlight}`}
+              as="h1"
+              variant="subtle"
+              trigger="mount"
+              className="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-[#11131D] dark:text-white tracking-[-0.03em] leading-[1.12]"
+              segments={[
+                ...(titlePrefix.trim() ? [{ text: titlePrefix }] : []),
+                ...(titleHighlight.trim()
+                  ? [{ text: titleHighlight, gradient: true }]
+                  : []),
+              ]}
+            />
+          </div>
+
+          <div className="lg:col-span-5">
+            <p className="text-[15px] sm:text-base text-[#4B5063] dark:text-[#A6ADC4] leading-relaxed">
+              {subtitle}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+);
+
 export default function App() {
   const [currentRoute, setCurrentRoute] = useState<AppRoute>(() =>
     resolveRouteFromPathname(window.location.pathname)
@@ -110,7 +195,21 @@ export default function App() {
   const [standaloneFullscreen, setStandaloneFullscreen] = useState<boolean>(
     () => isStandaloneFullscreenUrl()
   );
-  const [isDark, setIsDark] = useState(false);
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'dark') return true;
+      if (saved === 'light') return false;
+    } catch {
+      // Ignore storage access errors
+    }
+    return false;
+  });
+  const isDarkRef = useRef(isDark);
+  const activeTransitionRef = useRef<{ skipTransition?: () => void } | null>(
+    null
+  );
+  const transitionIdRef = useRef(0);
   const [lang, setLang] = useState<AppLanguage>(() => {
     try {
       const saved = window.localStorage.getItem('bwan_club_lang_v1');
@@ -138,13 +237,124 @@ export default function App() {
   }, [lang]);
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (isDark) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
+    isDarkRef.current = isDark;
+    document.documentElement.classList.toggle('dark', isDark);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage access errors
     }
   }, [isDark]);
+
+  const toggleTheme = useCallback((event?: React.MouseEvent<HTMLElement>) => {
+    const nextIsDark = !isDarkRef.current;
+    isDarkRef.current = nextIsDark;
+
+    let didApply = false;
+    const applyThemeSync = () => {
+      if (didApply) return;
+      didApply = true;
+      document.documentElement.classList.toggle('dark', nextIsDark);
+      flushSync(() => {
+        setIsDark(nextIsDark);
+      });
+    };
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const docWithViewTransition = document as unknown as {
+      startViewTransition?: (updateCallback: () => void) => {
+        ready: Promise<unknown>;
+        finished: Promise<unknown>;
+        skipTransition?: () => void;
+      };
+    };
+
+    if (
+      typeof docWithViewTransition.startViewTransition !== 'function' ||
+      prefersReducedMotion
+    ) {
+      applyThemeSync();
+      return;
+    }
+
+    if (activeTransitionRef.current) {
+      try {
+        activeTransitionRef.current.skipTransition?.();
+      } catch {
+        // Ignore skip errors on an already-settling transition
+      }
+      activeTransitionRef.current = null;
+    }
+
+    const rect = event?.currentTarget?.getBoundingClientRect();
+    const hasRect = Boolean(rect && (rect.width > 0 || rect.height > 0));
+    const x =
+      hasRect && rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const y = hasRect && rect ? rect.top + rect.height / 2 : 0;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const currentId = ++transitionIdRef.current;
+    const root = document.documentElement;
+    root.classList.add('theme-transitioning');
+
+    try {
+      const transition = docWithViewTransition.startViewTransition(() => {
+        if (transitionIdRef.current !== currentId) return;
+        applyThemeSync();
+      });
+      activeTransitionRef.current = transition;
+
+      transition.ready
+        .then(() => {
+          if (transitionIdRef.current !== currentId) return;
+          try {
+            root.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${endRadius}px at ${x}px ${y}px)`,
+                ],
+              },
+              {
+                duration: 400,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                fill: 'both',
+                pseudoElement: '::view-transition-new(root)',
+              }
+            );
+          } catch {
+            // Fallback gracefully if WAAPI pseudoElement animation is unsupported
+          }
+        })
+        .catch(() => {
+          // Ignore aborted transition ready rejection
+        });
+
+      transition.finished
+        .catch(() => {
+          // Ignore aborted transition finished rejection
+        })
+        .finally(() => {
+          if (transitionIdRef.current === currentId) {
+            root.classList.remove('theme-transitioning');
+            activeTransitionRef.current = null;
+          }
+        });
+    } catch {
+      if (transitionIdRef.current === currentId) {
+        root.classList.remove('theme-transitioning');
+        activeTransitionRef.current = null;
+      }
+      applyThemeSync();
+    }
+  }, []);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -245,20 +455,33 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#0D0C1D] text-[#1F1F2E] dark:text-[#F8FAFC] transition-colors duration-300">
-      {/* Top Navigation Bar with Multi-Route Navigation + Theme & Language Controls */}
-      <Navbar
-        currentRoute={currentRoute}
-        onNavigate={handleNavigate}
-        onOpenJoinModal={handleOpenJoinModal}
-        isDark={isDark}
-        onToggleTheme={() => setIsDark((prev) => !prev)}
-        lang={lang}
-        onToggleLang={() => setLang((prev) => (prev === 'vi' ? 'en' : 'vi'))}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen bg-[#FAFAFC] dark:bg-[#070812] text-[#11131D] dark:text-[#F5F6FA] transition-colors duration-300">
+        {/* Global Cinematic Multi-Layer Cosmic Starfield & Milky Way Backdrop */}
+        <CosmicBackdrop isDark={isDark} />
+
+        {/* Top Navigation Bar with Multi-Route Navigation + Theme & Language Controls */}
+        <Navbar
+          currentRoute={currentRoute}
+          onNavigate={handleNavigate}
+          onOpenJoinModal={handleOpenJoinModal}
+          isDark={isDark}
+          onToggleTheme={toggleTheme}
+          lang={lang}
+          onToggleLang={() => setLang((prev) => (prev === 'vi' ? 'en' : 'vi'))}
+        />
+
+        {/* Subtle Page Scroll Progress Indicator (Homepage) */}
+        {currentRoute === '/' && (
+          <ScrollProgress className="fixed top-0 left-0 right-0 z-50 h-[2px] pointer-events-none bg-gradient-to-r from-indigo-500 via-violet-400 to-sky-400" />
+        )}
 
       {/* Main Content — Dedicated Page per Route with Graceful Wait-Mode Page Transitions */}
-      <main className="flex-1 min-h-[82vh]">
+      <main
+        className={`relative pb-16 ${
+          currentRoute !== '/' && matchedProject ? 'pt-16' : ''
+        }`}
+      >
         <AnimatePresence mode="wait">
           {currentRoute === '/' && (
             <motion.div
@@ -276,13 +499,11 @@ export default function App() {
                 lang={lang}
               />
 
-              {/* Background (2021-2026), Vision ("LEARN NOT STUDY"), 4 Core Values & Gen 1-5 Leadership History */}
+              {/* Background (2021-2026), Vision, 4 Core Values & Gen 1-5 Leadership History */}
               <BwanHeritageAndVisionSection
                 lang={lang}
                 onNavigate={handleNavigate}
               />
-
-              <AIAdvisorSection lang={lang} />
             </motion.div>
           )}
 
@@ -294,7 +515,7 @@ export default function App() {
               exit={{ opacity: 0, y: -14, filter: 'blur(4px)' }}
               transition={TAB_TRANSITION}
             >
-              <PageBannerHeader
+              <SubPageEditorialHeader
                 kicker={
                   lang === 'vi'
                     ? 'CƠ CẤU TỔ CHỨC & PHÂN BAN GEN 6'
@@ -308,8 +529,8 @@ export default function App() {
                 titleHighlight="BWAN CLUB GEN 6"
                 subtitle={
                   lang === 'vi'
-                    ? 'Khám phá sơ đồ Cơ cấu Tổ chức Ban Quản Lý BWAN CLUB Gen 6 (Đồng chủ nhiệm: Trần Minh Trí & Nguyễn Minh Anh) cùng 4 ban chính thức: Ban Hậu Cần (Tiểu ban Nhân sự & Tiểu ban Tài chính), Ban Nội Dung, Ban Kỹ Thuật (Tiểu ban Truyền thông, Tiểu ban Media & Tiểu ban Design) và Ban Đối Ngoại.'
-                    : 'Explore the official BWAN CLUB Gen 6 organizational structure led by Co-Presidents Tran Minh Tri & Nguyen Minh Anh across Logistics, Content, Technical, and External Relations divisions.'
+                    ? 'Ban Quản Lý Gen 6 do hai Đồng Chủ Nhiệm Trần Minh Trí & Nguyễn Minh Anh điều hành cùng 4 ban chuyên môn: Hậu Cần (Nhân sự, Tài chính), Nội Dung, Kỹ Thuật (Truyền thông, Media, Design) và Đối Ngoại.'
+                    : 'Official BWAN CLUB Gen 6 leadership under Co-Presidents Trần Minh Trí & Nguyễn Minh Anh across Logistics, Content, Technical, and External Relations.'
                 }
                 lang={lang}
                 onNavigate={handleNavigate}
@@ -342,7 +563,7 @@ export default function App() {
                 />
               ) : (
                 <>
-                  <PageBannerHeader
+                  <SubPageEditorialHeader
                     kicker={
                       lang === 'vi'
                         ? 'DỰ ÁN & KHÔNG GIAN TRẢI NGHIỆM GEN 6'
@@ -360,8 +581,8 @@ export default function App() {
                     }
                     subtitle={
                       lang === 'vi'
-                        ? 'Khám phá và trực tiếp trải nghiệm PROJECT “Bạn là nguyên tố nào?”, chuỗi Lab Tour nội bộ I–III, chiến dịch Preorder Valentine và dự án “Tiếp sức mùa thi” của BWAN CLUB.'
-                        : 'Explore and directly experience PROJECT “Which Element Are You?”, 3D Organic Molecular Studio, internal Lab Tours I–III, Valentine Preorder campaigns, and the live project synchronization hub.'
+                        ? 'Trải nghiệm PROJECT “Bạn là nguyên tố nào?”, BWAN 3D Organic Molecular Studio, BWAN Draw (vẽ 2D & xuất PDF), chuỗi Lab Tour nội bộ I–III và các chiến dịch của BWAN CLUB.'
+                        : 'Experience PROJECT “Which Element Are You?”, 3D Organic Molecular Studio, BWAN Draw (2D Editor & PDF Export), internal Lab Tours I–III, Valentine Preorder, and our live project hub.'
                     }
                     lang={lang}
                     onNavigate={handleNavigate}
@@ -389,7 +610,7 @@ export default function App() {
               exit={{ opacity: 0, y: -14, filter: 'blur(4px)' }}
               transition={TAB_TRANSITION}
             >
-              <PageBannerHeader
+              <SubPageEditorialHeader
                 kicker={
                   lang === 'vi'
                     ? 'LỘ TRÌNH 12 THÁNG GEN 6 (10/2026 – 09/2027)'
@@ -407,8 +628,8 @@ export default function App() {
                 }
                 subtitle={
                   lang === 'vi'
-                    ? 'Theo dõi trọn vẹn kế hoạch hoạt động từ tháng 10/2026 đến tháng 09/2027 của BWAN CLUB Gen 6: First Meeting, Lab Tour I–III, Preorder Valentine, Sinh nhật BWAN 6 tuổi, Workshop Gen 6, Club Fair và BWAN CAMP 2027 (22/08).'
-                    : 'Follow the complete October 2026 – September 2027 roadmap of BWAN CLUB Gen 6 including Lab Tours, Valentine Preorder, 6th Anniversary, Club Fair, and BWAN CAMP 2027.'
+                    ? 'Kế hoạch từ 10/2026 đến 09/2027 của BWAN CLUB Gen 6: First Meeting, Lab Tour I–III, Preorder Valentine, Sinh nhật BWAN 6 tuổi, Workshop, Club Fair và BWAN CAMP 2027.'
+                    : 'Full October 2026 – September 2027 calendar for BWAN CLUB Gen 6: First Meeting, Lab Tours I–III, Valentine Preorder, 6th Anniversary, Club Fair, and BWAN CAMP 2027.'
                 }
                 lang={lang}
                 onNavigate={handleNavigate}
@@ -425,6 +646,41 @@ export default function App() {
             </motion.div>
           )}
 
+          {currentRoute === '/lab-ao' && (
+            <motion.div
+              key="route-virtual-lab"
+              initial={{ opacity: 0, y: 18, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -14, filter: 'blur(4px)' }}
+              transition={TAB_TRANSITION}
+            >
+              <SubPageEditorialHeader
+                kicker={
+                  lang === 'vi'
+                    ? 'PHÒNG THÍ NGHIỆM HÓA HỌC ẢO · BWAN BIT LAB'
+                    : 'VIRTUAL CHEMISTRY LABORATORY · BWAN BIT LAB'
+                }
+                titlePrefix={
+                  lang === 'vi'
+                    ? 'Không Gian Thực Nghiệm'
+                    : 'Interactive 3D'
+                }
+                titleHighlight={
+                  lang === 'vi' ? 'Lab Ảo BWAN CLUB' : 'BWAN Virtual Lab'
+                }
+                subtitle={
+                  lang === 'vi'
+                    ? 'Tự do pha trộn 72 hóa chất trên bàn thí nghiệm 3D trực quan, thử lửa, kết tinh và làm 10 bài thí nghiệm định lượng. Một số tính năng chuyên sâu sẽ tiếp tục được CLB cập nhật thêm trong thời gian tới.'
+                    : 'Freely mix 72 chemicals on an interactive 3D bench, test flames, grow crystals, and run 10 quantitative experiments. Additional advanced features will be rolled out in upcoming updates.'
+                }
+                lang={lang}
+                onNavigate={handleNavigate}
+              />
+
+              <VirtualLabPage lang={lang} />
+            </motion.div>
+          )}
+
           {(currentRoute === '/donate' ||
             currentRoute === '/quyen-gop' ||
             currentRoute === '/leaderboard' ||
@@ -438,7 +694,7 @@ export default function App() {
               transition={TAB_TRANSITION}
               className="scroll-mt-20"
             >
-              <PageBannerHeader
+              <SubPageEditorialHeader
                 kicker={
                   lang === 'vi'
                     ? 'CỔNG QUYÊN GÓP & BẢNG VINH DANH THỜI GIAN THỰC'
@@ -452,8 +708,8 @@ export default function App() {
                 titleHighlight="BWAN CLUB"
                 subtitle={
                   lang === 'vi'
-                    ? 'Ủng hộ trực tiếp cho các dự án thực nghiệm, hóa chất phòng Lab của BWAN CLUB qua cổng QR PayOS tự động xác thực và vinh danh ngay lập tức trên Bảng Xếp Hạng Top Donate.'
-                    : 'Support BWAN CLUB laboratory experiments and academic initiatives with instant PayOS QR verification and real-time cumulative leaderboard recognition.'
+                    ? 'Ủng hộ trực tiếp cho dự án thực nghiệm và hóa chất phòng Lab qua QR PayOS tự động xác thực, vinh danh tức thì trên Bảng Xếp Hạng Top Donate.'
+                    : 'Support BWAN CLUB lab experiments and academic projects via instant PayOS QR verification with real-time Top Donors recognition.'
                 }
                 lang={lang}
                 onNavigate={handleNavigate}
@@ -469,232 +725,15 @@ export default function App() {
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* Bottom Ambient Glow Wrapper (Google One Style Closing Banner + Uniformly Proportioned Footer) */}
-        <div className="gemini-bottom-glow">
-          {/* Closing Club Invitation Banner — Compact & Balanced Proportions */}
-          <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 text-center">
-            <div className="max-w-4xl mx-auto">
-              <div className="inline-flex items-center justify-center gap-3.5 mb-4">
-                <BwanHexLogo className="w-12 h-12 sm:w-14 sm:h-14" />
-                <span className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-none inline-flex items-center">
-                  <span className="text-[#1F1F2E] dark:text-white">BWAN</span>
-                  <span className="ml-1.5 text-[#6C63FF] dark:text-[#8B84FF]">
-                    CLUB
-                  </span>
-                </span>
-              </div>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-[48px] font-extrabold text-[#1F1F2E] dark:text-white tracking-tight leading-[1.16] text-balance">
-                {lang === 'vi' ? (
-                  <>
-                    Sẵn sàng khởi tạo{' '}
-                    <span className="google-one-chem-gradient-text">
-                      phản ứng “LEARN NOT STUDY”
-                    </span>{' '}
-                    cùng BWAN CLUB?
-                  </>
-                ) : (
-                  <>
-                    Ready to spark{' '}
-                    <span className="google-one-chem-gradient-text">
-                      your “LEARN NOT STUDY” reaction
-                    </span>{' '}
-                    with BWAN CLUB?
-                  </>
-                )}
-              </h2>
-              <p className="mt-4 text-base sm:text-lg text-[#4A4A68] dark:text-[#CBD5E1] max-w-2xl mx-auto leading-relaxed">
-                {lang === 'vi'
-                  ? 'Gia nhập cộng đồng yêu Hóa học BWAN CLUB Gen 6 (Đoàn Trường THPT Chuyên Lê Quý Đôn Đà Nẵng) để cùng thực hiện chuỗi Lab Tour, Workshop và BWAN CAMP 2027.'
-                  : 'Join BWAN CLUB Gen 6 at Le Quy Don High School for the Gifted, Da Nang for Lab Tours, Workshops, and BWAN CAMP 2027.'}
-              </p>
-              <div className="mt-6">
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.03, y: -2 }}
-                  whileTap={{ scale: 0.96 }}
-                  onClick={() =>
-                    handleOpenJoinModal(
-                      lang === 'vi' ? 'Ban Kỹ Thuật' : 'Technical Division'
-                    )
-                  }
-                  className="inline-flex items-center justify-center gap-3 px-9 py-4 sm:px-10 sm:py-4 rounded-full google-one-chem-btn font-bold text-base sm:text-lg cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <span>
-                    {lang === 'vi'
-                      ? 'Đăng ký thành viên BWAN CLUB Gen 6'
-                      : 'Apply for BWAN CLUB Gen 6'}
-                  </span>
-                  <ArrowRight className="w-5 h-5" />
-                </motion.button>
-              </div>
-            </div>
-          </section>
-
-          {/* Human-Crafted Editorial Footer: Prominent Balanced Logo & Brand Lockup */}
-          <footer className="py-10 sm:py-12 px-4 sm:px-6 lg:px-8 bg-transparent">
-            <div className="max-w-7xl mx-auto">
-              {/* TIER 1: OFFICIAL BWAN CLUB IDENTITY & CLEAN TYPOGRAPHIC NAVIGATION */}
-              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 pb-8 border-b border-[#E5E2DC]/80 dark:border-white/10">
-                <div className="max-w-2xl space-y-3">
-                  {/* Top Row: Balanced Club Logo + BWAN CLUB Wordmark */}
-                  <div className="flex flex-wrap items-center gap-3.5">
-                    <BwanHexLogo className="w-12 h-12 sm:w-14 sm:h-14 shrink-0" />
-                    <span className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-none text-[#1F1F2E] dark:text-white inline-flex items-center">
-                      <span>BWAN</span>
-                      <span className="ml-1.5 text-[#6C63FF] dark:text-[#8B84FF]">
-                        CLUB
-                      </span>
-                    </span>
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F1F0FF] dark:bg-[#1E1A3E] border border-[#DCD9F2] dark:border-[#6C63FF]/35 text-xs font-mono font-semibold text-[#6C63FF] dark:text-[#A39DFF]">
-                      {lang === 'vi'
-                        ? 'Thành lập 2021 · Thế hệ Gen 6 (2026–2027)'
-                        : 'Est. 2021 · Generation 6 (2026–2027)'}
-                    </span>
-                  </div>
-
-                  {/* Club Full Title & Slogan */}
-                  <div className="space-y-1.5">
-                    <p className="text-base sm:text-[17px] font-semibold text-[#1F1F2E] dark:text-[#F1F5F9] leading-relaxed">
-                      {lang === 'vi'
-                        ? 'Câu lạc bộ Hóa học trực thuộc Đoàn Trường THPT Chuyên Lê Quý Đôn Đà Nẵng — Tinh thần “LEARN NOT STUDY”.'
-                        : 'Official Chemistry Club of Le Quy Don High School for the Gifted, Da Nang — Driven by the “LEARN NOT STUDY” spirit.'}
-                    </p>
-                    <p className="text-sm text-[#5F6368] dark:text-[#94A3B8] leading-relaxed">
-                      {lang === 'vi'
-                        ? 'Sáng lập CLB (2021): '
-                        : 'Club Co-Founder (2021): '}
-                      <span className="font-semibold text-[#1F1F2E] dark:text-[#E2E8F0]">
-                        Đỗ Vĩnh Phúc
-                      </span>{' '}
-                      <span aria-hidden="true" className="mx-1.5">
-                        ·
-                      </span>{' '}
-                      {lang === 'vi'
-                        ? 'Đồng Chủ Nhiệm Gen 6: '
-                        : 'Gen 6 Co-Presidents: '}
-                      <span className="font-semibold text-[#1F1F2E] dark:text-[#E2E8F0]">
-                        Trần Minh Trí & Nguyễn Minh Anh
-                      </span>
-                    </p>
-                  </div>
-                </div>
-
-                {/* Clean Human Editorial Navigation Links (Unified Quyên góp) */}
-                <nav
-                  aria-label={
-                    lang === 'vi' ? 'Liên kết cuối trang' : 'Footer navigation'
-                  }
-                  className="flex flex-wrap items-center gap-x-7 gap-y-3 text-sm sm:text-base font-medium"
-                >
-                  {[
-                    {
-                      path: '/' as AppRoute,
-                      label: lang === 'vi' ? 'Tổng quan' : 'Overview',
-                    },
-                    {
-                      path: '/phan-ban' as AppRoute,
-                      label: lang === 'vi' ? 'Phân ban' : 'Divisions',
-                    },
-                    {
-                      path: '/du-an' as AppRoute,
-                      label: lang === 'vi' ? 'Dự án' : 'Projects',
-                    },
-                    {
-                      path: '/su-kien' as AppRoute,
-                      label: lang === 'vi' ? 'Sự kiện' : 'Events',
-                    },
-                    {
-                      path: '/donate' as AppRoute,
-                      label: lang === 'vi' ? 'Quyên góp' : 'Donate',
-                    },
-                  ].map((item) => {
-                    const isDonateItem = item.path === '/donate';
-                    const isActive = isDonateItem
-                      ? currentRoute === '/donate' ||
-                        currentRoute === '/quyen-gop' ||
-                        currentRoute === '/leaderboard' ||
-                        currentRoute === '/bxh'
-                      : currentRoute === item.path;
-                    return (
-                      <a
-                        key={item.path}
-                        href={item.path}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleNavigate(item.path);
-                        }}
-                        className={`transition-colors cursor-pointer whitespace-nowrap underline-offset-8 hover:underline ${
-                          isActive
-                            ? 'font-bold text-[#6C63FF] dark:text-[#A39DFF] underline'
-                            : 'text-[#4A4A68] dark:text-[#CBD5E1] hover:text-[#1F1F2E] dark:hover:text-white'
-                        }`}
-                      >
-                        {item.label}
-                      </a>
-                    );
-                  })}
-                </nav>
-              </div>
-
-              {/* TIER 2: HUMAN-CRAFTED EDITORIAL CREDIT LINE FOR WEBSITE CREATORS */}
-              <div
-                data-testid="cofounders-credit"
-                className="pt-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs sm:text-sm text-[#5F6368] dark:text-[#94A3B8]"
-              >
-                <p className="sm:whitespace-nowrap">
-                  © 2026{' '}
-                  <strong className="font-semibold text-[#1F1F2E] dark:text-white">
-                    BWAN CLUB
-                  </strong>{' '}
-                  ·{' '}
-                  {lang === 'vi'
-                    ? 'Trường THPT Chuyên Lê Quý Đôn Đà Nẵng.'
-                    : 'Le Quy Don High School for the Gifted, Da Nang.'}
-                </p>
-
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 sm:whitespace-nowrap">
-                  <span>
-                    {lang === 'vi'
-                      ? 'Thiết kế & phát triển website:'
-                      : 'Website design & development:'}
-                  </span>
-                  <span className="font-semibold text-[#1F1F2E] dark:text-white">
-                    Mai Trần Anh Khoa
-                  </span>
-                  <span className="text-[#6C63FF] dark:text-[#A39DFF] font-medium">
-                    ({lang === 'vi' ? 'Phát triển chính' : 'Lead Developer'})
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="text-[#9CA3AF] dark:text-white/30 px-0.5"
-                  >
-                    &
-                  </span>
-                  <span className="font-semibold text-[#1F1F2E] dark:text-white">
-                    Phan Nhật Nam
-                  </span>
-                  <span className="text-[#6C63FF] dark:text-[#A39DFF] font-medium">
-                    ({lang === 'vi' ? 'Đồng phát triển' : 'Developer'})
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="text-[#9CA3AF] dark:text-white/30 px-0.5"
-                  >
-                    &
-                  </span>
-                  <span className="font-semibold text-[#1F1F2E] dark:text-white">
-                    Trần Minh Trí
-                  </span>
-                  <span className="text-[#6C63FF] dark:text-[#A39DFF] font-medium">
-                    ({lang === 'vi' ? 'Truyền thông' : 'Marketing'})
-                  </span>
-                </div>
-              </div>
-            </div>
-          </footer>
-        </div>
       </main>
+
+      {/* Cosmic Horizon Finale & Editorial Night Footer */}
+      <CosmicFinaleFooter
+        activeTab={currentRoute}
+        onNavigate={handleNavigate}
+        onOpenJoinModal={handleOpenJoinModal}
+        lang={lang}
+      />
 
       {/* Global Floating BWAN CLUB Assistant Widget (Accessible Across All Routes) */}
       <FloatingAssistantWidget lang={lang} />
@@ -708,6 +747,7 @@ export default function App() {
         onRegisterMember={handleRegisterMember}
         registeredMembers={members}
       />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }

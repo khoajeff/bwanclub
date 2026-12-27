@@ -6,8 +6,9 @@ import {
   calculateFundingProgress,
   validateDonationPayload,
   generateTransferSyntax,
-  buildAppsScriptCreateUrl,
-  buildAppsScriptLeaderboardUrl,
+  DONATION_API_ENDPOINTS,
+  sanitizePublicDisplayName,
+  sanitizePublicDisplayText,
   parseAppsScriptLeaderboardResponse,
   buildDynamicQrPayload,
   rankDonors,
@@ -51,17 +52,24 @@ test('validateDonationPayload enforces minimum 2000 VND and required donor name'
   assert.equal(exactMin.valid, true);
 });
 
-test('buildAppsScriptCreateUrl and buildAppsScriptLeaderboardUrl format exact Apps Script GET URLs', () => {
-  const createUrl = buildAppsScriptCreateUrl(50000, 'Nguyễn Minh Khôi');
-  assert.equal(
-    createUrl,
-    'https://script.google.com/macros/s/AKfycbz3dnC7cD8im5BWN-Vx4ZjwKep1qgK7ttWf1QLyxU-MQNXeMKzFPXvCy6v3Ul8gKN12/exec?action=create&amount=50000&name=Nguy%E1%BB%85n%20Minh%20Kh%C3%B4i'
-  );
+test('DONATION_API_ENDPOINTS uses relative backend routes and never exposes external secrets', () => {
+  assert.equal(DONATION_API_ENDPOINTS.createPayment, '/api/payos-create');
+  assert.equal(DONATION_API_ENDPOINTS.checkStatus, '/api/payos-status');
+  assert.equal(DONATION_API_ENDPOINTS.leaderboard, '/api/donations');
+  assert.equal(DONATION_API_ENDPOINTS.attachWish, '/api/donation-wish');
+});
 
-  const leaderboardUrl = buildAppsScriptLeaderboardUrl();
+test('sanitizePublicDisplayName and sanitizePublicDisplayText strip XSS tags and filter profanity', () => {
   assert.equal(
-    leaderboardUrl,
-    'https://script.google.com/macros/s/AKfycbz3dnC7cD8im5BWN-Vx4ZjwKep1qgK7ttWf1QLyxU-MQNXeMKzFPXvCy6v3Ul8gKN12/exec?action=leaderboard'
+    sanitizePublicDisplayName('<script>alert(1)</script>Minh Khôi'),
+    'Minh Khôi'
+  );
+  assert.equal(
+    sanitizePublicDisplayText('<img src=x onerror=alert(1)>Chúc CLB phát triển!'),
+    'Chúc CLB phát triển!'
+  );
+  assert.ok(
+    !sanitizePublicDisplayText('Chúc mừng đm CLB').includes('đm')
   );
 });
 

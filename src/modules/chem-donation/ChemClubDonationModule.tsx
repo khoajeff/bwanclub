@@ -9,16 +9,11 @@ import { DEFAULT_CHEM_DONATION_CONFIG } from './defaultData';
 import {
   formatVnd,
   calculateFundingProgress,
-  applyNewDonation,
   rankDonors,
-  buildAppsScriptLeaderboardUrl,
-  parseAppsScriptLeaderboardResponse,
   formatDonationTimestamp,
-  loadLocalDonationIntents,
-  saveLocalDonationIntent,
-  enrichAndMergeDonors,
-  donorNamesMatch,
-  DonationIntentItem,
+  DONATION_API_ENDPOINTS,
+  sanitizePublicDisplayName,
+  sanitizePublicDisplayText,
 } from './donationLogic';
 import { QuickDonatePanel } from './components/QuickDonatePanel';
 import { TopDonorsSection } from './components/TopDonorsSection';
@@ -67,10 +62,6 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
   const donorsRef = useRef<DonorRecord[]>(config.initialDonors);
   donorsRef.current = donors;
 
-  const [wishIntents, setWishIntents] = useState<DonationIntentItem[]>(() =>
-    loadLocalDonationIntents()
-  );
-
   const [latestDonorName, setLatestDonorName] = useState<string | null>(null);
   const [isLoadingLeaderboard, setIsLoadingLeaderboard] =
     useState<boolean>(true);
@@ -78,76 +69,35 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
   const fetchLeaderboardData = useCallback(async () => {
     try {
       setIsLoadingLeaderboard(true);
-      const leaderboardUrl = buildAppsScriptLeaderboardUrl();
+      const response = await fetch(DONATION_API_ENDPOINTS.leaderboard, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+        },
+      });
 
-      const [remoteSettled, localSettled] = await Promise.allSettled([
-        fetch(leaderboardUrl, {
-          method: 'GET',
-          headers: {
-            Accept: 'application/json',
-          },
-        }),
-        fetch('/api/donations'),
-      ]);
-
-      let localVerified: DonorRecord[] = [];
-      let serverIntents: DonationIntentItem[] = [];
-      if (localSettled.status === 'fulfilled' && localSettled.value.ok) {
-        try {
-          const localData = (await localSettled.value.json()) as {
-            donations?: DonorRecord[];
-            intents?: DonationIntentItem[];
-          };
-          if (Array.isArray(localData.donations)) {
-            localVerified = localData.donations;
-          }
-          if (Array.isArray(localData.intents)) {
-            serverIntents = localData.intents;
-          }
-        } catch {
-          // Ignore malformed JSON
+      if (response.ok) {
+        const data = (await response.json()) as {
+          donations?: DonorRecord[];
+        };
+        if (Array.isArray(data.donations)) {
+          const sanitized: DonorRecord[] = data.donations.map((item) => ({
+            ...item,
+            name: sanitizePublicDisplayName(item.name, 60),
+            affiliation: sanitizePublicDisplayText(item.affiliation, 80),
+            message: sanitizePublicDisplayText(item.message || '', 220),
+          }));
+          setDonors(sanitized);
+          const total = sanitized.reduce(
+            (sum, item) => sum + (Number(item.amountVnd) || 0),
+            0
+          );
+          setRaisedVnd(total);
+          setSupportersCount(sanitized.length);
         }
       }
-
-      const localIntents = loadLocalDonationIntents();
-      const combinedIntentsMap = new Map<string, DonationIntentItem>();
-      for (const item of [...localIntents, ...serverIntents]) {
-        if (item && item.name) {
-          const key = `${item.name.trim().toLowerCase()}|${(item.message || '').trim()}`;
-          if (!combinedIntentsMap.has(key)) {
-            combinedIntentsMap.set(key, item);
-          }
-        }
-      }
-      setWishIntents(Array.from(combinedIntentsMap.values()));
-
-      let remoteRecords = donorsRef.current;
-      if (remoteSettled.status === 'fulfilled' && remoteSettled.value.ok) {
-        try {
-          const json = await remoteSettled.value.json();
-          remoteRecords = parseAppsScriptLeaderboardResponse(json);
-        } catch {
-          // Keep current records if remote JSON fails
-        }
-      }
-
-      const merged = enrichAndMergeDonors(
-        remoteRecords,
-        localVerified,
-        serverIntents,
-        localIntents,
-        donorsRef.current
-      );
-
-      setDonors(merged);
-      const total = merged.reduce(
-        (sum, item) => sum + (Number(item.amountVnd) || 0),
-        0
-      );
-      setRaisedVnd(total);
-      setSupportersCount(merged.length);
     } catch {
-      // Preserve current data on intermittent network failure
+      // Preserve current verified data on intermittent network failure
     } finally {
       setIsLoadingLeaderboard(false);
     }
@@ -155,7 +105,7 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
 
   useEffect(() => {
     fetchLeaderboardData();
-    const interval = window.setInterval(fetchLeaderboardData, 8000);
+    const interval = window.setInterval(fetchLeaderboardData, 10000);
     return () => {
       window.clearInterval(interval);
     };
@@ -168,123 +118,96 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
   const rankedDonors = rankDonors(donors);
   const currentTop1 = rankedDonors[0] || null;
 
-  const handleIntentSaved = useCallback((intent: DonationIntentItem) => {
-    setWishIntents((prev) => [
-      intent,
-      ...prev.filter((item) => item.id !== intent.id),
-    ]);
-    // Nếu trên bảng xếp hạng đã có giao dịch khớp tên + số tiền thì gắn lời chúc ngay
-    setDonors((prev) =>
-      enrichAndMergeDonors(prev, [], [intent], [intent], prev)
-    );
-  }, []);
-
   const handleAttachWishToDonor = useCallback(
     async (
       donorName: string,
+      orderCode: string,
       message: string,
       affiliation?: string
-    ): Promise<{ ok: boolean; matchedName?: string }> => {
-      const targetDonor = donorsRef.current.find((d) =>
-        donorNamesMatch(d.name, donorName)
-      );
-
-      const displayName = targetDonor ? targetDonor.name : donorName.trim();
-      const intent: DonationIntentItem = {
-        id: `wish_${Date.now()}`,
-        name: displayName,
-        affiliation:
-          affiliation && affiliation.trim().length > 0
-            ? affiliation.trim()
-            : targetDonor?.affiliation || 'Nhà hảo tâm BWAN CLUB',
-        amountVnd: targetDonor ? targetDonor.amountVnd : 0,
-        message: message.trim(),
-        receiptCode: targetDonor?.verifiedReceiptCode || 'BWAN-WISH',
-        timestampIso: new Date().toISOString(),
-      };
-
-      saveLocalDonationIntent(intent);
-      setWishIntents((prev) => [intent, ...prev]);
+    ): Promise<{ ok: boolean; matchedName?: string; error?: string }> => {
       try {
-        await fetch('/api/donation-intents', {
+        const res = await fetch(DONATION_API_ENDPOINTS.attachWish, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(intent),
+          body: JSON.stringify({
+            donorName: donorName.trim(),
+            orderCode: orderCode.trim(),
+            message: message.trim(),
+            affiliation: affiliation?.trim() || '',
+          }),
         });
+
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          matchedName?: string;
+          error?: string;
+        };
+
+        if (!res.ok || !data.ok) {
+          return {
+            ok: false,
+            error: data.error,
+          };
+        }
+
+        await fetchLeaderboardData();
+        return { ok: true, matchedName: data.matchedName || donorName.trim() };
       } catch {
-        // Ignore network error, saved in localStorage
+        return {
+          ok: false,
+          error: isEn
+            ? 'Network error while verifying your wish. Please try again.'
+            : 'Lỗi kết nối khi xác thực lời chúc. Vui lòng thử lại.',
+        };
       }
-
-      if (targetDonor) {
-        setDonors((prev) => {
-          let attached = false;
-          return prev.map((d) => {
-            if (!attached && donorNamesMatch(d.name, targetDonor.name)) {
-              attached = true;
-              return {
-                ...d,
-                message: intent.message,
-                affiliation: intent.affiliation,
-              };
-            }
-            return d;
-          });
-        });
-      }
-
-      return { ok: true, matchedName: displayName };
     },
-    []
+    [fetchLeaderboardData, isEn]
   );
 
   const handleDonationVerified = (
-    payload: DonationSubmissionPayload,
-    orderMeta?: { paymentLinkId?: string; orderCode?: string | number }
+    verifiedServerRecord: DonorRecord
   ): DonorRecord => {
-    const result = applyNewDonation(
-      raisedVnd,
-      supportersCount,
-      donors,
-      payload,
-      config.bankConfig.transferPrefix,
-      config.campaignCode
+    const cleanRecord: DonorRecord = {
+      ...verifiedServerRecord,
+      name: sanitizePublicDisplayName(verifiedServerRecord.name, 60),
+      affiliation: sanitizePublicDisplayText(verifiedServerRecord.affiliation, 80),
+      message: sanitizePublicDisplayText(verifiedServerRecord.message || '', 220),
+    };
+
+    const alreadyInList = donorsRef.current.some(
+      (d) =>
+        d.id === cleanRecord.id ||
+        d.verifiedReceiptCode === cleanRecord.verifiedReceiptCode
     );
 
-    if (orderMeta?.orderCode) {
-      result.createdRecord.verifiedReceiptCode = `ORD-${orderMeta.orderCode}`;
-    }
+    const updatedDonors = alreadyInList
+      ? donorsRef.current
+      : [cleanRecord, ...donorsRef.current];
+    const updatedRaisedVnd = updatedDonors.reduce(
+      (sum, item) => sum + (Number(item.amountVnd) || 0),
+      0
+    );
+    const updatedSupportersCount = updatedDonors.length;
 
-    saveLocalDonationIntent({
-      id: result.createdRecord.id,
-      paymentLinkId: orderMeta?.paymentLinkId,
-      orderCode: orderMeta?.orderCode,
-      name: result.createdRecord.name,
-      affiliation: result.createdRecord.affiliation,
-      amountVnd: result.createdRecord.amountVnd,
-      message: result.createdRecord.message,
-      receiptCode: result.createdRecord.verifiedReceiptCode,
-      timestampIso: result.createdRecord.timestampIso,
-    });
-
-    setRaisedVnd(result.updatedRaisedVnd);
-    setSupportersCount(result.updatedSupportersCount);
-    setDonors(result.updatedDonors);
-    setLatestDonorName(result.createdRecord.name);
+    setDonors(updatedDonors);
+    setRaisedVnd(updatedRaisedVnd);
+    setSupportersCount(updatedSupportersCount);
+    setLatestDonorName(cleanRecord.name);
 
     window.setTimeout(() => {
       fetchLeaderboardData();
     }, 1500);
 
     if (onDonationCreated) {
-      onDonationCreated(result.createdRecord, {
+      onDonationCreated(cleanRecord, {
         ...config,
-        initialRaisedVnd: result.updatedRaisedVnd,
-        initialSupportersCount: result.updatedSupportersCount,
-        initialDonors: result.updatedDonors,
+        initialRaisedVnd: updatedRaisedVnd,
+        initialSupportersCount: updatedSupportersCount,
+        initialDonors: updatedDonors,
       });
     }
 
-    return result.createdRecord;
+    return cleanRecord;
   };
 
   const scrollToQuickDonate = () => {
@@ -310,22 +233,24 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
           ? 'Academic Fund & Top Donate Leaderboard BWAN CLUB'
           : 'Quỹ Học Thuật & Bảng Xếp Hạng Top Donate BWAN CLUB'
       }
-      className={`google-one-chem-section-wash ${
-        embeddedMode ? 'pt-6 pb-16 sm:pt-8 sm:pb-20' : 'py-16 sm:py-20'
-      } px-4 sm:px-6 lg:px-8 transition-colors duration-300`}
+      className={`${
+        embeddedMode
+          ? 'pt-10 pb-16 lg:pt-12 lg:pb-20'
+          : 'py-16 lg:py-20'
+      } bg-transparent transition-colors duration-300`}
     >
-      <div className="mx-auto max-w-7xl">
+      <div className="max-w-7xl mx-auto px-6 lg:px-10">
         {showDonateForm && (
           <>
-            {/* Section Header (only shown when standalone, since PageBannerHeader is above in embeddedMode) */}
+            {/* Section Header (only shown when standalone, since SubPageEditorialHeader is above in embeddedMode) */}
             {!embeddedMode && (
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="mx-auto max-w-3xl text-center mb-12"
+                className="max-w-3xl text-left mb-10"
               >
-                <div className="inline-flex items-center gap-2 text-xs font-bold text-[#6C63FF] dark:text-[#A39DFF] uppercase tracking-wider">
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#6C63FF] dark:text-[#A5A0FF] uppercase tracking-[0.18em]">
                   <HeartHandshake className="h-4 w-4" />
                   <span>
                     {isEn
@@ -333,15 +258,15 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
                       : 'QUỸ HỌC THUẬT & BẢO TRỢ THỰC NGHIỆM BWAN CLUB'}
                   </span>
                 </div>
-                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold text-[#1F1F2E] dark:text-white tracking-tight text-balance">
+                <h2 className="mt-2.5 font-display text-3xl sm:text-4xl font-extrabold text-[#11131D] dark:text-white tracking-[-0.025em] leading-[1.15]">
                   {isEn ? 'Fuel the ' : 'Đồng Hành Cùng '}
-                  <span className="google-one-chem-gradient-text">
+                  <span className="cosmic-gradient-text">
                     {isEn
                       ? 'BWAN CLUB Creative Reaction'
                       : 'Phản Ứng Sáng Tạo BWAN CLUB'}
                   </span>
                 </h2>
-                <p className="mt-3 text-sm sm:text-base text-[#4A4A68] dark:text-[#CBD5E1] leading-relaxed">
+                <p className="mt-3 text-[15px] sm:text-base text-[#4B5063] dark:text-[#A6ADC4] leading-relaxed">
                   {isEn
                     ? 'Every contribution is 100% automatically verified via the PayOS QR gateway and honored in real time on the BWAN CLUB Top Donate Leaderboard.'
                     : 'Mọi khoản đóng góp đều được xác thực tự động 100% qua cổng QR PayOS và vinh danh trực tiếp theo thời gian thực lên Bảng Xếp Hạng Top Donate của BWAN CLUB.'}
@@ -353,9 +278,9 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
               {/* Cột trái (7 cột): Form Quyên Góp Tạo Mã QR */}
               <motion.div
-                initial={{ opacity: 0, x: -16 }}
+                initial={{ opacity: 0, x: -12 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 className="lg:col-span-7"
               >
                 <QuickDonatePanel
@@ -363,67 +288,65 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
                   campaignTitle={config.campaignTitle}
                   presetAmounts={config.presetAmountsVnd}
                   bankConfig={config.bankConfig}
-                  donors={donors}
                   lang={lang}
                   onDonationVerified={handleDonationVerified}
-                  onIntentSaved={handleIntentSaved}
                   resolveCustomQrUrl={resolveCustomQrUrl}
                 />
               </motion.div>
 
               {/* Cột phải (5 cột): Tiến Độ Quỹ & Luồng Ủng Hộ Thời Gian Thực */}
               <motion.div
-                initial={{ opacity: 0, x: 16 }}
+                initial={{ opacity: 0, x: 12 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{
-                  duration: 0.42,
+                  duration: 0.4,
                   delay: 0.06,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="space-y-6 lg:col-span-5"
+                className="space-y-6 lg:col-span-5 text-left"
               >
-                {/* Thẻ Tiến Độ Quỹ Thời Gian Thực */}
-                <div className="rounded-3xl border border-slate-200/90 dark:border-[#6C63FF]/30 bg-white dark:bg-[#16142E] p-6 sm:p-7 shadow-sm text-[#181826] dark:text-white transition-colors">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#5D50FE] dark:text-[#A39DFF]">
+                {/* Thẻ Tiến Độ Quỹ Thời Gian Thực — Cosmic Glass */}
+                <div className="rounded-3xl p-6 sm:p-7 bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] hover:border-[#6C63FF]/35 dark:hover:border-[#8B85FF]/40 shadow-sm dark:shadow-[0_22px_54px_-24px_rgba(0,0,0,0.78)] text-[#11131D] dark:text-white transition-colors duration-300">
+                  <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#6C63FF] dark:text-[#A5A0FF]">
                     <span className="inline-flex items-center gap-1.5">
-                      <TrendingUp className="h-4 w-4" />
+                      <TrendingUp className="h-4 w-4 shrink-0" />
                       <span>
                         {isEn
                           ? 'Real-Time Live Fund Progress'
                           : 'Tiến Độ Quỹ Thực Tế Thời Gian Thực'}
                       </span>
                     </span>
-                    <span className="font-mono-tabular font-bold text-[#181826] dark:text-white">
+                    <span className="font-bold text-[#11131D] dark:text-white tabular-nums shrink-0">
                       {isEn
                         ? `${overallProgress.exactPercent}% Reached`
                         : `Đạt ${overallProgress.exactPercent}%`}
                     </span>
                   </div>
 
-                  <div className="mt-3 flex items-baseline justify-between gap-2">
+                  <div className="mt-4 flex items-baseline justify-between gap-3">
                     <div>
                       <span
                         data-testid="live-total-raised"
-                        className="font-mono-tabular text-3xl font-extrabold text-[#5D50FE] dark:text-[#A39DFF]"
+                        className="font-display text-3xl font-extrabold text-[#6C63FF] dark:text-[#A5A0FF] tabular-nums"
                       >
                         {formatVnd(raisedVnd)}
                       </span>
-                      <span className="mt-0.5 block text-xs text-[#525866] dark:text-[#94A3B8]">
+                      <span className="mt-1 block text-xs font-medium text-[#4B5063] dark:text-[#A6ADC4] tabular-nums">
                         {isEn
                           ? `Campaign Goal: ${formatVnd(config.totalTargetVnd)}`
                           : `Mục tiêu chiến dịch: ${formatVnd(config.totalTargetVnd)}`}
                       </span>
                     </div>
 
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <span
                         data-testid="live-supporters-count"
-                        className="inline-flex items-center gap-1 font-mono-tabular text-lg font-extrabold text-[#181826] dark:text-white"
+                        className="inline-flex items-center gap-1.5 text-lg font-extrabold text-[#11131D] dark:text-white tabular-nums"
                       >
-                        <Users className="h-4 w-4 text-[#5D50FE] dark:text-[#A39DFF]" />
+                        <Users className="h-4 w-4 text-[#6C63FF] dark:text-[#A5A0FF]" />
                         <span>{supportersCount}</span>
                       </span>
-                      <span className="block text-[11px] text-[#525866] dark:text-[#94A3B8]">
+                      <span className="block text-xs text-[#4B5063] dark:text-[#9CA3B8]">
                         {isEn ? 'verified donations' : 'lượt đã thanh toán'}
                       </span>
                     </div>
@@ -431,7 +354,7 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
 
                   {/* Thanh tiến độ */}
                   <div
-                    className="mt-4 h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#0D0C1D]"
+                    className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/[0.08]"
                     role="progressbar"
                     aria-valuenow={overallProgress.exactPercent}
                     aria-valuemin={0}
@@ -443,24 +366,24 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
                     }
                   >
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#5D50FE] to-[#0EA5E9] transition-all duration-300"
+                      className="h-full rounded-full bg-gradient-to-r from-[#6C63FF] via-[#8B85FF] to-[#38BDF8] transition-all duration-300"
                       style={{ width: `${overallProgress.clampedBarPercent}%` }}
                     />
                   </div>
 
-                  {/* Mini Spotlight: Người đang dẫn đầu Top 1 hiện tại */}
-                  <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-amber-300/80 dark:border-amber-500/40 bg-amber-50/70 dark:bg-amber-950/35 px-4 py-3">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-slate-950">
-                        <Crown className="h-4 w-4 fill-slate-950" />
+                  {/* Soft Purple Cosmic Glass Accent Strip for Current Top 1 */}
+                  <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-[#6C63FF]/20 dark:border-[#8B85FF]/28 bg-[#6C63FF]/[0.06] dark:bg-[#7C73FF]/[0.12] px-4 py-3.5">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#6C63FF]/12 dark:bg-[#7C73FF]/22 border border-[#6C63FF]/20 dark:border-[#8B85FF]/30 text-[#6C63FF] dark:text-[#C4B5FD]">
+                        <Crown className="h-4 w-4" />
                       </span>
-                      <div>
-                        <span className="block text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                      <div className="min-w-0">
+                        <span className="block text-xs font-semibold text-[#6C63FF] dark:text-[#C4B5FD]">
                           {isEn
                             ? 'Top 1 Leaderboard Position'
                             : 'Vị trí Top 1 Bảng xếp hạng'}
                         </span>
-                        <span className="text-xs font-extrabold text-[#181826] dark:text-white">
+                        <span className="block truncate text-sm font-bold text-[#11131D] dark:text-white">
                           {currentTop1
                             ? currentTop1.donorName
                             : isEn
@@ -469,18 +392,18 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
                         </span>
                       </div>
                     </div>
-                    <span className="font-mono-tabular text-xs font-extrabold text-amber-700 dark:text-amber-400 whitespace-nowrap">
+                    <span className="text-sm font-bold text-[#6C63FF] dark:text-[#C4B5FD] tabular-nums whitespace-nowrap shrink-0">
                       {currentTop1
                         ? formatVnd(currentTop1.totalAmountVnd)
                         : '0 ₫'}
                     </span>
                   </div>
 
-                  <div className="mt-4 pt-4 border-t border-slate-100 dark:border-[#6C63FF]/20">
+                  <div className="mt-5 pt-4 border-t border-slate-200/80 dark:border-white/[0.08]">
                     <motion.button
                       type="button"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.97 }}
+                      whileHover={{ scale: 1.01 }}
+                      whileTap={{ scale: 0.98 }}
                       onClick={() => {
                         if (window.location.pathname !== '/leaderboard') {
                           window.history.pushState({}, '', '/leaderboard');
@@ -498,28 +421,28 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
                           });
                         }
                       }}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F1F0FF] dark:bg-[#6C63FF]/25 hover:bg-[#E5E3FF] dark:hover:bg-[#6C63FF]/35 px-4 py-3 text-xs font-bold text-[#5D50FE] dark:text-[#A39DFF] transition-colors cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#6C63FF]/10 dark:bg-[#7C73FF]/18 hover:bg-[#6C63FF] dark:hover:bg-[#7C73FF] border border-[#6C63FF]/20 dark:border-[#8B85FF]/30 px-4 py-3 text-xs sm:text-sm font-semibold text-[#6C63FF] dark:text-[#C4B5FD] hover:text-white dark:hover:text-white transition-all cursor-pointer"
                     >
-                      <Crown className="h-4 w-4 text-amber-500" />
+                      <Crown className="h-4 w-4" />
                       <span>
                         {isEn
                           ? 'View BWAN CLUB Top Donate Leaderboard'
                           : 'Xem Bảng Xếp Hạng Top Donate BWAN CLUB'}
                       </span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-4 w-4" />
                     </motion.button>
                   </div>
                 </div>
 
-                {/* Khung nhỏ hiển thị các lượt ủng hộ mới nhất theo thời gian thực */}
-                <div className="rounded-3xl border border-slate-200/90 dark:border-[#6C63FF]/30 bg-white dark:bg-[#16142E] p-6 sm:p-7 shadow-sm text-[#181826] dark:text-white transition-colors">
-                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#6C63FF]/20 pb-3.5">
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-[#5D50FE] dark:text-[#A39DFF]" />
-                      <h3 className="text-sm font-extrabold text-[#181826] dark:text-white">
+                {/* Khung hiển thị các lượt ủng hộ mới nhất theo thời gian thực — Cosmic Glass */}
+                <div className="rounded-3xl p-6 sm:p-7 bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] hover:border-[#6C63FF]/35 dark:hover:border-[#8B85FF]/40 shadow-sm dark:shadow-[0_22px_54px_-24px_rgba(0,0,0,0.78)] text-[#11131D] dark:text-white transition-colors duration-300">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-white/[0.08] pb-3.5">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Clock className="h-4 w-4 text-[#6C63FF] dark:text-[#A5A0FF] shrink-0" />
+                      <h3 className="text-sm font-bold text-[#11131D] dark:text-white truncate">
                         {isEn
                           ? 'Real-Time Latest Donations'
-                          : 'Lượt Ủng Hộ Mới Nhất Theo Thời Gian Thực'}
+                          : 'Lượt Ủng Hộ Mới Nhất'}
                       </h3>
                     </div>
                     <button
@@ -531,7 +454,7 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
                           ? 'Refresh latest donations'
                           : 'Làm mới lượt ủng hộ mới nhất'
                       }
-                      className="inline-flex items-center gap-1 rounded-full border border-slate-200 dark:border-[#6C63FF]/35 bg-[#F8F8FB] dark:bg-[#0D0C1D] px-2.5 py-1 text-[11px] font-semibold text-[#5D50FE] dark:text-[#A39DFF] transition-colors hover:border-[#5D50FE] disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-white/[0.1] bg-slate-50/85 dark:bg-white/[0.04] px-3 py-1 text-xs font-semibold text-[#6C63FF] dark:text-[#C4B5FD] transition-colors hover:border-[#6C63FF]/50 dark:hover:border-[#8B85FF]/50 disabled:opacity-50 cursor-pointer shrink-0"
                     >
                       <RefreshCw
                         className={`h-3 w-3 ${
@@ -544,8 +467,8 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
 
                   <div data-testid="realtime-donation-feed" className="mt-4">
                     {recentDonations.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-slate-200 dark:border-[#6C63FF]/30 bg-[#F8F8FB] dark:bg-[#0D0C1D] p-6 text-center">
-                        <p className="text-xs font-bold text-[#181826] dark:text-white">
+                      <div className="rounded-2xl border border-slate-200/80 dark:border-white/[0.07] bg-slate-50/75 dark:bg-white/[0.025] p-6 text-center">
+                        <p className="text-sm font-semibold text-[#11131D] dark:text-white">
                           {isLoadingLeaderboard
                             ? isEn
                               ? 'Loading donation data...'
@@ -554,14 +477,14 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
                             ? 'No verified transactions yet'
                             : 'Chưa có giao dịch thanh toán nào'}
                         </p>
-                        <p className="mt-1 text-[11px] leading-relaxed text-[#525866] dark:text-[#94A3B8]">
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#4B5063] dark:text-[#A6ADC4]">
                           {isEn
                             ? 'Once a supporter scans the QR code and completes the transfer, their donation automatically updates here and on the Leaderboard.'
                             : 'Khi người dùng quét mã QR và hoàn tất chuyển khoản, khoản ủng hộ sẽ tự động cập nhật tại đây và cộng dồn lên Bảng xếp hạng.'}
                         </p>
                       </div>
                     ) : (
-                      <div className="divide-y divide-slate-100 dark:divide-[#6C63FF]/20">
+                      <div className="divide-y divide-slate-200/75 dark:divide-white/[0.08]">
                         {recentDonations.map((item, index) => {
                           const isNewest =
                             latestDonorName &&
@@ -572,36 +495,36 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
                               key={item.id}
                               className={`flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 ${
                                 isNewest
-                                  ? 'rounded-xl bg-[#5D50FE]/10 dark:bg-[#6C63FF]/20 px-3 -mx-2'
+                                  ? 'rounded-xl bg-[#6C63FF]/10 dark:bg-[#7C73FF]/18 px-3 -mx-2'
                                   : ''
                               }`}
                             >
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
-                                  <p className="truncate text-xs font-bold text-[#181826] dark:text-white">
+                                  <p className="truncate text-sm font-bold text-[#11131D] dark:text-white">
                                     {item.name}
                                   </p>
                                   {isNewest && (
-                                    <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-[#5D50FE] dark:text-[#A39DFF]">
-                                      <Sparkles className="h-2.5 w-2.5" />
+                                    <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#6C63FF] dark:text-[#C4B5FD]">
+                                      <Sparkles className="h-3 w-3" />
                                       <span>{isEn ? 'Newest' : 'Mới nhất'}</span>
                                     </span>
                                   )}
                                 </div>
-                                <p className="truncate font-mono-tabular text-[11px] text-[#525866] dark:text-[#94A3B8]">
+                                <p className="truncate text-xs text-[#4B5063] dark:text-[#9CA3B8] tabular-nums">
                                   {formatDonationTimestamp(
                                     item.timestampIso,
                                     lang
                                   )}
                                 </p>
                                 {item.message && (
-                                  <p className="mt-0.5 truncate text-[11px] italic text-[#5D50FE] dark:text-[#A39DFF]">
+                                  <p className="mt-0.5 truncate text-xs italic text-[#6C63FF] dark:text-[#C4B5FD]">
                                     “{item.message}”
                                   </p>
                                 )}
                               </div>
 
-                              <span className="font-mono-tabular text-xs font-extrabold text-[#5D50FE] dark:text-[#A39DFF] whitespace-nowrap">
+                              <span className="text-sm font-bold text-[#6C63FF] dark:text-[#A5A0FF] tabular-nums whitespace-nowrap shrink-0">
                                 +{formatVnd(item.amountVnd)}
                               </span>
                             </div>
@@ -622,28 +545,28 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.38 }}
-            className="mb-4 rounded-3xl border border-slate-200/90 dark:border-[#6C63FF]/30 bg-white dark:bg-[#16142E] p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+            className="mb-6 rounded-2xl p-6 bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-left"
           >
             <div className="flex flex-wrap items-center gap-6">
               <div>
-                <span className="block text-xs font-semibold text-[#525866] dark:text-[#94A3B8]">
+                <span className="block text-xs font-semibold text-[#4B5063] dark:text-[#A6ADC4]">
                   {isEn ? 'Total Fund Raised' : 'Tổng quỹ đã huy động'}
                 </span>
                 <span
                   data-testid="live-total-raised"
-                  className="font-mono-tabular text-2xl sm:text-3xl font-extrabold text-[#5D50FE] dark:text-[#A39DFF]"
+                  className="font-display text-2xl sm:text-3xl font-extrabold text-[#6C63FF] dark:text-[#A5A0FF] tabular-nums"
                 >
                   {formatVnd(raisedVnd)}
                 </span>
               </div>
-              <div className="h-8 w-[1px] bg-slate-200 dark:bg-[#6C63FF]/25 hidden sm:block" />
+              <div className="h-8 w-px bg-slate-200 dark:bg-white/[0.1] hidden sm:block" />
               <div>
-                <span className="block text-xs font-semibold text-[#525866] dark:text-[#94A3B8]">
+                <span className="block text-xs font-semibold text-[#4B5063] dark:text-[#A6ADC4]">
                   {isEn ? 'Verified Donations' : 'Số lượt ủng hộ xác thực'}
                 </span>
                 <span
                   data-testid="live-supporters-count"
-                  className="font-mono-tabular text-xl font-extrabold text-[#1F1F2E] dark:text-white"
+                  className="text-xl font-extrabold text-[#11131D] dark:text-white tabular-nums"
                 >
                   {isEn ? `${supportersCount} donations` : `${supportersCount} lượt`}
                 </span>
@@ -668,11 +591,10 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
           </motion.div>
         )}
 
-        {/* BẢNG XẾP HẠNG TOP DONATE (KHUNG VÀNG + VƯƠNG MIỆN, BẠC, ĐỒNG & LỜI NHẮN) */}
+        {/* BẢNG XẾP HẠNG TOP DONATE & LỜI CHÚC CỘNG ĐỒNG */}
         {showLeaderboard && (
           <TopDonorsSection
             donors={donors}
-            wishIntents={wishIntents}
             latestDonorName={latestDonorName}
             isLoadingLeaderboard={isLoadingLeaderboard}
             lang={lang}
