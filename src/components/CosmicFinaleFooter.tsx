@@ -1,8 +1,76 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import {
+  motion,
+  MotionValue,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  useReducedMotion,
+} from 'motion/react';
 import { AppLanguage, AppRoute } from './Navbar';
 import { BwanHexLogo } from './BwanHexLogo';
 import { TextEffect } from './core/text-effect';
+import { enterStyle } from '../utils/useScrollEnterObserver';
+
+const FOOTER_WORDMARK_CHARS = Array.from('BWAN CLUB');
+
+interface SunriseLetterProps {
+  char: string;
+  index: number;
+  total: number;
+  progress: MotionValue<number>;
+  reducedMotion: boolean;
+}
+
+const SunriseLetter: React.FC<SunriseLetterProps> = ({
+  char,
+  index,
+  total,
+  progress,
+  reducedMotion,
+}) => {
+  const center = (total - 1) / 2;
+  const distFromCenter = Math.abs(index - center) / center; // 0 at center -> 1 at outer edges
+  const easedDist = Math.pow(distFromCenter, 1.15);
+
+  // Center letters emerge first and settle first; outer letters trail behind, forming a curved arch wave.
+  // When scrolling back up, outer letters drop first while center letters linger last.
+  const start = 0.04 + easedDist * 0.34;
+  const end = 0.62 + easedDist * 0.38;
+  const mid = start + (end - start) * 0.55;
+
+  const y = useTransform(progress, [start, mid, end], ['128%', '36%', '16%']);
+  const opacity = useTransform(
+    progress,
+    [start, start + 0.12, end],
+    [0, 0.96, 1]
+  );
+
+  if (char === ' ') {
+    return (
+      <span aria-hidden="true" className="inline-block w-[0.28em]">
+        &nbsp;
+      </span>
+    );
+  }
+
+  return (
+    <motion.span
+      style={
+        reducedMotion
+          ? { y: '16%' }
+          : {
+              y,
+              opacity,
+            }
+      }
+      className="inline-block will-change-transform"
+    >
+      {char}
+    </motion.span>
+  );
+};
 
 export interface CosmicFinaleFooterProps {
   activeTab: AppRoute;
@@ -18,12 +86,27 @@ export const CosmicFinaleFooter: React.FC<CosmicFinaleFooterProps> = ({
   lang,
 }) => {
   const stageRef = useRef<HTMLDivElement>(null);
+  const footerRef = useRef<HTMLElement>(null);
   const isHome = activeTab === '/';
   const [finaleLitRevealed, setFinaleLitRevealed] = useState(false);
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
+  // Scroll-driven bottom horizon sunrise dome & center-out letter arch wave (Overview only)
+  const rawSunrise = useMotionValue(0);
+  const sunrise = useSpring(rawSunrise, {
+    stiffness: 320,
+    damping: 32,
+    mass: 0.35,
+  });
+  const glowOpacity = useTransform(sunrise, [0, 0.3, 1], [0, 0.92, 1]);
+  const glowY = useTransform(sunrise, [0, 1], ['36%', '0%']);
+  const glowScaleX = useTransform(sunrise, [0, 1], [0.82, 1]);
+  const glowScaleY = useTransform(sunrise, [0, 1], [0.58, 1]);
 
   useEffect(() => {
     if (!isHome) {
       setFinaleLitRevealed(false);
+      rawSunrise.set(0);
       return;
     }
     const stageEl = stageRef.current;
@@ -36,6 +119,7 @@ export const CosmicFinaleFooter: React.FC<CosmicFinaleFooterProps> = ({
 
     if (motionQuery?.matches) {
       stageEl.style.setProperty('--finale-p', '1');
+      rawSunrise.set(1);
       setFinaleLitRevealed(true);
       return;
     }
@@ -71,6 +155,19 @@ export const CosmicFinaleFooter: React.FC<CosmicFinaleFooterProps> = ({
         revealedOnce = true;
         setFinaleLitRevealed(true);
       }
+
+      // Compute bottom horizon & giant BWAN CLUB sunrise reveal over final ~220-260px
+      const footerEl = footerRef.current;
+      if (footerEl) {
+        const footerRect = footerEl.getBoundingClientRect();
+        const remaining = footerRect.bottom - vh;
+        const revealWindow = Math.min(260, Math.max(180, vh * 0.28));
+        const sunriseProgress = Math.min(
+          1,
+          Math.max(0, 1 - remaining / revealWindow)
+        );
+        rawSunrise.set(sunriseProgress);
+      }
     };
 
     const scheduleUpdate = () => {
@@ -85,6 +182,7 @@ export const CosmicFinaleFooter: React.FC<CosmicFinaleFooterProps> = ({
           rafId = null;
         }
         stageEl.style.setProperty('--finale-p', '1');
+        rawSunrise.set(1);
         revealedOnce = true;
         setFinaleLitRevealed(true);
       } else {
@@ -106,7 +204,7 @@ export const CosmicFinaleFooter: React.FC<CosmicFinaleFooterProps> = ({
       window.removeEventListener('resize', scheduleUpdate);
       motionQuery?.removeEventListener?.('change', handleMotionChange);
     };
-  }, [isHome]);
+  }, [isHome, rawSunrise]);
 
   const navLinks: { path: AppRoute; label: string }[] = [
     { path: '/', label: lang === 'vi' ? 'Tổng quan' : 'Overview' },
@@ -165,14 +263,14 @@ export const CosmicFinaleFooter: React.FC<CosmicFinaleFooterProps> = ({
                 {/* Soft Misty Entrance Layer (adapts to Light & Dark surface before horizon sweep) */}
                 <span
                   aria-hidden="true"
-                  className="col-start-1 row-start-1 select-none"
+                  className="cosmic-finale-headline-mist col-start-1 row-start-1 select-none"
                 >
                   <TextEffect
                     as="span"
                     per="word"
                     preset="fade-in-blur"
                     viewport={{ once: true, amount: 0.3 }}
-                    className="cosmic-finale-headline-mist block font-display font-bold tracking-tight text-center leading-none text-[#11131D] dark:text-white"
+                    className="block font-display font-bold tracking-tight text-center leading-none text-[#11131D] dark:text-white"
                     style={{ fontSize: 'clamp(2.75rem, 7.5vw, 5.75rem)' }}
                   >
                     Learn Not Study.
@@ -207,27 +305,22 @@ export const CosmicFinaleFooter: React.FC<CosmicFinaleFooterProps> = ({
 
       {/* PART B: Editorial Footer & Bottom Horizon Giant Wordmark */}
       <footer
+        ref={footerRef}
         className={`relative overflow-hidden transition-colors duration-300 ${
           isHome
             ? '-mt-px bg-[#060711] dark:bg-transparent text-[#F5F6FA] min-h-screen flex flex-col justify-between'
             : 'bg-white dark:bg-transparent text-[#11131D] dark:text-[#F5F6FA] border-t border-slate-200/85 dark:border-t-0'
         }`}
       >
-        {/* Subtle deep-space starfield & bottom horizon aura (Overview cosmic finale only) */}
+        {/* Subtle deep-space starfield for Light Mode dark footer on Overview */}
         {isHome && (
-          <>
-            <div
-              aria-hidden="true"
-              className="cosmic-footer-starfield dark:hidden pointer-events-none absolute inset-0"
-            />
-            <div
-              aria-hidden="true"
-              className="cosmic-footer-bottom-glow pointer-events-none absolute inset-x-0 bottom-0 h-[460px] sm:h-[560px]"
-            />
-          </>
+          <div
+            aria-hidden="true"
+            className="cosmic-footer-starfield dark:hidden pointer-events-none absolute inset-0"
+          />
         )}
 
-        <div>
+        <div className="relative z-20">
           {/* Delicate cosmic hairline accent along top edge of editorial container */}
           <div
             aria-hidden="true"
@@ -241,12 +334,14 @@ export const CosmicFinaleFooter: React.FC<CosmicFinaleFooterProps> = ({
           {/* Main Editorial Footer Content */}
           <div
             className={`relative z-10 max-w-5xl mx-auto px-6 ${
-              isHome ? 'pt-24 sm:pt-28 pb-12' : 'pt-14 sm:pt-16 pb-12 sm:pb-14'
+              isHome
+                ? 'pt-24 sm:pt-28 pb-48 sm:pb-56'
+                : 'pt-14 sm:pt-16 pb-12 sm:pb-14'
             }`}
           >
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-10 items-start">
             {/* Left Column: Club Identity + Concise Description + Pill CTA */}
-            <div className="md:col-span-5 space-y-5">
+            <div data-enter="" style={enterStyle(0)} className="md:col-span-5 space-y-5">
               <a
                 href="/"
                 onClick={(e) => {
@@ -315,7 +410,7 @@ export const CosmicFinaleFooter: React.FC<CosmicFinaleFooterProps> = ({
             {/* Right 2 Columns: Explore + Club Information & Credits */}
             <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-12 gap-10 sm:gap-8">
               {/* Column 1: Explore Navigation */}
-              <div className="sm:col-span-4">
+              <div data-enter="" style={enterStyle(1)} className="sm:col-span-4">
                 <h3
                   className={`text-xs font-semibold uppercase tracking-[0.18em] mb-4 ${
                     isHome
@@ -373,7 +468,7 @@ export const CosmicFinaleFooter: React.FC<CosmicFinaleFooterProps> = ({
               </div>
 
               {/* Column 2: Club Info & Full Credits */}
-              <div className="sm:col-span-8 space-y-3.5 text-sm">
+              <div data-enter="" style={enterStyle(2)} className="sm:col-span-8 space-y-3.5 text-sm">
                 <h3
                   className={`text-xs font-semibold uppercase tracking-[0.18em] mb-4 ${
                     isHome
@@ -539,6 +634,8 @@ export const CosmicFinaleFooter: React.FC<CosmicFinaleFooterProps> = ({
 
           {/* Copyright Row */}
           <div
+            data-enter="fade"
+            style={enterStyle(3)}
             className={`mt-12 pt-6 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs sm:text-sm ${
               isHome
                 ? 'border-white/[0.08] text-slate-400'
@@ -572,24 +669,44 @@ export const CosmicFinaleFooter: React.FC<CosmicFinaleFooterProps> = ({
           </div>
         </div>
 
-        {/* Bottom Horizon Giant Wordmark — Cinematic Cropped Finale (Overview only) */}
+        {/* Bottom Horizon Giant Wordmark — Scroll-Driven Viewport Sunrise Reveal (Overview only) */}
         {isHome && (
           <div
             aria-hidden="true"
-            className="relative z-10 overflow-hidden pointer-events-none select-none pt-16 sm:pt-24"
+            className={`${
+              prefersReducedMotion
+                ? 'relative z-10'
+                : 'fixed inset-x-0 bottom-0 z-10'
+            } h-[410px] sm:h-[460px] flex flex-col justify-end overflow-hidden pointer-events-none select-none`}
           >
-            {/* Subtle Bottom Luminous Edge Accent */}
-            <div
-              className="absolute inset-x-0 bottom-0 h-20 opacity-75 blur-2xl"
-              style={{
-                background:
-                  'linear-gradient(90deg, rgba(79,70,229,0.14) 0%, rgba(108,99,255,0.52) 32%, rgba(139,133,255,0.64) 50%, rgba(56,189,248,0.44) 72%, rgba(79,70,229,0.14) 100%)',
-              }}
+            {/* Curved Elliptical Indigo-Violet Sunrise Dome */}
+            <motion.div
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : {
+                      opacity: glowOpacity,
+                      y: glowY,
+                      scaleX: glowScaleX,
+                      scaleY: glowScaleY,
+                      transformOrigin: '50% 100%',
+                    }
+              }
+              className="cosmic-footer-bottom-glow pointer-events-none absolute inset-x-0 bottom-0 h-[370px] sm:h-[420px] will-change-transform"
             />
 
-            <div className="relative z-10 px-4">
-              <p className="cosmic-footer-wordmark text-white/95 font-display text-[13vw] lg:text-[148px] font-black tracking-[-0.04em] leading-[0.82] select-none text-center whitespace-nowrap translate-y-[18%]">
-                BWAN CLUB
+            <div className="relative z-10 px-4 pt-20 sm:pt-24">
+              <p className="cosmic-footer-wordmark text-white font-display text-[13vw] lg:text-[148px] font-black tracking-[-0.04em] leading-[0.82] select-none text-center whitespace-nowrap">
+                {FOOTER_WORDMARK_CHARS.map((char, idx) => (
+                  <SunriseLetter
+                    key={`${idx}-${char}`}
+                    char={char}
+                    index={idx}
+                    total={FOOTER_WORDMARK_CHARS.length}
+                    progress={sunrise}
+                    reducedMotion={prefersReducedMotion}
+                  />
+                ))}
               </p>
             </div>
           </div>

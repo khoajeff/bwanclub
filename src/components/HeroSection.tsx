@@ -1,12 +1,5 @@
 import React, { useState } from 'react';
-import {
-  ArrowRight,
-  Atom,
-  FlaskConical,
-  Calendar,
-  HeartHandshake,
-  Crown,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import {
   motion,
   useScroll,
@@ -15,13 +8,12 @@ import {
   useReducedMotion,
 } from 'motion/react';
 import { AppLanguage, AppRoute } from './Navbar';
+import { BwanHexLogo } from './BwanHexLogo';
 import { CosmicBackdrop } from './CosmicBackdrop';
 import { GlowEffect } from './core/glow-effect';
 import { TextShimmer } from './core/text-shimmer';
-import { TextEffect } from './core/text-effect';
 import { KineticHeading } from './core/kinetic-heading';
 import { TextLoop } from './core/text-loop';
-import { Spotlight } from './core/spotlight';
 
 const HERO_TEXT_LOOP_TRANSITION = {
   type: 'spring' as const,
@@ -51,27 +43,6 @@ const HERO_TEXT_LOOP_VARIANTS = {
   },
 };
 
-const HEADING_LINE_VARIANTS = {
-  container: {
-    hidden: { opacity: 1 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.08 },
-    },
-  },
-  item: {
-    hidden: { opacity: 0, y: 28 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.45,
-        ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
-      },
-    },
-  },
-};
-
 interface HeroSectionProps {
   onOpenJoinModal: (defaultDept?: string) => void;
   onNavigate: (route: AppRoute) => void;
@@ -82,10 +53,14 @@ interface HeroSectionProps {
 
 type ShowcaseTabId = 'projects' | 'structure' | 'events' | 'donate';
 
-interface ShowcaseCardItem {
-  tag: string;
+interface ShowcaseTicketItem {
+  variant: 'paper-dark-mark' | 'paper-outline-mark' | 'silver-tilted' | 'brand-accent';
+  symbol: string;
+  meta: string;
   title: string;
   description: string;
+  specs: string[];
+  route?: AppRoute;
 }
 
 const HeroBackdrop: React.FC = () => (
@@ -260,339 +235,6 @@ const HeroBackdrop: React.FC = () => (
   </div>
 );
 
-const Benzene3DMolecule: React.FC = () => (
-  <motion.svg
-    viewBox="0 0 260 220"
-    aria-hidden="true"
-    animate={{ y: [0, -5, 0] }}
-    transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-    className="w-full max-w-[260px] h-auto select-none overflow-visible"
-  >
-    <defs>
-      <radialGradient id="bwan-mol-aura" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stopColor="#8B85FF" stopOpacity="0.42" />
-        <stop offset="45%" stopColor="#6C63FF" stopOpacity="0.2" />
-        <stop offset="75%" stopColor="#38BDF8" stopOpacity="0.09" />
-        <stop offset="100%" stopColor="#070912" stopOpacity="0" />
-      </radialGradient>
-
-      <linearGradient id="bwan-bond-back" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.6" />
-        <stop offset="100%" stopColor="#8B85FF" stopOpacity="0.88" />
-      </linearGradient>
-
-      <linearGradient id="bwan-bond-front" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stopColor="#A5A0FF" stopOpacity="0.96" />
-        <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.98" />
-        <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.92" />
-      </linearGradient>
-
-      <linearGradient id="bwan-double-bond" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#A5A0FF" />
-        <stop offset="100%" stopColor="#38BDF8" />
-      </linearGradient>
-
-      <radialGradient id="bwan-atom-front" cx="32%" cy="28%" r="70%">
-        <stop offset="0%" stopColor="#FFFFFF" />
-        <stop offset="44%" stopColor="#BDB8FF" />
-        <stop offset="100%" stopColor="#6C63FF" />
-      </radialGradient>
-
-      <radialGradient id="bwan-atom-sky" cx="32%" cy="28%" r="70%">
-        <stop offset="0%" stopColor="#F0F9FF" />
-        <stop offset="46%" stopColor="#7DD3FC" />
-        <stop offset="100%" stopColor="#4F46E5" />
-      </radialGradient>
-
-      <radialGradient id="bwan-atom-back" cx="35%" cy="32%" r="68%">
-        <stop offset="0%" stopColor="#EAE8FF" />
-        <stop offset="52%" stopColor="#8B85FF" />
-        <stop offset="100%" stopColor="#4338CA" />
-      </radialGradient>
-
-      <radialGradient id="bwan-node-halo" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stopColor="#8B85FF" stopOpacity="0.68" />
-        <stop offset="60%" stopColor="#38BDF8" stopOpacity="0.24" />
-        <stop offset="100%" stopColor="#6C63FF" stopOpacity="0" />
-      </radialGradient>
-
-      <filter
-        id="bwan-mol-glow"
-        x="-35%"
-        y="-35%"
-        width="170%"
-        height="170%"
-      >
-        <feGaussianBlur stdDeviation="2.8" result="blur" />
-        <feMerge>
-          <feMergeNode in="blur" />
-          <feMergeNode in="SourceGraphic" />
-        </feMerge>
-      </filter>
-    </defs>
-
-    {/* Ambient violet-blue molecular core aura */}
-    <circle cx="130" cy="110" r="88" fill="url(#bwan-mol-aura)" />
-
-    {/* 3D Orbital sweep ellipses */}
-    <ellipse
-      cx="130"
-      cy="110"
-      rx="102"
-      ry="34"
-      transform="rotate(-24 130 110)"
-      fill="none"
-      stroke="#38BDF8"
-      strokeOpacity="0.22"
-      strokeWidth="0.9"
-    />
-    <ellipse
-      cx="130"
-      cy="110"
-      rx="92"
-      ry="30"
-      transform="rotate(26 130 110)"
-      fill="none"
-      stroke="#A5A0FF"
-      strokeOpacity="0.3"
-      strokeWidth="0.9"
-      strokeDasharray="3.5 4.5"
-    />
-
-    {/* Radiating C-H & side-chain bonds */}
-    <g strokeLinecap="round">
-      <line
-        x1="181.2"
-        y1="92.1"
-        x2="216"
-        y2="75"
-        stroke="url(#bwan-bond-back)"
-        strokeWidth="1.3"
-      />
-      <line
-        x1="216"
-        y1="75"
-        x2="235"
-        y2="46"
-        stroke="#38BDF8"
-        strokeOpacity="0.68"
-        strokeWidth="1.05"
-      />
-      <line
-        x1="216"
-        y1="75"
-        x2="236"
-        y2="103"
-        stroke="#FFFFFF"
-        strokeOpacity="0.45"
-        strokeWidth="1.05"
-      />
-      <line
-        x1="175.3"
-        y1="135.9"
-        x2="206"
-        y2="157"
-        stroke="#38BDF8"
-        strokeOpacity="0.58"
-        strokeWidth="1.2"
-      />
-      <line
-        x1="124.1"
-        y1="153.8"
-        x2="120"
-        y2="188"
-        stroke="#FFFFFF"
-        strokeOpacity="0.62"
-        strokeWidth="1.2"
-      />
-      <line
-        x1="78.8"
-        y1="127.9"
-        x2="45"
-        y2="143"
-        stroke="url(#bwan-bond-back)"
-        strokeWidth="1.2"
-      />
-      <line
-        x1="45"
-        y1="143"
-        x2="26"
-        y2="120"
-        stroke="#A5A0FF"
-        strokeOpacity="0.62"
-        strokeWidth="1"
-      />
-      <line
-        x1="84.7"
-        y1="84.1"
-        x2="54"
-        y2="62"
-        stroke="#FFFFFF"
-        strokeOpacity="0.4"
-        strokeWidth="1.05"
-      />
-      <line
-        x1="135.9"
-        y1="66.2"
-        x2="140"
-        y2="31"
-        stroke="#A5A0FF"
-        strokeOpacity="0.6"
-        strokeWidth="1.05"
-      />
-    </g>
-
-    {/* Delocalized aromatic pi-ring */}
-    <ellipse
-      cx="130"
-      cy="110"
-      rx="32"
-      ry="24"
-      transform="rotate(-12 130 110)"
-      fill="none"
-      stroke="url(#bwan-double-bond)"
-      strokeOpacity="0.72"
-      strokeWidth="1.3"
-      strokeDasharray="3.8 4"
-      filter="url(#bwan-mol-glow)"
-    />
-
-    {/* Primary C-C ring bonds with 3D depth grading */}
-    <g strokeLinecap="round">
-      <line
-        x1="84.7"
-        y1="84.1"
-        x2="135.9"
-        y2="66.2"
-        stroke="url(#bwan-bond-back)"
-        strokeWidth="1.5"
-      />
-      <line
-        x1="135.9"
-        y1="66.2"
-        x2="181.2"
-        y2="92.1"
-        stroke="url(#bwan-bond-back)"
-        strokeWidth="1.55"
-      />
-      <line
-        x1="78.8"
-        y1="127.9"
-        x2="84.7"
-        y2="84.1"
-        stroke="url(#bwan-bond-back)"
-        strokeWidth="1.6"
-      />
-      <line
-        x1="181.2"
-        y1="92.1"
-        x2="175.3"
-        y2="135.9"
-        stroke="url(#bwan-bond-front)"
-        strokeWidth="1.75"
-      />
-      <line
-        x1="175.3"
-        y1="135.9"
-        x2="124.1"
-        y2="153.8"
-        stroke="url(#bwan-bond-front)"
-        strokeWidth="2.1"
-      />
-      <line
-        x1="124.1"
-        y1="153.8"
-        x2="78.8"
-        y2="127.9"
-        stroke="url(#bwan-bond-front)"
-        strokeWidth="2"
-      />
-    </g>
-
-    {/* Conjugated alternating double bonds (glowing violet-sky) */}
-    <g
-      stroke="url(#bwan-double-bond)"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      filter="url(#bwan-mol-glow)"
-    >
-      <line x1="171" y1="95.7" x2="166.2" y2="130.7" />
-      <line x1="125.3" y1="145" x2="89" y2="124.3" />
-      <line x1="93.8" y1="89.3" x2="134.7" y2="75" />
-    </g>
-
-    {/* Terminal Hydrogen / substituent nodes */}
-    <g>
-      <circle cx="216" cy="75" r="8.5" fill="url(#bwan-node-halo)" />
-      <circle
-        cx="216"
-        cy="75"
-        r="4"
-        fill="url(#bwan-atom-sky)"
-        stroke="#FFFFFF"
-        strokeOpacity="0.7"
-        strokeWidth="0.7"
-      />
-      <circle cx="235" cy="46" r="2.8" fill="#7DD3FC" />
-      <circle cx="236" cy="103" r="2.5" fill="#FFFFFF" fillOpacity="0.86" />
-      <circle cx="206" cy="157" r="3" fill="#7DD3FC" fillOpacity="0.92" />
-      <circle cx="120" cy="188" r="3.2" fill="#FFFFFF" fillOpacity="0.95" />
-      <circle cx="45" cy="143" r="3.6" fill="url(#bwan-atom-back)" />
-      <circle cx="26" cy="120" r="2.5" fill="#A5A0FF" />
-      <circle cx="54" cy="62" r="2.6" fill="#FFFFFF" fillOpacity="0.7" />
-      <circle cx="140" cy="31" r="2.8" fill="#A5A0FF" />
-    </g>
-
-    {/* Back Carbon ring vertices */}
-    <g>
-      <circle cx="135.9" cy="66.2" r="10.5" fill="url(#bwan-node-halo)" />
-      <circle cx="135.9" cy="66.2" r="4.8" fill="url(#bwan-atom-back)" />
-
-      <circle cx="84.7" cy="84.1" r="10.5" fill="url(#bwan-node-halo)" />
-      <circle cx="84.7" cy="84.1" r="4.8" fill="url(#bwan-atom-back)" />
-
-      <circle cx="181.2" cy="92.1" r="11" fill="url(#bwan-node-halo)" />
-      <circle cx="181.2" cy="92.1" r="5" fill="url(#bwan-atom-sky)" />
-    </g>
-
-    {/* Foreground Carbon ring vertices */}
-    <g>
-      <circle cx="78.8" cy="127.9" r="12" fill="url(#bwan-node-halo)" />
-      <circle
-        cx="78.8"
-        cy="127.9"
-        r="5.6"
-        fill="url(#bwan-atom-front)"
-        stroke="#FFFFFF"
-        strokeOpacity="0.58"
-        strokeWidth="0.65"
-      />
-
-      <circle cx="175.3" cy="135.9" r="12" fill="url(#bwan-node-halo)" />
-      <circle
-        cx="175.3"
-        cy="135.9"
-        r="5.8"
-        fill="url(#bwan-atom-sky)"
-        stroke="#FFFFFF"
-        strokeOpacity="0.65"
-        strokeWidth="0.65"
-      />
-
-      <circle cx="124.1" cy="153.8" r="13.5" fill="url(#bwan-node-halo)" />
-      <circle
-        cx="124.1"
-        cy="153.8"
-        r="6.4"
-        fill="url(#bwan-atom-front)"
-        stroke="#FFFFFF"
-        strokeOpacity="0.78"
-        strokeWidth="0.75"
-      />
-    </g>
-  </motion.svg>
-);
-
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onOpenJoinModal,
   onNavigate,
@@ -603,303 +245,518 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [activeTab, setActiveTab] = useState<ShowcaseTabId>('projects');
   const prefersReducedMotion = useReducedMotion();
   const { scrollY } = useScroll();
-  const rawShowcaseProgress = useTransform(scrollY, [0, 340], [0, 1]);
+  const rawShowcaseProgress = useTransform(scrollY, [0, 440], [0, 1]);
   const smoothShowcaseProgress = useSpring(rawShowcaseProgress, {
-    stiffness: 180,
-    damping: 26,
-    mass: 0.45,
+    stiffness: 300,
+    damping: 28,
+    mass: 0.6,
   });
-  const showcaseRotateX = useTransform(smoothShowcaseProgress, [0, 1], [15, 0]);
-  const showcaseScale = useTransform(
-    smoothShowcaseProgress,
-    [0, 1],
-    [0.91, 1.015]
-  );
-  const showcaseY = useTransform(smoothShowcaseProgress, [0, 1], [12, 0]);
+  const showcaseRotateX = useTransform(smoothShowcaseProgress, [0, 1], [18, 0]);
+  const showcaseScale = useTransform(smoothShowcaseProgress, [0, 1], [0.96, 1]);
+  const heroCopyOpacity = useTransform(smoothShowcaseProgress, [0, 1], [1, 0.28]);
+  const heroCopyY = useTransform(smoothShowcaseProgress, [0, 1], [0, -34]);
+  const tabsDockY = useTransform(smoothShowcaseProgress, [0, 1], [12, 0]);
 
   const tabs: Array<{
     id: ShowcaseTabId;
     label: string;
-    icon: React.ComponentType<{ className?: string }>;
+    shortLabel: string;
     route: AppRoute;
     ctaLabel: string;
-    heading: string;
+    headlineLine1: string;
+    headlineLine2: string;
     summary: string;
-    cards: ShowcaseCardItem[];
+    tickets: ShowcaseTicketItem[];
   }> = [
     {
       id: 'projects',
       label: lang === 'vi' ? 'Dự án & Lab' : 'Projects & Lab',
-      icon: FlaskConical,
+      shortLabel: lang === 'vi' ? 'Dự án' : 'Projects',
       route: '/du-an',
-      ctaLabel: lang === 'vi' ? 'Xem toàn bộ dự án' : 'View all projects',
-      heading:
-        lang === 'vi'
-          ? 'Dự án & Hoạt động nổi bật'
-          : 'Featured Projects & Lab Activities',
+      ctaLabel: lang === 'vi' ? 'Xem toàn bộ dự án' : 'Explore projects',
+      headlineLine1:
+        lang === 'vi' ? 'Dự án thực nghiệm,' : 'Hands-on projects,',
+      headlineLine2:
+        lang === 'vi' ? 'Lab ảo & 3D tại BWAN' : 'Virtual Lab & 3D tools',
       summary:
         lang === 'vi'
-          ? 'Từ phòng thí nghiệm thực tế đến các sản phẩm tương tác giúp việc học Hóa trở nên gần gũi và dễ hiểu.'
-          : 'From hands-on school lab sessions to interactive projects that make chemistry intuitive and approachable.',
-      cards:
+          ? 'Từ phòng thí nghiệm trường đến công cụ mô phỏng 3D và chiến dịch Gen 6.'
+          : 'From school lab benches to 3D molecular tools and Gen 6 student campaigns.',
+      tickets:
         lang === 'vi'
           ? [
               {
-                tag: 'Tương tác',
+                variant: 'paper-dark-mark',
+                symbol: '18',
+                meta: 'Tương tác',
                 title: 'Bạn là nguyên tố nào?',
                 description:
-                  'Trắc nghiệm tính cách gắn liền đặc trưng hóa học của từng nguyên tố.',
+                  'Trắc nghiệm tính cách gắn liền đặc trưng hóa học của 18 nguyên tố.',
+                specs: [
+                  `${totalProjectsCount} dự án trong kho`,
+                  'Chế độ trải nghiệm toàn màn hình',
+                  'Chia sẻ thẻ nguyên tố cá nhân',
+                ],
+                route: '/du-an',
               },
               {
-                tag: 'Thực hành',
+                variant: 'paper-outline-mark',
+                symbol: 'Lab',
+                meta: 'Thực hành',
                 title: 'Chuỗi Lab Tour I – III',
                 description:
-                  'Trực tiếp thao tác dụng cụ và quan sát phản ứng tại phòng lab trường.',
+                  'Thao tác dụng cụ và quan sát phản ứng trực tiếp tại phòng thí nghiệm trường.',
+                specs: [
+                  'An toàn hóa chất theo quy trình',
+                  'Hướng dẫn bởi Ban Nội Dung',
+                  'Phân tích cơ chế sau thí nghiệm',
+                ],
+                route: '/du-an',
               },
               {
-                tag: 'Mô phỏng',
-                title: '3D Molecular Studio',
+                variant: 'silver-tilted',
+                symbol: '3D',
+                meta: 'Mô phỏng',
+                title: 'Studio 3D & Lab ảo',
                 description:
-                  'Quan sát hình học phân tử 3D để hiểu bản chất từng liên kết hóa học.',
+                  'Quan sát hình học phân tử 3D, vẽ công thức 2D và pha trộn 72 hóa chất ảo.',
+                specs: [
+                  'BWAN Draw xuất PDF 300 DPI',
+                  '10 bài thí nghiệm định lượng',
+                  'Chạy trực tiếp trên trình duyệt',
+                ],
+                route: '/lab-ao',
               },
               {
-                tag: 'Thường niên',
+                variant: 'brand-accent',
+                symbol: 'Cu',
+                meta: '29 · Thường niên',
                 title: 'Preorder Valentine',
-                description:
-                  'Chiến dịch gây quỹ học thuật qua bộ quà tặng mang dấu ấn Hóa học.',
+                description: 'Quà tặng Hóa học gây quỹ Lab Gen 6.',
+                specs: ['01 – 02/2027'],
+                route: '/du-an',
               },
             ]
           : [
               {
-                tag: 'Interactive',
+                variant: 'paper-dark-mark',
+                symbol: '18',
+                meta: 'Interactive',
                 title: 'Which Element Are You?',
                 description:
-                  'Personality quiz rooted in real traits of periodic table elements.',
+                  'Personality quiz built on real chemical properties of 18 elements.',
+                specs: [
+                  `${totalProjectsCount} active projects`,
+                  'Fullscreen interactive mode',
+                  'Shareable element identity card',
+                ],
+                route: '/du-an',
               },
               {
-                tag: 'Hands-on',
+                variant: 'paper-outline-mark',
+                symbol: 'Lab',
+                meta: 'Hands-on',
                 title: 'Lab Tours I – III',
                 description:
-                  'Guided hands-on sessions with glassware and live reactions at school.',
+                  'Guided glassware handling and live reactions in the school chemistry lab.',
+                specs: [
+                  'Structured safety protocols',
+                  'Led by the Content Division',
+                  'Post-lab mechanism breakdown',
+                ],
+                route: '/du-an',
               },
               {
-                tag: 'Visual',
-                title: '3D Molecular Studio',
+                variant: 'silver-tilted',
+                symbol: '3D',
+                meta: 'Simulation',
+                title: '3D Studio & Virtual Lab',
                 description:
-                  'Explore spatial molecular geometry to understand chemical bonding.',
+                  'Inspect 3D molecular geometry, sketch 2D structures, and mix 72 reagents.',
+                specs: [
+                  'BWAN Draw 300 DPI PDF export',
+                  '10 quantitative lab modules',
+                  'Runs straight in the browser',
+                ],
+                route: '/lab-ao',
               },
               {
-                tag: 'Annual',
+                variant: 'brand-accent',
+                symbol: 'Cu',
+                meta: '29 · Annual',
                 title: 'Valentine Preorder',
-                description:
-                  'Annual student-led chemistry gift campaign supporting lab activities.',
+                description: 'Chemistry gifts funding Gen 6 lab work.',
+                specs: ['Jan – Feb 2027'],
+                route: '/du-an',
               },
             ],
     },
     {
       id: 'structure',
       label: lang === 'vi' ? 'Cơ cấu Gen 6' : 'Gen 6 Team',
-      icon: Atom,
+      shortLabel: lang === 'vi' ? 'Phân ban' : 'Divisions',
       route: '/phan-ban',
-      ctaLabel: lang === 'vi' ? 'Xem sơ đồ nhân sự' : 'View org structure',
-      heading:
-        lang === 'vi'
-          ? 'Cơ cấu tổ chức Gen 6 (2026 – 2027)'
-          : 'Gen 6 Organization (2026 – 2027)',
+      ctaLabel: lang === 'vi' ? 'Xem sơ đồ Gen 6' : 'View org chart',
+      headlineLine1:
+        lang === 'vi' ? 'Hai Đồng Chủ nhiệm,' : 'Two Co-Presidents,',
+      headlineLine2:
+        lang === 'vi' ? 'bốn phân ban chuyên môn' : 'four core divisions',
       summary:
         lang === 'vi'
-          ? 'Vận hành bởi 2 Đồng Chủ nhiệm cùng 4 ban chuyên môn kế thừa 5 năm hoạt động của BWAN CLUB.'
-          : 'Led by 2 Co-Presidents and 4 core divisions continuing five years of BWAN CLUB activities.',
-      cards:
+          ? 'Kế thừa 5 năm hoạt động tại THPT Chuyên Lê Quý Đôn Đà Nẵng — nhiệm kỳ 2026 – 2027.'
+          : 'Continuing five years of chemistry culture at Le Quy Don High School — 2026 to 2027.',
+      tickets:
         lang === 'vi'
           ? [
               {
-                tag: 'Chuyên môn',
+                variant: 'paper-dark-mark',
+                symbol: 'Pt',
+                meta: '78 · Chuyên môn',
                 title: 'Ban Nội Dung',
                 description:
-                  'Biên soạn bài viết Hóa học, kịch bản Lab Tour và tài liệu học thuật.',
+                  'Biên soạn tài liệu Hóa học bản chất, kịch bản Lab Tour và đề bài học thuật.',
+                specs: [
+                  'Điều phối: Việt Đức & Nhật Nam',
+                  'Quy trình thí nghiệm an toàn',
+                  'Cố vấn chuyên môn Workshop',
+                ],
+                route: '/phan-ban',
               },
               {
-                tag: 'Sáng tạo',
+                variant: 'paper-outline-mark',
+                symbol: 'Si',
+                meta: '14 · Công nghệ & Media',
                 title: 'Ban Kỹ Thuật',
                 description:
-                  'Thiết kế nhận diện, ấn phẩm truyền thông và không gian số của CLB.',
+                  'Phát triển nền tảng web, mô phỏng 3D, ấn phẩm thiết kế và truyền thông.',
+                specs: [
+                  'Trưởng ban: Mai Trần Anh Khoa',
+                  'Tiểu ban Truyền thông · Minh Anh',
+                  'Design, Media & Web BWAN',
+                ],
+                route: '/phan-ban',
               },
               {
-                tag: 'Vận hành',
+                variant: 'silver-tilted',
+                symbol: 'Fe',
+                meta: '26 · Vận hành',
                 title: 'Ban Hậu Cần',
                 description:
-                  'Chuẩn bị hóa chất, dụng cụ thí nghiệm và điều phối từng sự kiện.',
+                  'Chuẩn bị hóa chất, dụng cụ thí nghiệm, quản lý nhân sự và minh bạch tài chính.',
+                specs: [
+                  'Nhân sự: Dương Phạm Nguyên Thy',
+                  'Tài chính: Nguyễn Anh Thư',
+                  'Điều phối hậu cần từng sự kiện',
+                ],
+                route: '/phan-ban',
               },
               {
-                tag: 'Kết nối',
+                variant: 'brand-accent',
+                symbol: 'Au',
+                meta: '79 · Đối Ngoại',
                 title: 'Ban Đối Ngoại',
-                description:
-                  'Kết nối cựu thành viên, nhà tài trợ và các CLB học sinh Đà Nẵng.',
+                description: 'Trưởng ban: Trần Minh Trí · Đối tác CLB.',
+                specs: ['Club Fair & BWAN CAMP 2027'],
+                route: '/phan-ban',
               },
             ]
           : [
               {
-                tag: 'Academic',
+                variant: 'paper-dark-mark',
+                symbol: 'Pt',
+                meta: '78 · Academic',
                 title: 'Content Division',
                 description:
-                  'Authors chemistry articles, Lab Tour scripts, and study materials.',
+                  'Authors chemistry explainers, Lab Tour scripts, and competition study guides.',
+                specs: [
+                  'Leads: Việt Đức & Nhật Nam',
+                  'Safe experiment protocols',
+                  'Workshop academic direction',
+                ],
+                route: '/phan-ban',
               },
               {
-                tag: 'Design & Tech',
+                variant: 'paper-outline-mark',
+                symbol: 'Si',
+                meta: '14 · Tech & Media',
                 title: 'Technical Division',
                 description:
-                  'Builds visual identity, media assets, and club web experiences.',
+                  'Builds the web platform, 3D simulations, visual identity, and social campaigns.',
+                specs: [
+                  'Lead: Mai Trần Anh Khoa',
+                  'Communications · Minh Anh',
+                  'Design, Media & Web tools',
+                ],
+                route: '/phan-ban',
               },
               {
-                tag: 'Operations',
+                variant: 'silver-tilted',
+                symbol: 'Fe',
+                meta: '26 · Operations',
                 title: 'Logistics Division',
                 description:
-                  'Prepares lab apparatus, reagents, and event-day coordination.',
+                  'Manages lab reagents, apparatus setup, member HR, and club finances.',
+                specs: [
+                  'HR: Dương Phạm Nguyên Thy',
+                  'Finance: Nguyễn Anh Thư',
+                  'Event-day operations',
+                ],
+                route: '/phan-ban',
               },
               {
-                tag: 'Partnerships',
+                variant: 'brand-accent',
+                symbol: 'Au',
+                meta: '79 · Partnerships',
                 title: 'External Relations',
-                description:
-                  'Connects alumni, sponsors, and fellow student clubs in Da Nang.',
+                description: 'Lead: Trần Minh Trí · Club partnerships.',
+                specs: ['Club Fair & BWAN CAMP 2027'],
+                route: '/phan-ban',
               },
             ],
     },
     {
       id: 'events',
       label: lang === 'vi' ? 'Lộ trình Sự kiện' : 'Event Roadmap',
-      icon: Calendar,
+      shortLabel: lang === 'vi' ? 'Sự kiện' : 'Events',
       route: '/su-kien',
-      ctaLabel: lang === 'vi' ? 'Xem lịch chi tiết' : 'View full schedule',
-      heading:
-        lang === 'vi'
-          ? 'Các mốc Sự kiện nổi bật Gen 6'
-          : 'Key Gen 6 Event Milestones',
+      ctaLabel: lang === 'vi' ? 'Xem lịch chi tiết' : 'Full schedule',
+      headlineLine1:
+        lang === 'vi' ? 'Mười hai tháng Gen 6,' : 'Twelve months of Gen 6,',
+      headlineLine2:
+        lang === 'vi' ? 'từ Club Fair đến Camp' : 'from Club Fair to Camp',
       summary:
         lang === 'vi'
-          ? 'Lộ trình xuyên suốt từ 10/2026 đến 09/2027 với các mốc tuyển quân, workshop thực nghiệm và trại hè.'
-          : 'A full-year calendar from Oct 2026 to Sep 2027 covering recruitment, workshops, and summer camp.',
-      cards:
+          ? `Xuyên suốt ${totalEventsCount} chuỗi sự kiện từ 10/2026 đến 09/2027 của BWAN Gen 6.`
+          : `Across ${totalEventsCount} flagship event series from Oct 2026 to Sep 2027.`,
+      tickets:
         lang === 'vi'
           ? [
               {
-                tag: '10/2026',
+                variant: 'paper-dark-mark',
+                symbol: '10',
+                meta: '10/2026',
                 title: 'Club Fair & Tuyển quân',
                 description:
-                  'Đón học sinh khóa mới trải nghiệm thí nghiệm và mở đơn vào 4 ban.',
+                  'Đón học sinh khóa mới trải nghiệm phản ứng trực quan và mở đơn 4 ban.',
+                specs: [
+                  'Gian hàng thí nghiệm trực tiếp',
+                  'First Meeting Gen 6',
+                  'Lab Tour nội bộ lần I',
+                ],
+                route: '/su-kien',
               },
               {
-                tag: '12/2026',
-                title: 'Workshop Hóa học mở',
+                variant: 'paper-outline-mark',
+                symbol: '12',
+                meta: '12/2026',
+                title: 'Ra mắt Web & Workshop',
                 description:
-                  'Thực hành trực quan và phân tích cơ chế phản ứng tại bàn thí nghiệm.',
+                  'Công bố nền tảng BWAN CLUB mới và mở chuỗi thực hành phân tích cơ chế.',
+                specs: [
+                  'Phòng Lab ảo & BWAN Draw',
+                  'Thực hành tại bàn thí nghiệm',
+                  'Giao lưu thành viên liên khóa',
+                ],
+                route: '/su-kien',
               },
               {
-                tag: '02/2027',
-                title: 'Chuỗi “Gen 6 sẽ có gì?”',
+                variant: 'silver-tilted',
+                symbol: '02',
+                meta: '01 – 03/2027',
+                title: 'Valentine & Sinh nhật 6 tuổi',
                 description:
-                  'Triển khai dự án học thuật trọng điểm và Preorder thường niên.',
+                  'Chiến dịch Preorder quà Hóa học, Lab Tour II và kỷ niệm 6 năm thành lập.',
+                specs: [
+                  'Mở đơn Preorder 01 – 02/2027',
+                  'Sinh nhật BWAN 6 tuổi',
+                  'Chuỗi “Gen 6 sẽ có gì?”',
+                ],
+                route: '/su-kien',
               },
               {
-                tag: '07/2027',
+                variant: 'brand-accent',
+                symbol: '07',
+                meta: '05 – 08/2027',
                 title: 'BWAN CAMP 2027',
-                description:
-                  'Trại hè gắn kết các thế hệ thành viên, tổng kết và chuyển giao.',
+                description: 'Trường hè Hóa học & tổng kết nhiệm kỳ.',
+                specs: ['Chuyển giao Gen 7'],
+                route: '/su-kien',
               },
             ]
           : [
               {
-                tag: 'Oct 2026',
+                variant: 'paper-dark-mark',
+                symbol: '10',
+                meta: 'Oct 2026',
                 title: 'Club Fair & Recruitment',
                 description:
-                  'Welcome new students with live demos and open 4-division recruitment.',
+                  'Live chemistry booth welcoming new students and opening 4-division signups.',
+                specs: [
+                  'Interactive demo booth',
+                  'Gen 6 First Meeting',
+                  'Internal Lab Tour I',
+                ],
+                route: '/su-kien',
               },
               {
-                tag: 'Dec 2026',
-                title: 'Open Chemistry Workshop',
+                variant: 'paper-outline-mark',
+                symbol: '12',
+                meta: 'Dec 2026',
+                title: 'Platform & Workshop',
                 description:
-                  'Hands-on reaction sessions analyzing mechanisms at the lab bench.',
+                  'Official launch of the BWAN web suite alongside hands-on reaction workshops.',
+                specs: [
+                  'Virtual Lab & BWAN Draw',
+                  'Guided bench experiments',
+                  'Cross-generation meetup',
+                ],
+                route: '/su-kien',
               },
               {
-                tag: 'Feb 2027',
-                title: '“What’s Next for Gen 6?”',
+                variant: 'silver-tilted',
+                symbol: '02',
+                meta: 'Jan – Mar 2027',
+                title: 'Valentine & 6th Anniversary',
                 description:
-                  'Rollout of flagship academic projects alongside annual Preorder.',
+                  'Annual Valentine Preorder, Lab Tour II, and BWAN CLUB 6th birthday.',
+                specs: [
+                  'Preorder Jan – Feb 2027',
+                  '6th Anniversary milestone',
+                  'Flagship Gen 6 projects',
+                ],
+                route: '/su-kien',
               },
               {
-                tag: 'Jul 2027',
+                variant: 'brand-accent',
+                symbol: '07',
+                meta: 'May – Aug 2027',
                 title: 'BWAN CAMP 2027',
-                description:
-                  'Summer retreat uniting generations to wrap up and pass the torch.',
+                description: 'Summer Chemistry School & club retreat.',
+                specs: ['Gen 7 handover'],
+                route: '/su-kien',
               },
             ],
     },
     {
       id: 'donate',
       label: lang === 'vi' ? 'Quỹ Học thuật' : 'Academic Fund',
-      icon: HeartHandshake,
+      shortLabel: lang === 'vi' ? 'Quỹ CLB' : 'Fund',
       route: '/donate',
-      ctaLabel: lang === 'vi' ? 'Mở cổng Quyên góp' : 'Open Academic Fund',
-      heading:
-        lang === 'vi'
-          ? 'Quỹ Học thuật & Bảng Vinh danh'
-          : 'Academic Fund & Honor Roll',
+      ctaLabel: lang === 'vi' ? 'Mở cổng Quyên góp' : 'Open Fund',
+      headlineLine1:
+        lang === 'vi' ? 'Quỹ Học thuật mở,' : 'Open Academic Fund,',
+      headlineLine2:
+        lang === 'vi' ? 'minh bạch từng đóng góp' : 'verified in real time',
       summary:
         lang === 'vi'
-          ? 'Nguồn quỹ minh bạch hỗ trợ hóa chất, dụng cụ thí nghiệm và duy trì các buổi Lab Tour miễn phí cho học sinh.'
-          : 'Transparent student fund supporting lab reagents, glassware, and free Lab Tours for students.',
-      cards:
+          ? 'Ủng hộ hóa chất, dụng cụ Lab qua VietQR PayOS và vinh danh thời gian thực.'
+          : 'Fund safe reagents and lab glassware via PayOS QR with live recognition.',
+      tickets:
         lang === 'vi'
           ? [
               {
-                tag: 'Minh bạch',
-                title: 'Tạo mã QR PayOS tự động',
+                variant: 'paper-dark-mark',
+                symbol: 'QR',
+                meta: 'PayOS',
+                title: 'VietQR tự động đối soát',
                 description:
-                  'Khởi tạo giao dịch nhanh, tự động đối soát và cập nhật công khai.',
+                  'Tạo mã QR theo số tiền tùy chọn, xác thực giao dịch hoàn toàn tự động.',
+                specs: [
+                  'Mức ủng hộ từ 2.000 VNĐ',
+                  'Xác nhận qua webhook HMAC',
+                  'Gửi kèm lời chúc công khai',
+                ],
+                route: '/donate',
               },
               {
-                tag: 'Thực nghiệm',
-                title: 'Tiếp sức Lab Tour & Workshop',
+                variant: 'paper-outline-mark',
+                symbol: 'H₂O',
+                meta: 'Thực nghiệm',
+                title: '100% cho phòng Lab',
                 description:
-                  '100% đóng góp dành cho hóa chất an toàn, dụng cụ và tài liệu mở.',
+                  'Toàn bộ nguồn quỹ phục vụ hóa chất an toàn, dụng cụ và Lab Tour miễn phí.',
+                specs: [
+                  'Hóa chất chuẩn phòng thí nghiệm',
+                  'Dụng cụ thủy tinh thực hành',
+                  'Tài liệu Hóa học mở cho học sinh',
+                ],
+                route: '/donate',
               },
               {
-                tag: 'Vinh danh',
-                title: 'Bảng Xếp hạng thời gian thực',
+                variant: 'silver-tilted',
+                symbol: 'BXH',
+                meta: 'Thời gian thực',
+                title: 'Bảng Vinh danh Top Donate',
                 description:
-                  'Ghi nhận Quán Quân Vương Miện Vàng, Hạng Bạc, Đồng ngay lập tức.',
+                  'Cập nhật tức thì thứ hạng đóng góp cùng biên lai và lời nhắn đã xác thực.',
+                specs: [
+                  'Hạng Vàng · Bạc · Đồng',
+                  'Lưu trữ bền vững trên Redis',
+                  'Tra cứu minh bạch công khai',
+                ],
+                route: '/leaderboard',
               },
               {
-                tag: 'Cộng đồng',
+                variant: 'brand-accent',
+                symbol: '#1',
+                meta: 'Vương Miện Vàng',
                 title: 'Đồng hành cùng Gen 6',
-                description:
-                  'Kết nối sự ủng hộ từ cựu học sinh, phụ huynh và người yêu Hóa.',
+                description: 'Vinh danh nhà hảo tâm tiếp lửa phòng Lab.',
+                specs: ['Learn Not Study'],
+                route: '/donate',
               },
             ]
           : [
               {
-                tag: 'Transparent',
-                title: 'Instant PayOS QR Checkout',
+                variant: 'paper-dark-mark',
+                symbol: 'QR',
+                meta: 'PayOS',
+                title: 'Instant VietQR Checkout',
                 description:
-                  'Automatic QR generation with real-time verification and public logs.',
+                  'Generate verified QR codes on demand with automatic payment confirmation.',
+                specs: [
+                  'Starting from 2,000 VND',
+                  'HMAC-verified webhook',
+                  'Attach a public supporter note',
+                ],
+                route: '/donate',
               },
               {
-                tag: 'Lab Support',
-                title: 'Funding Lab Tours & Workshops',
+                variant: 'paper-outline-mark',
+                symbol: 'H₂O',
+                meta: 'Lab Support',
+                title: '100% for Experiments',
                 description:
-                  '100% of contributions fund safe reagents, glassware, and open guides.',
+                  'Every contribution backs safe reagents, lab glassware, and free Lab Tours.',
+                specs: [
+                  'School-safe lab reagents',
+                  'Hands-on glass apparatus',
+                  'Open student study guides',
+                ],
+                route: '/donate',
               },
               {
-                tag: 'Recognition',
-                title: 'Real-Time Honor Roll',
+                variant: 'silver-tilted',
+                symbol: 'TOP',
+                meta: 'Real-Time',
+                title: 'Live Honor Roll',
                 description:
-                  'Highlights Gold Crown, Silver, and Bronze supporters automatically.',
+                  'Updates leaderboard ranks, verified receipts, and wishes immediately.',
+                specs: [
+                  'Gold · Silver · Bronze tiers',
+                  'Durable Redis ledger',
+                  'Public transparent log',
+                ],
+                route: '/leaderboard',
               },
               {
-                tag: 'Community',
-                title: 'Backing Gen 6 Students',
-                description:
-                  'Uniting alumni, parents, and chemistry lovers behind student science.',
+                variant: 'brand-accent',
+                symbol: '#1',
+                meta: 'Gold Crown',
+                title: 'Back Gen 6 Students',
+                description: 'Recognizing supporters fueling student labs.',
+                specs: ['Learn Not Study'],
+                route: '/donate',
               },
             ],
     },
@@ -915,6 +772,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <HeroBackdrop />
 
       <div className="relative z-10 max-w-6xl mx-auto text-center">
+        {/* Scroll-Scrubbed Hero Copy Block (gently recedes as focus moves to 3D showcase) */}
+        <motion.div
+          style={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  opacity: heroCopyOpacity,
+                  y: heroCopyY,
+                }
+          }
+          className="will-change-transform"
+        >
         {/* Compact Frosted Dark Glass Eyebrow Pill */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -1067,26 +936,27 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </span>
           </motion.button>
         </motion.div>
+        </motion.div>
 
-        {/* Showcase Section: Single Glass Pill Tabs + 3D Perspective Stage */}
+        {/* Showcase Section: Clean Dock Tabs + Scroll-Responsive 3D Hardware Window */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.48, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-12 sm:mt-14"
+          transition={{ duration: 0.42, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-11 sm:mt-14"
         >
-          {/* Single Frosted Glass Pill Tab Switcher Row */}
-          <div
+          {/* Crisp Light-Surface Floating Tab Dock (Dark-surface in Dark Mode) */}
+          <motion.div
             role="tablist"
+            style={prefersReducedMotion ? undefined : { y: tabsDockY }}
             aria-label={
               lang === 'vi'
                 ? 'Danh mục giới thiệu BWAN CLUB'
                 : 'BWAN CLUB showcase tabs'
             }
-            className="inline-flex flex-wrap sm:flex-nowrap items-center justify-center gap-1 p-1.5 rounded-2xl sm:rounded-full bg-[#0B0D17]/80 backdrop-blur-xl border border-white/15 shadow-[0_14px_38px_-10px_rgba(0,0,0,0.7),0_0_32px_-8px_rgba(108,99,255,0.38),inset_0_1px_0_rgba(255,255,255,0.12)]"
+            className="inline-flex flex-wrap sm:flex-nowrap items-center justify-center gap-1 p-1 rounded-xl bg-white/95 dark:bg-[#141622]/90 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.12] shadow-[0_8px_24px_-8px_rgba(15,23,42,0.18)] dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.75)] will-change-transform"
           >
             {tabs.map((tab) => {
-              const Icon = tab.icon;
               const isActive = tab.id === activeTab;
               return (
                 <button
@@ -1097,28 +967,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   aria-selected={isActive}
                   aria-controls="hero-showcase-panel"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl sm:rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B85FF] ${
+                  className={`relative px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-[13.5px] font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C63FF] ${
                     isActive
-                      ? 'bg-indigo-500/25 border border-indigo-400/40 text-white'
-                      : 'border border-transparent text-slate-300 hover:text-white hover:bg-white/[0.08]'
+                      ? 'text-[#5249EC] dark:text-white'
+                      : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{tab.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="hero-showcase-active-tab"
+                      transition={{
+                        type: 'spring',
+                        stiffness: 560,
+                        damping: 36,
+                      }}
+                      className="absolute inset-0 rounded-lg bg-[#6C63FF]/[0.11] dark:bg-white/[0.11] border border-[#6C63FF]/20 dark:border-white/[0.12]"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               );
             })}
-          </div>
+          </motion.div>
 
-          {/* Scroll-Driven 3D Perspective Stage: Tilted back at top -> Flattens & Scales Up as you scroll down */}
-          <div className="relative mt-7 sm:mt-8">
-            {/* Luminous violet-sky horizon reflection hugging top bezel */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-5 inset-x-10 sm:inset-x-24 h-16 rounded-full bg-gradient-to-r from-[#6C63FF]/0 via-[#8B85FF]/45 dark:via-[#C4B5FD]/70 to-[#38BDF8]/0 blur-2xl"
-            />
-
-            {/* 3D Scroll-Responsive Dark Luxury Showcase Frame (#0B0D17) */}
+          {/* 3D Scroll-Responsive Matte Architectural Product Window */}
+          <div
+            className="relative mt-6 sm:mt-7"
+            style={prefersReducedMotion ? undefined : { perspective: 1200 }}
+          >
             <motion.div
               id="hero-showcase-panel"
               role="tabpanel"
@@ -1127,423 +1003,221 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 prefersReducedMotion
                   ? undefined
                   : {
-                      transformPerspective: 1200,
                       rotateX: showcaseRotateX,
                       scale: showcaseScale,
-                      y: showcaseY,
-                      transformOrigin: '50% 24%',
+                      transformOrigin: '50% 50%',
+                      backfaceVisibility: 'hidden',
                     }
               }
-              className="relative overflow-hidden rounded-[28px] sm:rounded-[32px] bg-[#0B0D17] dark:bg-[#0D0F1C] border border-white/15 dark:border-[#8B85FF]/35 hover:border-[#A5A0FF]/40 dark:hover:border-[#C4B5FD]/50 shadow-[0_32px_80px_-16px_rgba(11,13,23,0.48),0_18px_50px_-14px_rgba(108,99,255,0.34),inset_0_1px_0_rgba(255,255,255,0.16)] dark:shadow-[0_40px_96px_-14px_rgba(0,0,0,0.92),0_0_64px_-12px_rgba(124,115,255,0.44),inset_0_1px_0_rgba(196,181,253,0.28)] p-6 sm:p-8 lg:p-9 text-left text-white will-change-transform transition-colors duration-300"
+              className="relative overflow-hidden rounded-[22px] sm:rounded-[26px] bg-[#131419] dark:bg-[#11131B] ring-[5px] ring-white/95 dark:ring-1 dark:ring-white/[0.14] shadow-[0_30px_76px_-22px_rgba(15,23,42,0.36),0_10px_28px_-10px_rgba(15,23,42,0.16)] dark:shadow-[0_36px_92px_-20px_rgba(0,0,0,0.9)] px-5 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-8 lg:px-10 lg:pb-10 text-left text-white will-change-transform"
             >
-              {/* Crisp top-edge horizon rim highlight */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#A5A0FF]/70 dark:via-[#C4B5FD]/95 to-transparent"
-              />
-              {/* Subtle internal ambient violet-blue depth wash */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[78%] h-52 rounded-full bg-gradient-to-r from-[#6C63FF]/18 via-[#8B85FF]/14 to-[#38BDF8]/12 blur-3xl"
-              />
+              {/* Restrained Top Product Utility Bar */}
+              <div className="flex items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                <div className="inline-flex items-center gap-2 shrink-0">
+                  <BwanHexLogo className="w-5 h-5" />
+                  <span className="font-display text-[13px] font-bold tracking-[-0.01em] text-white">
+                    BWAN <span className="text-[#8B85FF]">CLUB</span>
+                  </span>
+                </div>
 
+                <nav
+                  aria-label={
+                    lang === 'vi' ? 'Chuyển mục xem nhanh' : 'Showcase quick nav'
+                  }
+                  className="hidden md:flex items-center gap-6 text-[12.5px] font-medium"
+                >
+                  {tabs.map((item) => {
+                    const active = item.id === activeTab;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveTab(item.id)}
+                        className={`transition-colors cursor-pointer ${
+                          active
+                            ? 'text-white'
+                            : 'text-zinc-400 hover:text-zinc-200'
+                        }`}
+                      >
+                        {item.shortLabel}
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                <a
+                  href={currentTab.route}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(currentTab.route);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#5B52F5] hover:bg-[#4F46E5] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>{currentTab.ctaLabel}</span>
+                </a>
+              </div>
+
+              {/* Tab Content: Centered Editorial Headline + 4 Tactile Perforated Specimen Cards */}
               <motion.div
                 key={activeTab}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="relative z-10"
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="pt-7 sm:pt-8"
               >
-                {/* Showcase Header */}
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/[0.1]">
-                  <div className="max-w-2xl">
-                    <TextEffect
-                      key={`showcase-heading-${activeTab}-${lang}`}
-                      as="h2"
-                      per="line"
-                      variants={HEADING_LINE_VARIANTS}
-                      segmentWrapperClassName="overflow-hidden block py-0.5 -my-0.5"
-                      viewport={{ once: true, amount: 0.3 }}
-                      className="font-display text-xl sm:text-2xl font-bold text-white tracking-[-0.02em]"
-                    >
-                      {currentTab.heading}
-                    </TextEffect>
-                    <p className="mt-1.5 text-sm sm:text-[15px] text-slate-300/90 leading-relaxed">
-                      {currentTab.summary}
-                    </p>
-                  </div>
-
-                  <a
-                    href={currentTab.route}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(currentTab.route);
-                    }}
-                    className="group inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6C63FF]/15 hover:bg-[#6C63FF]/28 border border-[#8B85FF]/30 hover:border-[#A5A0FF]/50 text-sm font-semibold text-[#C4BFFF] hover:text-white transition-all whitespace-nowrap shrink-0 self-start sm:self-end"
-                  >
-                    <span>{currentTab.ctaLabel}</span>
-                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  </a>
+                <div className="text-center max-w-2xl mx-auto">
+                  <h2 className="font-display text-2xl sm:text-[32px] lg:text-[36px] font-bold text-white tracking-[-0.03em] leading-[1.14]">
+                    <span className="block">{currentTab.headlineLine1}</span>
+                    <span className="block text-zinc-100">
+                      {currentTab.headlineLine2}
+                    </span>
+                  </h2>
+                  <p className="mt-2.5 text-[13.5px] sm:text-[14.5px] text-zinc-400 leading-relaxed text-balance">
+                    {currentTab.summary}
+                  </p>
                 </div>
 
-                {/* 2-Column Content Grid: 4 Dark Glass Cards Left + Glowing 3D Visual Stage Right */}
-                <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
-                  {/* Left: 2x2 Clean Dark Glass Cards */}
-                  <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
-                    {currentTab.cards.map((card) => (
-                      <div
-                        key={card.title}
-                        className="group relative overflow-hidden rounded-2xl p-5 flex flex-col h-full bg-white/[0.035] dark:bg-[#11131F]/85 hover:bg-white/[0.065] dark:hover:bg-[#171A2B] backdrop-blur-md border border-white/[0.09] dark:border-[#8B85FF]/20 hover:border-[#8B85FF]/45 dark:hover:border-[#9A94FF]/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.09)] hover:shadow-[0_14px_32px_-12px_rgba(108,99,255,0.38),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200"
+                {/* 4-Card Specimen Ticket Deck */}
+                <div className="mt-7 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 items-stretch">
+                  {currentTab.tickets.map((ticket, index) => {
+                    const isAccent = ticket.variant === 'brand-accent';
+                    const isSilver = ticket.variant === 'silver-tilted';
+                    const isDarkMark = ticket.variant === 'paper-dark-mark';
+                    const targetRoute = ticket.route ?? currentTab.route;
+
+                    const surfaceClasses = isAccent
+                      ? 'bg-[#5B52F5] hover:bg-[#5249EC] text-white'
+                      : isSilver
+                      ? 'bg-gradient-to-br from-[#D7DBE4] via-[#C6CCD9] to-[#B7BECD] text-[#11131D] lg:[transform:perspective(850px)_rotateY(-11deg)_scale(0.985)] lg:hover:[transform:perspective(850px)_rotateY(0deg)_translateY(-4px)_scale(1)]'
+                      : 'bg-[#F7F7F8] hover:bg-white text-[#11131D]';
+
+                    const dividerColor = isAccent
+                      ? 'border-white/30'
+                      : isSilver
+                      ? 'border-zinc-500/35'
+                      : 'border-zinc-300';
+
+                    return (
+                      <button
+                        key={`${activeTab}-${ticket.title}`}
+                        type="button"
+                        onClick={() => onNavigate(targetRoute)}
+                        className={`group relative rounded-xl text-left flex flex-col justify-between min-h-[268px] sm:min-h-[282px] overflow-hidden cursor-pointer transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B85FF] ${
+                          isSilver ? '' : 'hover:-translate-y-1'
+                        } ${surfaceClasses}`}
                       >
-                        <Spotlight
-                          size={180}
-                          className="from-indigo-400/20 via-violet-400/10 to-transparent blur-2xl"
-                        />
-                        <div className="relative z-10 flex flex-col h-full">
-                          <span className="inline-flex self-start items-center px-2.5 py-0.5 rounded-md bg-[#6C63FF]/18 border border-[#8B85FF]/25 text-[13px] font-semibold text-[#BDB8FF]">
-                            {card.tag}
-                          </span>
-                          <h3 className="mt-3 font-display text-[16px] font-bold text-white leading-snug tracking-[-0.01em]">
-                            {card.title}
-                          </h3>
-                          <p className="mt-2 text-[14px] text-slate-300/85 leading-[1.58]">
-                            {card.description}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Right: Luminous Deep Glass Stage */}
-                  <div className="lg:col-span-5 relative overflow-hidden rounded-2xl bg-[#070912]/90 border border-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.09)] p-5 sm:p-6 flex flex-col justify-between min-h-[340px] text-white">
-                    {/* Soft Purple & Sky Ambient Glows */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -top-24 -right-20 h-60 w-60 rounded-full bg-[#6C63FF]/28 blur-3xl"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -bottom-24 -left-20 h-56 w-56 rounded-full bg-[#38BDF8]/14 blur-3xl"
-                    />
-
-                    {activeTab === 'projects' && (
-                      <div className="relative z-10 flex flex-col justify-between h-full gap-4">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#B4AEFF]">
-                            {lang === 'vi'
-                              ? 'Mô phỏng · Ấn phẩm & Lab'
-                              : 'Preview · Projects & Lab'}
-                          </span>
-                          <span className="chem-formula text-[13px] font-medium text-sky-200/80">
-                            C₆H₆ · Gen 6
-                          </span>
-                        </div>
-
-                        {/* Centerpiece: Luminous Purple-Blue 3D Benzene SVG */}
-                        <div className="my-auto flex flex-col items-center justify-center py-1">
-                          <Benzene3DMolecule />
-                          <p className="mt-1 text-[13px] text-slate-300/85 text-center leading-relaxed max-w-[280px]">
-                            {lang === 'vi'
-                              ? 'Cấu trúc vòng thơm Benzene 3D — nền tảng trực quan hóa liên kết tại BWAN.'
-                              : '3D aromatic Benzene structure — visualizing chemical bonding at BWAN.'}
-                          </p>
-                        </div>
-
-                        {/* Bottom Real Metrics Strip */}
-                        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/[0.1]">
-                          <div>
-                            <p className="text-[13px] text-slate-400">
-                              {lang === 'vi' ? 'Danh mục hiện có' : 'Active catalog'}
-                            </p>
-                            <p
-                              data-testid="hero-projects-count"
-                              className="mt-0.5 font-display text-[15px] font-bold text-white tabular-nums"
-                            >
-                              {totalProjectsCount}{' '}
-                              {lang === 'vi' ? 'dự án' : 'projects'}
-                            </p>
-                          </div>
-                          <div className="border-l border-white/[0.1] pl-4">
-                            <p className="text-[13px] text-slate-400">
-                              {lang === 'vi' ? 'Tinh thần CLB' : 'Club motto'}
-                            </p>
-                            <p className="mt-0.5 font-display text-[15px] font-bold text-[#B4AEFF]">
-                              Learn Not Study
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {activeTab === 'structure' && (
-                      <div className="relative z-10 flex flex-col justify-between h-full gap-5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#B4AEFF]">
-                            {lang === 'vi'
-                              ? 'Sơ đồ vận hành Gen 6'
-                              : 'Gen 6 Structure Preview'}
-                          </span>
-                          <span className="chem-formula text-[13px] font-medium text-sky-200/80 tabular-nums">
-                            2021 – 2027
-                          </span>
-                        </div>
-
-                        {/* Molecular Hub-and-Spoke Hierarchy */}
-                        <div className="my-auto flex flex-col items-center">
-                          <div className="text-center">
-                            <span className="text-[13px] font-medium uppercase tracking-[0.1em] text-[#A5A0FF]">
-                              {lang === 'vi' ? 'Ban Điều hành' : 'Executive Board'}
-                            </span>
-                            <p className="mt-1 font-display text-2xl font-bold tracking-tight text-white">
-                              {lang === 'vi'
-                                ? '2 Đồng Chủ nhiệm'
-                                : '2 Co-Presidents'}
-                            </p>
-                          </div>
-
-                          {/* Precision Connector Bonds */}
-                          <svg
-                            viewBox="0 0 260 44"
-                            aria-hidden="true"
-                            className="w-full max-w-[260px] h-11 my-1.5 overflow-visible"
-                          >
-                            <line
-                              x1="130"
-                              y1="2"
-                              x2="130"
-                              y2="18"
-                              stroke="#A5A0FF"
-                              strokeWidth="1.5"
-                            />
-                            <line
-                              x1="32"
-                              y1="18"
-                              x2="228"
-                              y2="18"
-                              stroke="rgba(165,160,255,0.4)"
-                              strokeWidth="1.2"
-                            />
-                            {[32, 97, 163, 228].map((x) => (
-                              <g key={x}>
-                                <line
-                                  x1={x}
-                                  y1="18"
-                                  x2={x}
-                                  y2="38"
-                                  stroke="#8B85FF"
-                                  strokeOpacity="0.85"
-                                  strokeWidth="1.3"
-                                />
-                                <circle cx={x} cy="38" r="3.2" fill="#7DD3FC" />
-                              </g>
-                            ))}
-                            <circle cx="130" cy="18" r="3.8" fill="#FFFFFF" />
-                          </svg>
-
-                          <div className="w-full grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-4 gap-y-2.5 pt-1">
-                            {(lang === 'vi'
-                              ? [
-                                  { code: '01', name: 'Nội Dung' },
-                                  { code: '02', name: 'Kỹ Thuật' },
-                                  { code: '03', name: 'Hậu Cần' },
-                                  { code: '04', name: 'Đối Ngoại' },
-                                ]
-                              : [
-                                  { code: '01', name: 'Content' },
-                                  { code: '02', name: 'Technical' },
-                                  { code: '03', name: 'Logistics' },
-                                  { code: '04', name: 'External' },
-                                ]
-                            ).map((dept) => (
-                              <div
-                                key={dept.code}
-                                className="flex items-center gap-2.5 py-2 border-b border-white/[0.1]"
-                              >
-                                <span className="chem-formula text-[13px] font-semibold text-[#A5A0FF]">
-                                  {dept.code}
+                        {/* Top Section */}
+                        <div className="p-5 pb-4 flex-1 flex flex-col">
+                          {isAccent ? (
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="font-display text-[44px] font-extrabold tracking-[-0.04em] leading-none text-white select-none">
+                                {ticket.symbol}
+                              </span>
+                              <span className="font-chem text-[11px] font-medium text-indigo-100/80 pt-1">
+                                {ticket.meta}
+                              </span>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className={`inline-flex items-center justify-center min-w-[30px] h-[30px] px-1.5 rounded-md font-chem text-[11px] font-bold tracking-tight ${
+                                    isDarkMark
+                                      ? 'bg-[#131419] text-white'
+                                      : isSilver
+                                      ? 'bg-[#131419]/10 text-[#11131D] border border-black/10'
+                                      : 'bg-white text-[#11131D] border border-zinc-300'
+                                  }`}
+                                >
+                                  {ticket.symbol}
                                 </span>
-                                <span className="text-sm font-semibold text-white/95">
-                                  {dept.name}
+                                <span
+                                  className={`font-chem text-[11px] font-medium ${
+                                    isSilver ? 'text-zinc-700' : 'text-zinc-500'
+                                  }`}
+                                >
+                                  {ticket.meta}
                                 </span>
                               </div>
-                            ))}
-                          </div>
+
+                              <h3 className="mt-4 font-display text-[17px] font-bold tracking-[-0.02em] leading-snug text-[#11131D]">
+                                {ticket.title}
+                              </h3>
+
+                              <p
+                                className={`mt-1.5 text-[12.5px] leading-[1.52] ${
+                                  isSilver ? 'text-zinc-800/90' : 'text-zinc-600'
+                                }`}
+                              >
+                                {ticket.description}
+                              </p>
+                            </>
+                          )}
                         </div>
 
-                        <p className="pt-4 border-t border-white/[0.1] text-[13px] text-slate-300/85 leading-relaxed">
-                          {lang === 'vi'
-                            ? 'Mỗi ban giữ một mắt xích độc lập nhưng phối hợp chặt chẽ xuyên suốt nhiệm kỳ.'
-                            : 'Each division operates independently while collaborating closely across the entire term.'}
-                        </p>
-                      </div>
-                    )}
-
-                    {activeTab === 'events' && (
-                      <div className="relative z-10 flex flex-col justify-between h-full gap-5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#B4AEFF]">
-                            {lang === 'vi'
-                              ? 'Lịch trình năm học'
-                              : 'Academic Year Timeline'}
-                          </span>
-                          <span className="chem-formula text-[13px] font-medium text-sky-200/80 tabular-nums">
-                            10/2026 – 09/2027
-                          </span>
-                        </div>
-
-                        {/* Connected Timeline */}
-                        <div className="relative my-auto pl-5 space-y-4">
+                        {/* Perforated Ticket Notch Divider */}
+                        <div className="relative flex items-center">
+                          <span
+                            aria-hidden="true"
+                            className="absolute -left-1.5 w-3 h-3 rounded-full bg-[#131419] dark:bg-[#11131B]"
+                          />
                           <div
                             aria-hidden="true"
-                            className="absolute left-[5px] top-2 bottom-2 w-px bg-gradient-to-b from-[#A5A0FF] via-[#6C63FF]/60 to-[#38BDF8]/30"
+                            className={`w-full border-t border-dashed ${dividerColor}`}
                           />
-                          {(lang === 'vi'
-                            ? [
-                                {
-                                  time: 'T10/26',
-                                  name: 'Club Fair & Tuyển quân Gen 6',
-                                },
-                                {
-                                  time: 'T12/26',
-                                  name: 'Lab Tour & Workshop Thực hành',
-                                },
-                                {
-                                  time: 'T02/27',
-                                  name: 'Dự án Học thuật & Preorder',
-                                },
-                                {
-                                  time: 'T07/27',
-                                  name: 'BWAN CAMP 2027 & Tổng kết',
-                                },
-                              ]
-                            : [
-                                {
-                                  time: 'Oct 26',
-                                  name: 'Club Fair & Gen 6 Recruitment',
-                                },
-                                {
-                                  time: 'Dec 26',
-                                  name: 'Lab Tours & Hands-on Workshop',
-                                },
-                                {
-                                  time: 'Feb 27',
-                                  name: 'Academic Projects & Preorder',
-                                },
-                                {
-                                  time: 'Jul 27',
-                                  name: 'BWAN CAMP 2027 & Handover',
-                                },
-                              ]
-                          ).map((milestone) => (
-                            <div
-                              key={milestone.time}
-                              className="relative flex items-center gap-3 text-sm"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="absolute -left-5 h-2.5 w-2.5 rounded-full bg-[#A5A0FF] ring-4 ring-[#6C63FF]/25"
-                              />
-                              <span className="chem-formula shrink-0 w-16 text-[13px] font-semibold text-[#B4AEFF] tabular-nums">
-                                {milestone.time}
-                              </span>
-                              <span className="font-medium text-white/95">
-                                {milestone.name}
-                              </span>
+                          <span
+                            aria-hidden="true"
+                            className="absolute -right-1.5 w-3 h-3 rounded-full bg-[#131419] dark:bg-[#11131B]"
+                          />
+                        </div>
+
+                        {/* Bottom Specs / Footer Section (fixed min-height aligns all 4 perforation lines across the row) */}
+                        <div className="px-5 pt-3.5 pb-4 min-h-[84px] flex flex-col justify-center">
+                          {isAccent ? (
+                            <div>
+                              <h3 className="font-display text-[15px] font-bold tracking-[-0.02em] text-white leading-snug">
+                                {ticket.title}
+                              </h3>
+                              <p className="mt-1 text-[11.5px] text-indigo-100/90 leading-snug">
+                                {ticket.description}
+                              </p>
+                              <p className="mt-1 font-chem text-[11px] text-white/75">
+                                {ticket.specs[0]}
+                              </p>
                             </div>
-                          ))}
+                          ) : (
+                            <ul className="space-y-1.5">
+                              {ticket.specs.map((spec, specIdx) => (
+                                <li
+                                  key={spec}
+                                  data-testid={
+                                    activeTab === 'projects' &&
+                                    index === 0 &&
+                                    specIdx === 0
+                                      ? 'hero-projects-count'
+                                      : undefined
+                                  }
+                                  className={`flex items-start gap-2 text-[11.5px] leading-snug ${
+                                    isSilver
+                                      ? 'text-zinc-900 font-medium'
+                                      : 'text-zinc-700'
+                                  }`}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className={`mt-[5px] h-1 w-1 rounded-full shrink-0 ${
+                                      isSilver ? 'bg-zinc-700' : 'bg-zinc-400'
+                                    }`}
+                                  />
+                                  <span>{spec}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                         </div>
-
-                        <p className="pt-4 border-t border-white/[0.1] text-[13px] text-slate-300/85 tabular-nums leading-relaxed">
-                          {lang === 'vi'
-                            ? `Tổng cộng ${totalEventsCount} chuỗi sự kiện xuyên suốt 12 tháng nhiệm kỳ Gen 6.`
-                            : `A total of ${totalEventsCount} event series across the 12-month Gen 6 term.`}
-                        </p>
-                      </div>
-                    )}
-
-                    {activeTab === 'donate' && (
-                      <div className="relative z-10 flex flex-col justify-between h-full gap-5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#B4AEFF]">
-                            {lang === 'vi'
-                              ? 'Bảng Vinh danh Top Donate'
-                              : 'Top Donors Honor Roll'}
-                          </span>
-                          <Crown className="w-4 h-4 text-[#B4AEFF]" />
-                        </div>
-
-                        {/* Honor Roll Tier List */}
-                        <div className="my-auto divide-y divide-white/[0.1]">
-                          {(lang === 'vi'
-                            ? [
-                                {
-                                  rank: '01',
-                                  badge: 'Hạng 1',
-                                  label: 'Quán Quân Vương Miện Vàng',
-                                  dot: 'bg-amber-300 shadow-[0_0_10px_rgba(252,211,77,0.8)]',
-                                },
-                                {
-                                  rank: '02',
-                                  badge: 'Hạng 2',
-                                  label: 'Danh hiệu Hạng Bạc',
-                                  dot: 'bg-slate-200 shadow-[0_0_8px_rgba(226,232,240,0.55)]',
-                                },
-                                {
-                                  rank: '03',
-                                  badge: 'Hạng 3',
-                                  label: 'Danh hiệu Hạng Đồng',
-                                  dot: 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.55)]',
-                                },
-                              ]
-                            : [
-                                {
-                                  rank: '01',
-                                  badge: 'Rank 1',
-                                  label: 'Gold Crown Champion',
-                                  dot: 'bg-amber-300 shadow-[0_0_10px_rgba(252,211,77,0.8)]',
-                                },
-                                {
-                                  rank: '02',
-                                  badge: 'Rank 2',
-                                  label: 'Silver Supporter Tier',
-                                  dot: 'bg-slate-200 shadow-[0_0_8px_rgba(226,232,240,0.55)]',
-                                },
-                                {
-                                  rank: '03',
-                                  badge: 'Rank 3',
-                                  label: 'Bronze Supporter Tier',
-                                  dot: 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.55)]',
-                                },
-                              ]
-                          ).map((tier) => (
-                            <div
-                              key={tier.rank}
-                              className="flex items-center justify-between gap-3 py-3.5 text-sm"
-                            >
-                              <div className="flex items-center gap-3 min-w-0">
-                                <span
-                                  aria-hidden="true"
-                                  className={`h-2.5 w-2.5 rounded-full shrink-0 ${tier.dot}`}
-                                />
-                                <span className="font-semibold text-white/95 truncate">
-                                  {tier.label}
-                                </span>
-                              </div>
-                              <span className="chem-formula text-[13px] font-semibold text-[#B4AEFF] tabular-nums shrink-0">
-                                {tier.badge}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-
-                        <p className="pt-4 border-t border-white/[0.1] text-[13px] text-slate-300/85 leading-relaxed">
-                          {lang === 'vi'
-                            ? 'Hỗ trợ tạo mã QR PayOS tự động và cập nhật bảng xếp hạng minh bạch theo thời gian thực.'
-                            : 'Supports instant PayOS QR generation with real-time transparent leaderboard updates.'}
-                        </p>
-                      </div>
-                    )}
-                  </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </motion.div>
             </motion.div>

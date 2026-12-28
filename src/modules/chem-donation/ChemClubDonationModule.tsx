@@ -28,6 +28,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { enterStyle } from '../../utils/useScrollEnterObserver';
 
 export interface ChemClubDonationModuleProps {
   config?: ChemDonationModuleConfig;
@@ -277,10 +278,9 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
             {/* Khu vực Quyên góp & Cập nhật thời gian thực */}
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
               {/* Cột trái (7 cột): Form Quyên Góp Tạo Mã QR */}
-              <motion.div
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              <div
+                data-enter="scale"
+                style={enterStyle(0)}
                 className="lg:col-span-7"
               >
                 <QuickDonatePanel
@@ -292,17 +292,12 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
                   onDonationVerified={handleDonationVerified}
                   resolveCustomQrUrl={resolveCustomQrUrl}
                 />
-              </motion.div>
+              </div>
 
               {/* Cột phải (5 cột): Tiến Độ Quỹ & Luồng Ủng Hộ Thời Gian Thực */}
-              <motion.div
-                initial={{ opacity: 0, x: 12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{
-                  duration: 0.4,
-                  delay: 0.06,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
+              <div
+                data-enter=""
+                style={enterStyle(1)}
                 className="space-y-6 lg:col-span-5 text-left"
               >
                 {/* Thẻ Tiến Độ Quỹ Thời Gian Thực — Cosmic Glass */}
@@ -534,7 +529,7 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
                     )}
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </>
         )}
@@ -593,15 +588,17 @@ export const ChemClubDonationModule: React.FC<ChemClubDonationModuleProps> = ({
 
         {/* BẢNG XẾP HẠNG TOP DONATE & LỜI CHÚC CỘNG ĐỒNG */}
         {showLeaderboard && (
-          <TopDonorsSection
-            donors={donors}
-            latestDonorName={latestDonorName}
-            isLoadingLeaderboard={isLoadingLeaderboard}
-            lang={lang}
-            onRefreshLeaderboard={fetchLeaderboardData}
-            onScrollToDonate={scrollToQuickDonate}
-            onAttachWishToDonor={handleAttachWishToDonor}
-          />
+          <div data-enter="" style={enterStyle(0)}>
+            <TopDonorsSection
+              donors={donors}
+              latestDonorName={latestDonorName}
+              isLoadingLeaderboard={isLoadingLeaderboard}
+              lang={lang}
+              onRefreshLeaderboard={fetchLeaderboardData}
+              onScrollToDonate={scrollToQuickDonate}
+              onAttachWishToDonor={handleAttachWishToDonor}
+            />
+          </div>
         )}
       </div>
     </section>

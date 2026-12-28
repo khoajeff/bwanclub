@@ -13,6 +13,7 @@ import {
 import { motion } from 'motion/react';
 import { AppLanguage } from './Navbar';
 import { Spotlight } from './core/spotlight';
+import { enterStyle } from '../utils/useScrollEnterObserver';
 
 interface CategorySyncHubSectionProps {
   projects: ClubProjectItem[];
@@ -183,6 +184,8 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
             {/* Left-Aligned Category Filter Tabs */}
             <div
               role="group"
+              data-enter=""
+              style={enterStyle(0)}
               aria-label={
                 isEn ? 'Filter projects by category' : 'Lọc dự án theo danh mục'
               }
@@ -284,7 +287,7 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                     : '/18-nguyen-to-nhan-cach.html';
 
                   return (
-                    <motion.article
+                    <article
                       key={proj.id}
                       data-testid={
                         is3DStudio
@@ -293,9 +296,8 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                           ? 'spotlight-bwan-draw'
                           : 'spotlight-18-elements'
                       }
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                      data-enter="scale"
+                      style={enterStyle(0)}
                       className="relative overflow-hidden rounded-3xl p-6 lg:p-8 bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] hover:border-[#6C63FF]/40 dark:hover:border-[#8B85FF]/40 shadow-sm dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.82)] transition-all duration-300 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-center"
                     >
                       <div
@@ -767,7 +769,7 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                           </div>
                         )}
                       </div>
-                    </motion.article>
+                    </article>
                   );
                 })}
               </div>
@@ -783,7 +785,11 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                 }
               >
                 {flagshipProjects.length > 0 && (
-                  <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#4B5063] dark:text-[#A6ADC4] text-left">
+                  <p
+                    data-enter=""
+                    style={enterStyle(0)}
+                    className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#4B5063] dark:text-[#A6ADC4] text-left"
+                  >
                     {lang === 'vi'
                       ? 'Chuỗi dự án học thuật & chiến dịch Gen 6'
                       : 'Gen 6 Academic Projects & Campaigns'}
@@ -815,6 +821,8 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                     return (
                       <article
                         key={proj.id}
+                        data-enter=""
+                        style={enterStyle(index % 3)}
                         className="group relative overflow-hidden rounded-2xl p-6 bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] hover:border-[#6C63FF]/40 dark:hover:border-[#8B85FF]/40 shadow-sm dark:shadow-[0_18px_46px_-24px_rgba(0,0,0,0.75)] hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between text-left h-full"
                       >
                         <Spotlight
@@ -880,7 +888,7 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
           >
             <div className="max-w-7xl mx-auto px-6 lg:px-10">
               {/* Left-Aligned Phase Filter Bar */}
-              <div className="text-left">
+              <div data-enter="" style={enterStyle(0)} className="text-left">
                 <div
                   role="group"
                   aria-label={
@@ -972,7 +980,12 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                       : month.highlightBadge;
 
                   return (
-                    <div key={month.id} className="relative">
+                    <div
+                      key={month.id}
+                      data-enter=""
+                      style={enterStyle(0)}
+                      className="relative"
+                    >
                       {/* Glowing Violet Orbit Dot on the Left Axis */}
                       <span
                         aria-hidden="true"
@@ -1075,7 +1088,7 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
           <section id="su-kien" className="py-16 lg:py-20">
             <div className="max-w-7xl mx-auto px-6 lg:px-10">
               {/* Left-Aligned Header */}
-              <div className="max-w-2xl text-left">
+              <div data-enter="" style={enterStyle(0)} className="max-w-2xl text-left">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#6C63FF] dark:text-[#A5A0FF]">
                   {lang === 'vi'
                     ? 'ĐĂNG KÝ THAM DỰ CÁC HOẠT ĐỘNG TRỌNG TÂM'
@@ -1112,15 +1125,10 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                       : evt.description;
 
                   return (
-                    <motion.article
+                    <article
                       key={evt.id}
-                      initial={{ opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.34,
-                        delay: index * 0.06,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
+                      data-enter=""
+                      style={enterStyle(index % 3)}
                       className="rounded-2xl p-6 lg:p-7 bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] hover:border-[#6C63FF]/40 dark:hover:border-[#8B85FF]/40 shadow-sm dark:shadow-[0_18px_46px_-24px_rgba(0,0,0,0.75)] hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between text-left"
                     >
                       <div>
@@ -1170,7 +1178,7 @@ export const CategorySyncHubSection: React.FC<CategorySyncHubSectionProps> = ({
                           </button>
                         </div>
                       </div>
-                    </motion.article>
+                    </article>
                   );
                 })}
               </div>

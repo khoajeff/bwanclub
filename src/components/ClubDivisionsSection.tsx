@@ -8,6 +8,7 @@ import { ArrowRight, Users, Crown } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AppLanguage } from './Navbar';
 import { Spotlight } from './core/spotlight';
+import { enterStyle } from '../utils/useScrollEnterObserver';
 
 interface ClubDivisionsSectionProps {
   onSelectDivision: (deptName: string) => void;
@@ -33,7 +34,11 @@ export const ClubDivisionsSection: React.FC<ClubDivisionsSectionProps> = ({
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
           {/* Compact Toolbar & View Mode Switcher */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 text-left">
+          <div
+            data-enter=""
+            style={enterStyle(0)}
+            className="flex flex-col md:flex-row md:items-center justify-between gap-4 text-left"
+          >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="text-sm font-semibold text-[#11131D] dark:text-white">
                 {isEn
@@ -111,6 +116,7 @@ export const ClubDivisionsSection: React.FC<ClubDivisionsSectionProps> = ({
             </div>
           </div>
 
+          <div data-enter="scale" style={enterStyle(1)}>
           <AnimatePresence mode="wait">
             <motion.div
               key={`org-tree-${orgViewMode}`}
@@ -400,6 +406,7 @@ export const ClubDivisionsSection: React.FC<ClubDivisionsSectionProps> = ({
               </div>
             </motion.div>
           </AnimatePresence>
+          </div>
         </div>
       </section>
 
@@ -416,13 +423,8 @@ export const ClubDivisionsSection: React.FC<ClubDivisionsSectionProps> = ({
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
           {/* Asymmetric Editorial Section Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="grid grid-cols-1 lg:grid-cols-12 items-end gap-6 lg:gap-10 pb-8 text-left"
-          >
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-6 lg:gap-10 pb-8 text-left">
+            <div data-enter="" style={enterStyle(0)} className="lg:col-span-7">
               <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#11131D] dark:text-white tracking-[-0.028em] leading-[1.14]">
                 {lang === 'vi' ? (
                   <>
@@ -442,14 +444,14 @@ export const ClubDivisionsSection: React.FC<ClubDivisionsSectionProps> = ({
               </h2>
             </div>
 
-            <div className="lg:col-span-5">
+            <div data-enter="" style={enterStyle(1)} className="lg:col-span-5">
               <p className="text-[15px] sm:text-base text-[#4B5063] dark:text-[#A6ADC4] leading-relaxed">
                 {lang === 'vi'
                   ? 'Mỗi ban phụ trách một mảng việc rõ ràng, phối hợp cùng nhau từ ý tưởng thí nghiệm đến truyền thông và hậu cần sự kiện.'
                   : 'Each division owns a clear part of club work, collaborating from experiment design to media and event logistics.'}
               </p>
             </div>
-          </motion.div>
+          </div>
 
           {/* 4 Full Divisions — Horizontal 3-Column Cosmic Glass Bands */}
           <div className="space-y-4">
@@ -477,15 +479,10 @@ export const ClubDivisionsSection: React.FC<ClubDivisionsSectionProps> = ({
                   : 'bg-amber-500/10 text-[#B45309] border-amber-600/20 dark:bg-amber-500/15 dark:text-[#FBBF24] dark:border-amber-400/30';
 
               return (
-                <motion.article
+                <article
                   key={dept.id}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.36,
-                    delay: index * 0.05,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
+                  data-enter=""
+                  style={enterStyle(Math.min(index, 2))}
                   className="group relative overflow-hidden rounded-2xl p-6 lg:p-7 bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] hover:border-[#6C63FF]/40 dark:hover:border-[#8B85FF]/40 shadow-sm dark:shadow-[0_18px_46px_-24px_rgba(0,0,0,0.75)] transition-all duration-300 text-left"
                 >
                   <Spotlight
@@ -569,7 +566,7 @@ export const ClubDivisionsSection: React.FC<ClubDivisionsSectionProps> = ({
                       </motion.button>
                     </div>
                   </div>
-                </motion.article>
+                </article>
               );
             })}
           </div>

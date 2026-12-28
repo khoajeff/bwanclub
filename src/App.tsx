@@ -21,6 +21,7 @@ import { ArrowLeft } from 'lucide-react';
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { ScrollProgress } from './components/core/scroll-progress';
 import { KineticHeading } from './components/core/kinetic-heading';
+import { useScrollEnterObserver } from './utils/useScrollEnterObserver';
 
 const THEME_STORAGE_KEY = 'bwan_club_theme_v1';
 
@@ -227,6 +228,11 @@ export default function App() {
 
   const [joinModalOpen, setJoinModalOpen] = useState(false);
   const [selectedDivision, setSelectedDivision] = useState('Ban Kỹ Thuật');
+
+  // Global TasteSkill-style one-shot scroll reveal observer across all routes
+  useScrollEnterObserver(
+    `${currentRoute}:${activeProjectSlug ?? ''}:${standaloneFullscreen ? '1' : '0'}`
+  );
 
   useEffect(() => {
     try {

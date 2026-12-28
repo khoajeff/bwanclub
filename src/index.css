@@ -1022,7 +1022,7 @@ html.theme-transitioning *:not(.celestial-toggle-shell):not(.celestial-toggle-sh
   --finale-p: 0;
   --finale-curtain-t: clamp(0, calc(var(--finale-p) / 0.45), 1);
   --finale-reveal: clamp(0, calc((var(--finale-p) - 0.12) / 0.22), 1);
-  --finale-exit: clamp(0, calc((var(--finale-p) - 0.8) / 0.18), 1);
+  --finale-exit: clamp(0, calc((var(--finale-p) - 0.76) / 0.18), 1);
   --finale-kicker-opacity: clamp(
     0,
     calc(1 - max(0, var(--finale-p) - 0.1) / 0.2),
@@ -1183,29 +1183,29 @@ html.dark .cosmic-finale-night-curtain,
     radial-gradient(1.1px 1.1px at 48% 22%, rgba(196, 181, 253, 0.55), transparent 70%);
 }
 
-/* Tall, Iconic Bottom Horizon Glow Rising Behind Giant BWAN CLUB Wordmark */
+/* Curved Elliptical Horizon Sunrise Dome Rising Behind Center-Out BWAN CLUB Wordmark */
 .cosmic-footer-bottom-glow {
   background:
     radial-gradient(
-      ellipse 88% 92% at 50% 102%,
-      rgba(108, 99, 255, 0.64) 0%,
-      rgba(139, 133, 255, 0.38) 32%,
-      rgba(56, 189, 248, 0.24) 56%,
-      rgba(6, 7, 17, 0) 84%
+      ellipse 82% 88% at 50% 108%,
+      rgba(165, 160, 255, 0.94) 0%,
+      rgba(124, 115, 255, 0.8) 30%,
+      rgba(108, 99, 255, 0.52) 54%,
+      rgba(67, 56, 202, 0.2) 74%,
+      rgba(6, 7, 17, 0) 90%
     ),
     radial-gradient(
-      ellipse 56% 64% at 50% 100%,
-      rgba(196, 181, 253, 0.44) 0%,
-      rgba(108, 99, 255, 0.26) 44%,
-      rgba(6, 7, 17, 0) 78%
+      ellipse 98% 72% at 50% 110%,
+      rgba(108, 99, 255, 0.56) 0%,
+      rgba(79, 70, 229, 0.26) 50%,
+      rgba(6, 7, 17, 0) 84%
     );
 }
 
 .cosmic-footer-wordmark {
   text-shadow:
-    0 0 42px rgba(139, 133, 255, 0.42),
-    0 8px 68px rgba(108, 99, 255, 0.48),
-    0 18px 96px rgba(56, 189, 248, 0.22);
+    0 0 32px rgba(139, 133, 255, 0.45),
+    0 6px 56px rgba(108, 99, 255, 0.52);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1235,6 +1235,61 @@ html.dark .cosmic-finale-night-curtain,
   .cosmic-finale-headline-lit {
     opacity: 1 !important;
     filter: none !important;
+    transform: none !important;
+  }
+}
+
+/* ============================================================================
+   TasteSkill-Inspired Editorial Scroll-Reveal System ([data-enter] / [data-entered])
+   One-shot, restrained 28px rise, 0.9s expo-out deceleration, 70ms row stagger
+   ============================================================================ */
+:root {
+  --enter-rise: 28px;
+  --enter-duration: 0.9s;
+  --enter-stagger: 70ms;
+  --enter-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.enter-ready [data-enter]:not([data-enter-settled]) {
+  transition:
+    opacity var(--enter-duration) var(--enter-ease)
+      calc(var(--enter-i, 0) * var(--enter-stagger)),
+    transform var(--enter-duration) var(--enter-ease)
+      calc(var(--enter-i, 0) * var(--enter-stagger));
+  will-change: opacity, transform;
+}
+
+html.enter-ready [data-enter]:not([data-entered]) {
+  opacity: 0;
+  transform: translate3d(0, var(--enter-rise), 0);
+}
+
+html.enter-ready [data-enter="scale"]:not([data-entered]) {
+  opacity: 0;
+  transform: translate3d(0, calc(var(--enter-rise) * 1.4), 0) scale(0.96);
+}
+
+html.enter-ready [data-enter="fade"]:not([data-entered]) {
+  opacity: 0;
+  transform: none;
+}
+
+html.enter-ready [data-enter][data-entered] {
+  opacity: 1;
+  transform: none;
+}
+
+html.enter-ready [data-enter][data-enter-settled] {
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.enter-ready [data-enter]:not([data-enter-settled]) {
+    transition: opacity 0.3s ease !important;
+    will-change: auto !important;
+  }
+
+  html.enter-ready [data-enter]:not([data-entered]) {
     transform: none !important;
   }
 }

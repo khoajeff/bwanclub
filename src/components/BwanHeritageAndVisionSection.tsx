@@ -12,6 +12,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { AppLanguage, AppRoute } from './Navbar';
 import { KineticHeading } from './core/kinetic-heading';
+import { enterStyle } from '../utils/useScrollEnterObserver';
 import { Spotlight } from './core/spotlight';
 import {
   MorphingDialog,
@@ -135,7 +136,11 @@ export const BwanHeritageAndVisionSection: React.FC<
                   }
                 />
 
-                <p className="text-base sm:text-[17px] text-[#4B5063] dark:text-[#A6ADC4] leading-[1.7]">
+                <p
+                  data-enter=""
+                  style={enterStyle(0)}
+                  className="text-base sm:text-[17px] text-[#4B5063] dark:text-[#A6ADC4] leading-[1.7]"
+                >
                   {isEn ? (
                     <>
                       <strong className="text-[#11131D] dark:text-white">
@@ -165,6 +170,8 @@ export const BwanHeritageAndVisionSection: React.FC<
               {/* Compact Cosmic Glass Milestone Block: 2021 — 2026 */}
               <div
                 data-testid="heritage-timeline-grid"
+                data-enter="scale"
+                style={enterStyle(1)}
                 className="relative overflow-hidden rounded-2xl p-5 sm:p-6 bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] hover:border-[#6C63FF]/35 dark:hover:border-[#8B85FF]/40 shadow-sm dark:shadow-[0_20px_50px_-24px_rgba(0,0,0,0.75)] transition-colors duration-300"
               >
                 <div
@@ -222,7 +229,7 @@ export const BwanHeritageAndVisionSection: React.FC<
                 </div>
               </div>
 
-              <div className="pt-1">
+              <div data-enter="" style={enterStyle(2)} className="pt-1">
                 <button
                   type="button"
                   onClick={() => onNavigate('/su-kien')}
@@ -243,15 +250,10 @@ export const BwanHeritageAndVisionSection: React.FC<
                   const indexNumber = String(idx + 1).padStart(2, '0');
                   const el = parseElementBadge(val.elementBadge, idx);
                   return (
-                    <motion.article
+                    <article
                       key={val.id}
-                      initial={{ opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.4,
-                        delay: idx * 0.06,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
+                      data-enter=""
+                      style={enterStyle(Math.floor(idx / 2) + (idx % 2))}
                       className="group relative overflow-hidden rounded-2xl p-6 bg-white/85 dark:bg-[#0D1022]/65 backdrop-blur-sm dark:backdrop-blur-md border border-slate-200/80 dark:border-white/[0.08] hover:border-[#6C63FF]/40 dark:hover:border-[#8B85FF]/40 shadow-sm dark:shadow-[0_18px_46px_-24px_rgba(0,0,0,0.75)] hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between text-left h-full"
                     >
                       <Spotlight
@@ -292,7 +294,7 @@ export const BwanHeritageAndVisionSection: React.FC<
                           {isEn ? val.descriptionEn : val.description}
                         </p>
                       </div>
-                    </motion.article>
+                    </article>
                   );
                 })}
               </div>
@@ -340,7 +342,11 @@ export const BwanHeritageAndVisionSection: React.FC<
                       ]
                 }
               />
-              <p className="mt-3 text-base sm:text-[17px] text-[#4B5063] dark:text-[#A6ADC4] leading-[1.65]">
+              <p
+                data-enter=""
+                style={enterStyle(0)}
+                className="mt-3 text-base sm:text-[17px] text-[#4B5063] dark:text-[#A6ADC4] leading-[1.65]"
+              >
                 {isEn ? (
                   <>
                     Recognizing Club Co-Founder{' '}
@@ -366,6 +372,8 @@ export const BwanHeritageAndVisionSection: React.FC<
             {/* Generation Filter Pills */}
             <div
               role="group"
+              data-enter="fade"
+              style={enterStyle(1)}
               aria-label={
                 isEn
                   ? 'Select Executive Board generation'
@@ -424,10 +432,10 @@ export const BwanHeritageAndVisionSection: React.FC<
                 <motion.article
                   layout
                   key={gen.id}
-                  initial={{ opacity: 0, y: 18, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.32, delay: idx * 0.05 }}
+                  data-enter=""
+                  style={enterStyle(idx % 3)}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.28 }}
                   className="h-full"
                 >
                   <MorphingDialog transition={MORPHING_DIALOG_TRANSITION}>
@@ -564,8 +572,8 @@ export const BwanHeritageAndVisionSection: React.FC<
               <motion.article
                 layout
                 key="gen-6-current-bridge"
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
+                data-enter="scale"
+                style={enterStyle(visibleGenerations.length % 3)}
                 whileHover={{ y: -4 }}
                 className="relative h-full overflow-hidden rounded-2xl p-5 sm:p-6 cosmic-glass-obsidian text-[#F5F6FA] flex flex-col justify-between"
               >

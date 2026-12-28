@@ -9,6 +9,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { AppLanguage } from './Navbar';
+import { enterStyle } from '../utils/useScrollEnterObserver';
 
 interface VirtualLabPageProps {
   lang: AppLanguage;
@@ -38,7 +39,11 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ lang }) => {
           isExpanded ? 'max-w-[96%]' : 'max-w-7xl'
         } mx-auto px-6 space-y-6 transition-all duration-300`}
       >
-        <div className="rounded-2xl bg-white dark:bg-[#11131F] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6 shadow-sm">
+        <div
+          data-enter="scale"
+          style={enterStyle(0)}
+          className="rounded-2xl bg-white dark:bg-[#11131F] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6 shadow-sm"
+        >
           {/* Top Control Bar */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-slate-200 dark:border-white/10">
             <div className="space-y-2">
