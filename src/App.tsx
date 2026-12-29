@@ -22,6 +22,7 @@ import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { ScrollProgress } from './components/core/scroll-progress';
 import { KineticHeading } from './components/core/kinetic-heading';
 import { useScrollEnterObserver } from './utils/useScrollEnterObserver';
+import { syncDocumentSeo } from './utils/seo';
 
 const THEME_STORAGE_KEY = 'bwan_club_theme_v1';
 
@@ -233,6 +234,15 @@ export default function App() {
   useScrollEnterObserver(
     `${currentRoute}:${activeProjectSlug ?? ''}:${standaloneFullscreen ? '1' : '0'}`
   );
+
+  // Keep <title>, canonical link, and Open Graph metadata synced on every route change
+  useEffect(() => {
+    const activePath =
+      currentRoute === '/du-an' && activeProjectSlug
+        ? `/du-an/${activeProjectSlug}`
+        : currentRoute;
+    syncDocumentSeo(activePath);
+  }, [currentRoute, activeProjectSlug]);
 
   useEffect(() => {
     try {

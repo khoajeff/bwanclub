@@ -1,6 +1,6 @@
 {
-  "name": "BWAN CLUB - CLB Hóa học THPT Chuyên Lê Quý Đôn Đà Nẵng",
-  "description": "BWAN CLUB - CLB Hóa học trực thuộc Trường THPT Chuyên Lê Quý Đôn Đà Nẵng. Khám phá dự án 18 Nguyên tố, Lab ảo, BWAN Draw và Quỹ học thuật.",
+  "name": "BWAN CLUB - Website CLB Hóa học THPT Chuyên Lê Quý Đôn Đà Nẵng",
+  "description": "BWAN CLUB là Câu lạc bộ Hóa học chính thức trực thuộc Đoàn Trường THPT Chuyên Lê Quý Đôn, Đà Nẵng (thành lập 2021). Khám phá Lab ảo 3D, BWAN Draw, Mô phỏng phân tử 3D, 18 Nguyên tố và Quỹ học thuật.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
