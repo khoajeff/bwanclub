@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /_seo/
 
 Sitemap: https://www.bwanclub.com/sitemap.xml

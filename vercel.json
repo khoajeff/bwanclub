@@ -42,6 +42,54 @@
   ],
   "rewrites": [
     {
+      "source": "/phan-ban",
+      "destination": "/_seo/phan-ban.html"
+    },
+    {
+      "source": "/du-an",
+      "destination": "/_seo/du-an.html"
+    },
+    {
+      "source": "/du-an/bwan-draw",
+      "destination": "/_seo/du-an--bwan-draw.html"
+    },
+    {
+      "source": "/du-an/3d-molecular-studio",
+      "destination": "/_seo/du-an--3d-molecular-studio.html"
+    },
+    {
+      "source": "/du-an/giai-ma-18-nguyen-to-nhan-cach",
+      "destination": "/_seo/du-an--giai-ma-18-nguyen-to-nhan-cach.html"
+    },
+    {
+      "source": "/du-an/chuoi-lab-tour-noi-bo-va-workshop-gen-6",
+      "destination": "/_seo/du-an--chuoi-lab-tour-noi-bo-va-workshop-gen-6.html"
+    },
+    {
+      "source": "/du-an/du-an-preorder-valentine-va-san-pham-hoa-hoc",
+      "destination": "/_seo/du-an--du-an-preorder-valentine-va-san-pham-hoa-hoc.html"
+    },
+    {
+      "source": "/du-an/tiep-suc-mua-thi-truong-he-hoa-hoc-bwan-camp-2027",
+      "destination": "/_seo/du-an--tiep-suc-mua-thi-truong-he-hoa-hoc-bwan-camp-2027.html"
+    },
+    {
+      "source": "/su-kien",
+      "destination": "/_seo/su-kien.html"
+    },
+    {
+      "source": "/lab-ao",
+      "destination": "/_seo/lab-ao.html"
+    },
+    {
+      "source": "/donate",
+      "destination": "/_seo/donate.html"
+    },
+    {
+      "source": "/leaderboard",
+      "destination": "/_seo/leaderboard.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

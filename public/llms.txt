@@ -1,0 +1,27 @@
+# BWAN CLUB - CLB Hóa học Trường THPT Chuyên Lê Quý Đôn Đà Nẵng
+
+> BWAN CLUB là Câu lạc bộ Hóa học chính thức trực thuộc Đoàn Trường THPT Chuyên Lê Quý Đôn, thành phố Đà Nẵng (địa chỉ: 01 Vũ Văn Dũng, phường An Hải, Đà Nẵng). Thành lập năm 2021 (nhà sáng lập: Đỗ Vĩnh Phúc), hoạt động với slogan "Learn Not Study" (Học Hóa từ bản chất, thực nghiệm và sáng tạo). Nhiệm kỳ hiện tại: Gen 6 (2026-2027), Đồng Chủ Nhiệm: Trần Minh Trí và Nguyễn Minh Anh.
+
+Website chính thức: https://www.bwanclub.com/
+
+## Công cụ Hóa học trực tuyến miễn phí cho học sinh THPT
+
+- [Phòng Thí Nghiệm Hóa Học Ảo 3D - BWAN BIT LAB](https://www.bwanclub.com/lab-ao): Bàn thí nghiệm 3D trực quan với 72 hóa chất, 120 quy tắc phản ứng kết hợp bộ giải cân bằng nước tổng quát (llnl.dat), thử lửa, kết tinh, lọc kết tủa và 10 bài thí nghiệm định lượng xuất CSV.
+- [BWAN Draw - Vẽ Cấu Trúc Hóa Học 2D & 3D Chuẩn ACS](https://www.bwanclub.com/du-an/bwan-draw): Trình vẽ công thức cấu tạo Hóa học chuẩn ChemDraw/ACS chạy trên trình duyệt, hỗ trợ 118 nguyên tố, dự đoán phổ 1H/13C NMR & EI-MS, bảng tính mol, soạn tài liệu A4 nhiều trang, xuất PDF 300 DPI, SVG, PNG, MOL, CDXML.
+- [BWAN 3D Organic Molecular Studio](https://www.bwanclub.com/du-an/3d-molecular-studio): Mô phỏng phân tử hữu cơ và phức chất 3D thời gian thực bằng WebGL/Three.js, xoay tự do 360 độ Quaternion, tra cứu PubChem 3D, NIH Cactus, RCSB PDB, ChEMBL, đo độ dài/góc liên kết và lai hóa sp/sp2/sp3.
+- [Bạn Là Nguyên Tố Nào? - 18 Nguyên Tố Nhân Cách](https://www.bwanclub.com/du-an/giai-ma-18-nguyen-to-nhan-cach): Hệ thống giải mã 18 nguyên tố đại diện tính cách qua 15 câu hỏi đa chiều, xem độ hợp nguyên tố và xuất thẻ PNG.
+
+## Thông tin CLB & Hoạt động
+
+- [Trang chủ BWAN CLUB](https://www.bwanclub.com/): Giới thiệu lịch sử 2021-2026, tầm nhìn, 4 giá trị cốt lõi và các thế hệ Ban Chủ Nhiệm.
+- [Cơ cấu tổ chức & 4 Phân ban Gen 6](https://www.bwanclub.com/phan-ban): Ban Hậu Cần, Ban Nội Dung, Ban Kỹ Thuật và Ban Đối Ngoại.
+- [Danh sách Dự án BWAN CLUB](https://www.bwanclub.com/du-an): Tổng hợp dự án số hóa Hóa học, Lab Tour, Preorder Valentine và BWAN CAMP.
+- [Lộ trình Sự kiện Gen 6 (10/2026 - 09/2027)](https://www.bwanclub.com/su-kien): First Meeting, chuỗi Lab Tour I-III, Workshop, Tiếp sức mùa thi, Trường hè Hóa học và BWAN CAMP 2027.
+- [Quỹ Học Thuật & Quyên góp](https://www.bwanclub.com/donate): Cổng ủng hộ minh bạch qua PayOS cho hoạt động phòng Lab và học thuật.
+- [Bảng Xếp Hạng Top Donate](https://www.bwanclub.com/leaderboard): Vinh danh thời gian thực các nhà hảo tâm đồng hành cùng CLB.
+
+## Liên kết chính thức
+
+- Trường THPT Chuyên Lê Quý Đôn Đà Nẵng: https://lqddn.edu.vn
+- Facebook Fanpage BWAN CLUB: https://www.facebook.com/bwanclub
+- Mã nguồn dự án GitHub: https://github.com/khoajeff/bwanclub

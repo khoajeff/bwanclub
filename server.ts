@@ -17,6 +17,7 @@ import {
 } from './api/_lib/donationService';
 import { submitClubRegistration } from './api/_lib/formsService';
 import { getClientIp } from './api/_lib/security';
+import { resolveRouteSeo } from './src/utils/seo';
 
 dotenv.config();
 
@@ -207,7 +208,15 @@ async function startServer() {
     });
   } else if (hasBuiltDist) {
     app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
+      const seo = resolveRouteSeo(req.path);
+      if (seo.seoFile) {
+        const seoHtmlPath = path.join(distPath, '_seo', seo.seoFile);
+        if (fs.existsSync(seoHtmlPath)) {
+          res.sendFile(seoHtmlPath);
+          return;
+        }
+      }
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
